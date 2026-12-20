@@ -367,6 +367,9 @@ class MainActivity : SDLActivity() {
      */
     private var qemuSessionEndedCallback: ((String) -> Unit)? = null
 
+    // Name of a QEMU guest that survived Activity/app UI closure.
+    private val restoredQemuVmName = mutableStateOf("")
+
     // v1.4.0 / v1.5.0: Real RGE v2.2 guest & thermal telemetry pushed from :qemu process
     private var liveRgeFps by mutableIntStateOf(0)
     private var liveRgeGuestWidth by mutableIntStateOf(0)
@@ -392,9 +395,14 @@ class MainActivity : SDLActivity() {
 
                 when (message.what) {
                     QemuIpc.MSG_VM_STARTING,
-                    QemuIpc.MSG_VM_RUNNING,
                     QemuIpc.MSG_VM_STOPPING -> {
                         // The isolated QEMU process is still active.
+                    }
+
+                    QemuIpc.MSG_VM_RUNNING -> {
+                        qemuProcessActive.set(true)
+                        restoredQemuVmName.value = message.data.getString(QemuIpc.KEY_VM_NAME).orEmpty()
+                        Log.i("RedBoxQemuIPC", "Reconnected to running VM: " + restoredQemuVmName.value)
                     }
 
                     QemuIpc.MSG_RGE_TELEMETRY -> {
@@ -407,6 +415,7 @@ class MainActivity : SDLActivity() {
 
                     QemuIpc.MSG_VM_STOPPED -> {
                         qemuProcessActive.set(false)
+                        restoredQemuVmName.value = ""
                         liveRgeFps = 0
                         liveRgeGuestWidth = 0
                         liveRgeGuestHeight = 0
@@ -425,6 +434,7 @@ class MainActivity : SDLActivity() {
 
                     QemuIpc.MSG_VM_ERROR -> {
                         qemuProcessActive.set(false)
+                        restoredQemuVmName.value = ""
                         liveRgeFps = 0
                         liveRgeGuestWidth = 0
                         liveRgeGuestHeight = 0
@@ -473,7 +483,14 @@ class MainActivity : SDLActivity() {
                     "Connected to :qemu service. UI PID=${android.os.Process.myPid()}"
                 )
 
-
+                try {
+                    val query = Message.obtain(null, QemuIpc.MSG_QUERY_STATUS).apply {
+                        replyTo = qemuReplyMessenger
+                    }
+                    qemuServiceMessenger?.send(query)
+                } catch (error: Throwable) {
+                    Log.w("RedBoxQemuIPC", "Could not query the running VM session", error)
+                }
             }
 
             override fun onServiceDisconnected(
@@ -1730,6 +1747,7 @@ class MainActivity : SDLActivity() {
             RedBoxApp(
                 qemuStatus = qemuStatus,
                 initialVMs = savedVMs,
+                restoredQemuVmName = restoredQemuVmName.value,
                 rgeLiveFps = liveRgeFps,
                 rgeGuestWidth = liveRgeGuestWidth,
                 rgeGuestHeight = liveRgeGuestHeight,
@@ -1836,6 +1854,16 @@ class MainActivity : SDLActivity() {
                             putString(QemuIpc.KEY_USB_DRIVE_NAME, vm.usbDriveImageName)
                         }
 
+                        data.putString(QemuIpc.KEY_VM_NAME, vm.name)
+                        val foregroundIntent = Intent(this, QemuService::class.java).apply {
+                            putExtra(QemuIpc.KEY_VM_NAME, vm.name)
+                        }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            startForegroundService(foregroundIntent)
+                        } else {
+                            startService(foregroundIntent)
+                        }
+
                         val message = Message.obtain(null, QemuIpc.MSG_START_VM)
                         message.data = data
                         message.replyTo = qemuReplyMessenger
@@ -1928,6 +1956,7 @@ class MainActivity : SDLActivity() {
 fun RedBoxApp(
     qemuStatus: String,
     initialVMs: List<VMModel>,
+    restoredQemuVmName: String = "",
     rgeLiveFps: Int = 0,
     rgeGuestWidth: Int = 0,
     rgeGuestHeight: Int = 0,
@@ -2052,6 +2081,21 @@ fun RedBoxApp(
 
     var isVMRunning by rememberSaveable {
         mutableStateOf(false)
+    }
+
+    LaunchedEffect(restoredQemuVmName, savedVMs.size) {
+        if (restoredQemuVmName.isNotBlank()) {
+            val restoredIndex = savedVMs.indexOfFirst { it.name == restoredQemuVmName }
+            if (restoredIndex >= 0) {
+                rememberSelectedVM(restoredIndex)
+                runningVMIndex = restoredIndex
+                isVMRunning = true
+                showVMDetails = false
+                showVMScreen = true
+                selectedTab = 1
+                qemuRuntimeStatus = "Máy ảo vẫn đang chạy — đã kết nối lại phiên hiện tại."
+            }
+        }
     }
 
     fun persistSelectedDocumentUri(uri: Uri) {
