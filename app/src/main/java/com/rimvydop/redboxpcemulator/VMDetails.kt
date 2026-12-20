@@ -53,13 +53,15 @@ fun VMDetailsScreen(
     onEjectDriverIso: () -> Unit,
     onDeleteVM: () -> Unit,
     onBack: () -> Unit,
-    autoStartOnOpen: Boolean = false
+    autoStartOnOpen: Boolean = false,
+    onAutoStartConsumed: () -> Unit = {}
 ) {
     var autoStartConsumed by remember(vm.name, autoStartOnOpen) { mutableStateOf(false) }
     LaunchedEffect(autoStartOnOpen, isRunning, vm.name) {
         if (autoStartOnOpen && !isRunning && !autoStartConsumed) {
             autoStartConsumed = true
             kotlinx.coroutines.delay(450L)
+            onAutoStartConsumed()
             onStartVM()
         }
     }
