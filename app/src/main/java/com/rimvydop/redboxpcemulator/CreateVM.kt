@@ -100,16 +100,21 @@ import java.io.File
 private fun ensureAndroidX86LiveIso(context: android.content.Context, onProgress: (Int) -> Unit = {}): File {
     val expectedSha256 = "91cedb534ba095a0c9b3eceede4147967fd27beea9bba640776f787dc3555021"
     val url = "https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download"
+    val minimumIsoBytes = 900_000_000L
+    val estimatedRequiredBytes = 1_150_000_000L
     val directory = File(context.filesDir, "os-images")
     if (!directory.exists() && !directory.mkdirs()) {
-        throw java.io.IOException("Could not create the Android image cache folder")
+        throw java.io.IOException("Không thể tạo thư mục lưu bộ cài Android.")
     }
+
     val target = File(directory, "android-x86_64-9.0-r2.iso")
+    val partial = File(directory, target.name + ".part")
+    val metadataFile = File(directory, target.name + ".part.properties")
 
     fun sha256(file: File): String {
         val digest = java.security.MessageDigest.getInstance("SHA-256")
-        file.inputStream().buffered().use { input ->
-            val buffer = ByteArray(128 * 1024)
+        file.inputStream().buffered(1024 * 1024).use { input ->
+            val buffer = ByteArray(1024 * 1024)
             while (true) {
                 val read = input.read(buffer)
                 if (read < 0) break
@@ -119,78 +124,218 @@ private fun ensureAndroidX86LiveIso(context: android.content.Context, onProgress
         return digest.digest().joinToString("") { byte -> "%02x".format(byte) }
     }
 
-    if (target.isFile && target.length() > 900_000_000L && sha256(target) == expectedSha256) {
-        return target
-    }
-
-    val availableBytes = android.os.StatFs(context.filesDir.absolutePath).availableBytes
-    if (availableBytes < 1_150_000_000L) {
-        throw java.io.IOException("At least 1.2 GB of free app storage is needed to download Android-x86")
-    }
-
-    val partial = File(directory, target.name + ".part")
-    if (partial.exists() && !partial.delete()) {
-        throw java.io.IOException("Could not clear an incomplete Android download")
-    }
-
-    val connection = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
-        requestMethod = "GET"
-        instanceFollowRedirects = true
-        connectTimeout = 30_000
-        readTimeout = 120_000
-        setRequestProperty("User-Agent", "ORVEXA-VM Android")
-        setRequestProperty("Accept", "application/octet-stream,*/*")
-    }
-
-    try {
-        val response = connection.responseCode
-        if (response !in 200..299) {
-            throw java.io.IOException("Android download server returned HTTP " + response)
-        }
-
-        val digest = java.security.MessageDigest.getInstance("SHA-256")
-        var downloaded = 0L
-        val expectedLength = connection.contentLengthLong
-        onProgress(0)
-        connection.inputStream.buffered().use { input ->
-            partial.outputStream().buffered().use { output ->
-                val buffer = ByteArray(128 * 1024)
-                while (true) {
-                    val read = input.read(buffer)
-                    if (read < 0) break
-                    output.write(buffer, 0, read)
-                    digest.update(buffer, 0, read)
-                    downloaded += read
-                    if (expectedLength > 0L) {
-                        onProgress(((downloaded * 100L) / expectedLength).toInt().coerceIn(0, 99))
-                    }
-                }
-                output.flush()
-            }
-        }
-
-        if (downloaded < 900_000_000L) {
-            throw java.io.IOException("The downloaded Android image is incomplete (" + downloaded + " bytes)")
-        }
-        val actualSha256 = digest.digest().joinToString("") { byte -> "%02x".format(byte) }
-        if (!actualSha256.equals(expectedSha256, ignoreCase = true)) {
-            throw java.io.IOException("Android ISO checksum verification failed")
-        }
-
+    fun moveVerifiedFile(): File {
         if (target.exists() && !target.delete()) {
-            throw java.io.IOException("Could not replace the old Android ISO")
+            throw java.io.IOException("Không thể thay thế bộ cài Android cũ.")
         }
         if (!partial.renameTo(target)) {
-            throw java.io.IOException("Could not save the verified Android ISO")
+            throw java.io.IOException("Không thể lưu bộ cài Android đã xác minh.")
         }
+        metadataFile.delete()
         onProgress(100)
         return target
-    } catch (error: Throwable) {
-        partial.delete()
-        throw error
-    } finally {
-        connection.disconnect()
     }
+
+    if (target.isFile && target.length() >= minimumIsoBytes) {
+        if (sha256(target).equals(expectedSha256, ignoreCase = true)) {
+            onProgress(100)
+            return target
+        }
+        if (!target.delete()) {
+            throw java.io.IOException("Bộ cài Android cũ bị lỗi và không thể xóa.")
+        }
+    }
+
+    val metadata = java.util.Properties()
+    if (metadataFile.isFile) {
+        try {
+            metadataFile.inputStream().use { metadata.load(it) }
+        } catch (_: Exception) {
+            metadataFile.delete()
+            metadata.clear()
+        }
+    }
+
+    // Preserve partial bytes between retries and app launches.
+    val availableBytes = android.os.StatFs(context.filesDir.absolutePath).availableBytes
+    val requiredRemaining = (estimatedRequiredBytes - partial.length()).coerceAtLeast(64L * 1024L * 1024L)
+    if (availableBytes < requiredRemaining) {
+        throw java.io.IOException(
+            "Không đủ dung lượng trống. Cần khoảng " +
+                (requiredRemaining / (1024L * 1024L)) + " MB để tải tiếp bộ cài."
+        )
+    }
+
+    var lastError: Exception? = null
+    for (attempt in 0 until 6) {
+        var connection: java.net.HttpURLConnection? = null
+        try {
+            val offset = if (partial.isFile) partial.length() else 0L
+            connection = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+                requestMethod = "GET"
+                instanceFollowRedirects = true
+                connectTimeout = 20_000
+                readTimeout = 60_000
+                useCaches = false
+                setRequestProperty("User-Agent", "ORVEXA-VM Android")
+                setRequestProperty("Accept", "application/octet-stream,*/*")
+                setRequestProperty("Accept-Encoding", "identity")
+                setRequestProperty("Connection", "keep-alive")
+                if (offset > 0L) {
+                    setRequestProperty("Range", "bytes=" + offset + "-")
+                    val savedEtag = metadata.getProperty("etag").orEmpty()
+                    val savedLastModified = metadata.getProperty("lastModified").orEmpty()
+                    when {
+                        savedEtag.isNotBlank() -> setRequestProperty("If-Range", savedEtag)
+                        savedLastModified.isNotBlank() -> setRequestProperty("If-Range", savedLastModified)
+                    }
+                }
+            }
+
+            val response = connection.responseCode
+            if (response == java.net.HttpURLConnection.HTTP_REQUESTED_RANGE_NOT_SATISFIABLE) {
+                if (partial.isFile && partial.length() >= minimumIsoBytes &&
+                    sha256(partial).equals(expectedSha256, ignoreCase = true)
+                ) {
+                    return moveVerifiedFile()
+                }
+                partial.delete()
+                metadataFile.delete()
+                metadata.clear()
+                throw java.io.IOException("Máy chủ từ chối tải tiếp; ORVEXA sẽ thử tải lại.")
+            }
+            if (response != java.net.HttpURLConnection.HTTP_OK &&
+                response != java.net.HttpURLConnection.HTTP_PARTIAL
+            ) {
+                throw java.io.IOException("Máy chủ tải Android trả về HTTP " + response + ".")
+            }
+
+            val contentRange = connection.getHeaderField("Content-Range").orEmpty()
+            val rangeMatch = Regex("""bytes\s+(\d+)-(\d+)/(\d+|\*)""", RegexOption.IGNORE_CASE)
+                .matchEntire(contentRange.trim())
+            val append = response == java.net.HttpURLConnection.HTTP_PARTIAL
+
+            if (append) {
+                val rangeStart = rangeMatch?.groupValues?.getOrNull(1)?.toLongOrNull()
+                    ?: throw java.io.IOException("Máy chủ trả về dải tải không hợp lệ.")
+                if (rangeStart != offset) {
+                    throw java.io.IOException("Vị trí tải tiếp không khớp; cần thử lại.")
+                }
+            }
+
+            // A server that ignores Range returns 200; truncate rather than corrupting the ISO.
+            val writeOffset = if (append) offset else 0L
+            val contentRangeTotal = rangeMatch?.groupValues?.getOrNull(3)
+                ?.takeUnless { it == "*" }?.toLongOrNull()
+            val contentLength = connection.contentLengthLong
+            val totalBytes = contentRangeTotal
+                ?: if (response == java.net.HttpURLConnection.HTTP_OK) contentLength else -1L
+
+            if (totalBytes > 0L) {
+                val freeNow = android.os.StatFs(context.filesDir.absolutePath).availableBytes
+                val remainingNow = (totalBytes - writeOffset).coerceAtLeast(0L) + 32L * 1024L * 1024L
+                if (freeNow < remainingNow) {
+                    throw java.io.IOException(
+                        "Không đủ dung lượng để tải tiếp. Còn cần khoảng " +
+                            (remainingNow / (1024L * 1024L)) + " MB."
+                    )
+                }
+            }
+
+            val responseEtag = connection.getHeaderField("ETag").orEmpty()
+            val responseLastModified = connection.getHeaderField("Last-Modified").orEmpty()
+            if (responseEtag.isNotBlank()) metadata.setProperty("etag", responseEtag)
+            if (responseLastModified.isNotBlank()) metadata.setProperty("lastModified", responseLastModified)
+            if (totalBytes > 0L) metadata.setProperty("totalBytes", totalBytes.toString())
+            try {
+                metadataFile.outputStream().use { metadata.store(it, "ORVEXA resumable Android-x86 download") }
+            } catch (_: Exception) {
+                // SHA-256 still protects the final file if metadata cannot be persisted.
+            }
+
+            val digest = java.security.MessageDigest.getInstance("SHA-256")
+            if (append && writeOffset > 0L) {
+                partial.inputStream().buffered(1024 * 1024).use { existing ->
+                    val buffer = ByteArray(1024 * 1024)
+                    while (true) {
+                        val read = existing.read(buffer)
+                        if (read < 0) break
+                        digest.update(buffer, 0, read)
+                    }
+                }
+            }
+
+            var downloaded = writeOffset
+            var lastReportedProgress = -1
+            onProgress(
+                if (totalBytes > 0L) ((downloaded * 100L) / totalBytes).toInt().coerceIn(0, 99)
+                else 0
+            )
+
+            connection.inputStream.buffered(1024 * 1024).use { input ->
+                java.io.FileOutputStream(partial, append).buffered(1024 * 1024).use { output ->
+                    val buffer = ByteArray(1024 * 1024)
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        output.write(buffer, 0, read)
+                        digest.update(buffer, 0, read)
+                        downloaded += read
+
+                        if (totalBytes > 0L) {
+                            val progress = ((downloaded * 100L) / totalBytes).toInt().coerceIn(0, 99)
+                            if (progress != lastReportedProgress) {
+                                lastReportedProgress = progress
+                                onProgress(progress)
+                            }
+                        }
+                    }
+                    output.flush()
+                }
+            }
+
+            if (totalBytes > 0L && downloaded != totalBytes) {
+                throw java.io.EOFException(
+                    "Kết nối kết thúc sớm (" +
+                        (downloaded / (1024L * 1024L)) + " / " +
+                        (totalBytes / (1024L * 1024L)) +
+                        " MB). Đang giữ phần đã tải để tiếp tục."
+                )
+            }
+            if (downloaded < minimumIsoBytes) {
+                throw java.io.IOException("Máy chủ gửi về file không đầy đủ (" + downloaded + " bytes).")
+            }
+
+            val actualSha256 = digest.digest().joinToString("") { byte -> "%02x".format(byte) }
+            if (!actualSha256.equals(expectedSha256, ignoreCase = true)) {
+                partial.delete()
+                metadataFile.delete()
+                throw SecurityException("SHA-256 không khớp. File lỗi đã được xóa để tránh khởi động máy ảo hỏng.")
+            }
+
+            return moveVerifiedFile()
+        } catch (error: SecurityException) {
+            throw error
+        } catch (error: Exception) {
+            lastError = error
+            if (attempt < 5) {
+                // Retry with exponential backoff, resuming through HTTP Range.
+                try {
+                    Thread.sleep((1_000L shl attempt).coerceAtMost(15_000L))
+                } catch (interrupted: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    throw java.io.IOException("Tải Android đã bị gián đoạn. Phần đã tải vẫn được giữ lại.", interrupted)
+                }
+            }
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    throw java.io.IOException(
+        "Không thể tải xong Android-x86 sau nhiều lần thử. ORVEXA đã giữ file tạm; nhấn Tạo máy lần nữa để tiếp tục tải.",
+        lastError
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
