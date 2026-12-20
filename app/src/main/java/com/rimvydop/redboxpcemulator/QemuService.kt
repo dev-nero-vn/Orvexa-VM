@@ -233,7 +233,7 @@ class QemuService : Service() {
                                 Log.w(TAG, "Could not return active VM status", error)
                             }
                         } else {
-                            sendStatus(message.replyTo, QemuIpc.MSG_VM_STOPPED, "Không có máy ảo đang chạy")
+                            sendStatus(message.replyTo, QemuIpc.MSG_VM_STOPPED, "NO_ACTIVE_VM")
                         }
                     }
 
