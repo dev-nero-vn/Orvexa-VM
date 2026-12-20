@@ -73,6 +73,9 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.viewinterop.AndroidView
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
@@ -435,6 +438,7 @@ fun CreateVMScreen(
     var createStep by remember { mutableStateOf(0) }
     var selectedOs by remember { mutableStateOf("Android") }
     var selectedLinuxImageId by remember { mutableStateOf(GuestOsImageCatalog.alpineVirtual.id) }
+    var showWindowsIsoWebView by remember { mutableStateOf(false) }
     var storageBusyMessage by remember { mutableStateOf<String?>(null) }
     var creationProgressPercent by remember { mutableStateOf<Int?>(null) }
     var showIosInfoDialog by remember { mutableStateOf(false) }
@@ -556,6 +560,54 @@ fun CreateVMScreen(
                 Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
         } catch (_: Exception) {
+        }
+    }
+
+    fun startWindowsIsoDownload(downloadUrl: String) {
+        if (!isMicrosoftWindowsIsoUrl(downloadUrl)) {
+            Toast.makeText(context, "Liên kết tải không phải HTTPS chính thức của Microsoft.", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (storageBusyMessage != null) return
+
+        showWindowsIsoWebView = false
+        creationProgressPercent = 0
+        storageBusyMessage = "Đang tải Windows 11 26H2: 0%"
+        ioScope.launch {
+            val result: Pair<File?, String?> = withContext(Dispatchers.IO) {
+                try {
+                    Pair(
+                        ensureWindowsGuestIso(context, downloadUrl) { progress ->
+                            creationProgressPercent = (progress * 85) / 100
+                            storageBusyMessage = "Đang tải Windows 11 26H2: $progress%"
+                        },
+                        null
+                    )
+                } catch (error: Throwable) {
+                    Pair(null, error.message ?: error.javaClass.simpleName)
+                }
+            }
+            val verifiedIso = result.first
+            if (verifiedIso == null) {
+                storageBusyMessage = null
+                creationProgressPercent = null
+                Toast.makeText(
+                    context,
+                    "Không thể tải/xác minh ISO Windows: " + result.second,
+                    Toast.LENGTH_LONG
+                ).show()
+            } else {
+                isoImage = verifiedIso.absolutePath
+                isoImageName = verifiedIso.name
+                creationProgressPercent = null
+                storageBusyMessage = null
+                bootPriority = "CD/DVD ISO First"
+                Toast.makeText(
+                    context,
+                    "Windows 11 26H2 đã được kiểm tra SHA-256. Nhấn TẠO MÁY ẢO để tiếp tục.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
         }
     }
 
@@ -1797,7 +1849,7 @@ fun CreateVMScreen(
                         )
                     }
                 }
-            } else if (selectedOs.equals("Windows", ignoreCase = true) && isoImage.isBlank()) {
+            } else if (selectedOs.equals("Windows", ignoreCase = true)) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
@@ -1805,36 +1857,94 @@ fun CreateVMScreen(
                     border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDA9A36).copy(alpha = 0.65f))
                 ) {
                     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("WINDOWS 11 • ISO CHÍNH THỨC", color = Color(0xFFDA9A36), fontSize = 10.sp, fontWeight = FontWeight.Black)
+                        Text("WINDOWS 11 26H2 • x64", color = Color(0xFFDA9A36), fontSize = 10.sp, fontWeight = FontWeight.Black)
                         Text(
-                            "Microsoft tạo liên kết ISO x64 theo phiên bản và ngôn ngữ; liên kết có thời hạn. ORVEXA không nhúng link tạm hoặc bộ cài không rõ nguồn.",
+                            if (isoImage.isBlank())
+                                "ORVEXA mở trang Microsoft bên trong app. Chọn ISO x64 và ngôn ngữ English International; khi bấm tải, ORVEXA tự nhận liên kết Microsoft, tải file và kiểm tra SHA-256."
+                            else
+                                "Đã tải và xác minh: $isoImageName",
                             color = RedBoxTextPrimary,
                             fontSize = 11.sp,
                             lineHeight = 16.sp
                         )
-                        Button(
-                            onClick = {
-                                context.startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        android.net.Uri.parse("https://www.microsoft.com/software-download/windows11")
-                                    )
-                                )
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Mở trang tải Windows 11 của Microsoft")
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                isoPicker.launch(arrayOf("application/octet-stream", "application/x-iso9660-image", "*/*"))
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Chọn ISO Windows đã tải")
+                        Text(
+                            WindowsGuestImageCatalog.windows11_26h2.description,
+                            color = secondaryText,
+                            fontSize = 10.sp,
+                            lineHeight = 15.sp
+                        )
+                        if (isoImage.isBlank()) {
+                            Button(
+                                onClick = { showWindowsIsoWebView = true },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Tải Windows 11 ngay trong app")
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    isoPicker.launch(arrayOf("application/octet-stream", "application/x-iso9660-image", "*/*"))
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Chọn ISO khác (tùy chọn)")
+                            }
                         }
                     }
                 }
+            }
+
+            if (showWindowsIsoWebView) {
+                AlertDialog(
+                    onDismissRequest = { showWindowsIsoWebView = false },
+                    title = {
+                        Text("Tải Windows 11 từ Microsoft")
+                    },
+                    text = {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(510.dp)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                "Trong trang dưới đây, chọn Windows 11 Disk Image (ISO) for x64 devices → English International → Confirm → Download 64-bit. Khi bấm liên kết tải, ORVEXA sẽ tự tải và xác minh SHA-256.",
+                                color = RedBoxTextPrimary,
+                                fontSize = 11.sp,
+                                lineHeight = 16.sp
+                            )
+                            AndroidView(
+                                factory = { webContext ->
+                                    WebView(webContext).apply {
+                                        settings.javaScriptEnabled = true
+                                        settings.domStorageEnabled = true
+                                        webViewClient = WebViewClient()
+                                        setDownloadListener { url, _, _, _, _ ->
+                                            if (!url.isNullOrBlank()) {
+                                                startWindowsIsoDownload(url)
+                                            } else {
+                                                Toast.makeText(
+                                                    context,
+                                                    "Microsoft chưa cung cấp liên kết tải ISO.",
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+                                            }
+                                        }
+                                        loadUrl(WindowsGuestImageCatalog.windows11_26h2.microsoftDownloadPage)
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(420.dp)
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showWindowsIsoWebView = false }) {
+                            Text("Đóng")
+                        }
+                    }
+                )
             }
 
             if (storageBusyMessage != null) {
