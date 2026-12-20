@@ -12,6 +12,7 @@ object QemuIpc {
     const val MSG_MOUSE_MOVE = 5
     const val MSG_MOUSE_BUTTON = 6
     const val MSG_KEYBOARD_KEY = 7
+    const val MSG_QUERY_STATUS = 10
 
     // v1.4.0: Direct Touch absolute pointer + RGE refresh rate cap
     const val MSG_MOUSE_ABS = 8
@@ -108,4 +109,6 @@ object QemuIpc {
 
     // Status/error information
     const val KEY_STATUS = "status"
+    const val KEY_VM_INDEX = "vm_index"
+    const val KEY_VM_NAME = "vm_name"
 }
