@@ -72,3 +72,16 @@ data class VMModel(
     val lastRunEpochMs: Long = 0L,               // Last boot timestamp (ms)
     val totalRuntimeSeconds: Long = 0L           // Total accumulated VM runtime (seconds)
 )
+
+
+/** True when this VM is configured with an Android guest image/profile. */
+internal fun VMModel.isAndroidGuest(): Boolean {
+    val identity = listOf(name, isoImageName, isoImage, notes)
+        .joinToString(" ")
+        .lowercase(java.util.Locale.ROOT)
+    return identity.contains("android") || identity.contains("bliss")
+}
+
+/** Android guests use absolute direct-touch input; desktop guests use a mouse pointer. */
+internal fun VMModel.withGuestInputMode(): VMModel =
+    copy(pointerMode = if (isAndroidGuest()) "Tablet" else "Mouse")
