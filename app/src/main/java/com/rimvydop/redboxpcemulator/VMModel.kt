@@ -76,7 +76,7 @@ data class VMModel(
 
 /** True when this VM is configured with an Android guest image/profile. */
 internal fun VMModel.isAndroidGuest(): Boolean {
-    val identity = listOf(name, isoImageName, isoImage, notes)
+    val identity = listOf(name, isoImageName, isoImage, diskImageName, diskImage, notes)
         .joinToString(" ")
         .lowercase(java.util.Locale.ROOT)
     return identity.contains("android") || identity.contains("bliss")
