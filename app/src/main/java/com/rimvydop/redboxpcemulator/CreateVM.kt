@@ -1172,7 +1172,7 @@ fun CreateVMScreen(
                     modifier = Modifier.padding(13.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Filled.PhoneIphone, contentDescription = null, tint = Color(0xFFDA9A36), modifier = Modifier.size(25.dp))
+                    Icon(Icons.Filled.Android, contentDescription = null, tint = Color(0xFFDA9A36), modifier = Modifier.size(25.dp))
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("iOS • Tương thích thử nghiệm", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
