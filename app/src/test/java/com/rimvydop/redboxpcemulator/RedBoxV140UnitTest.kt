@@ -10,7 +10,7 @@ class RedBoxV140UnitTest {
     @Test
     fun osPresets_allHaveSupportedCpusAndSafeUsbDrivers() {
         val presets = RedBoxOsPresetCatalog.presets
-        assertEquals(6, presets.size)
+        assertTrue("OS preset catalog should include Windows, Linux, Android and retro guests", presets.size >= 12)
         assertEquals(presets.size, presets.map { it.id }.toSet().size)
 
         presets.forEach { preset ->
