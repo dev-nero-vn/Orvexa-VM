@@ -480,7 +480,7 @@ fun CreateVMScreen(
         firmwareMode = draft.firmwareMode
         highPriority = draft.highPriority
         usbController = draft.usbController
-        pointerMode = draft.pointerMode
+        pointerMode = if (selectedOs.equals("Android", ignoreCase = true)) "Tablet" else "Mouse"
         disableHpet = draft.disableHpet
         virtioIoThread = draft.virtioIoThread
         bigCorePinning = draft.bigCorePinning
@@ -515,7 +515,7 @@ fun CreateVMScreen(
         soundCard = preset.soundCard
         networkAdapter = preset.networkAdapter
         usbController = preset.usbController
-        pointerMode = preset.pointerMode
+        pointerMode = if (preset.osCategory.equals("Android", ignoreCase = true)) "Tablet" else "Mouse"
         disableHpet = preset.disableHpet
         virtioIoThread = preset.virtioIoThread
         bigCorePinning = preset.bigCorePinning
