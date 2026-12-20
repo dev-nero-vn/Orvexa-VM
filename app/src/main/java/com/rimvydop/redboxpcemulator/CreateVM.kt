@@ -458,6 +458,8 @@ fun CreateVMScreen(
         virtioIoThread = preset.virtioIoThread
         bigCorePinning = preset.bigCorePinning
         performancePreset = preset.performancePreset
+        displayResolution = preset.displayResolution
+        newDiskSizeGb = preset.diskSizeGb.coerceIn(8, 128)
     }
 
 
@@ -1100,6 +1102,7 @@ fun CreateVMScreen(
                                             bigCorePinning = bigCorePinning,
                                             portForwards = portForwards.trim(),
                                             displayResolution = displayResolution,
+                                            diskCapacityGb = newDiskSizeGb,
                                             vramMb = vramMb,
                                             diskCacheMode = diskCacheMode,
                                             bootMenu = bootMenu,
@@ -1114,7 +1117,7 @@ fun CreateVMScreen(
                                         if (diskImage.isNotBlank()) {
                                             createVmWithDisk(diskImage, diskImageName)
                                         } else {
-                                            storageBusyMessage = "Preparing a private 32 GB system disk..."
+                                            storageBusyMessage = "Đang chuẩn bị ổ đĩa thưa ${newDiskSizeGb} GB..."
                                             ioScope.launch {
                                                 val diskResult: Pair<File?, String?> = withContext(Dispatchers.IO) {
                                                     try {
@@ -1130,10 +1133,11 @@ fun CreateVMScreen(
                                                             throw IllegalStateException("Could not create the VM storage folder")
                                                         }
                                                         val image = File(diskDirectory, "$safeVmName.img")
+                                                        val requestedDiskBytes = newDiskSizeGb.toLong() * 1024L * 1024L * 1024L
                                                         java.io.RandomAccessFile(image, "rw").use { disk ->
-                                                            disk.setLength(32L * 1024L * 1024L * 1024L)
+                                                            disk.setLength(requestedDiskBytes)
                                                         }
-                                                        if (image.length() != 32L * 1024L * 1024L * 1024L) {
+                                                        if (image.length() != requestedDiskBytes) {
                                                             throw IllegalStateException("Could not size the virtual disk")
                                                         }
                                                         Pair(image, null)
@@ -1148,7 +1152,7 @@ fun CreateVMScreen(
                                                     diskImageName = createdDisk.name
                                                     Toast.makeText(
                                                         context,
-                                                        "Private system disk created: " + createdDisk.name + " (32 GB)",
+                                                        "Đã tạo ổ đĩa ảo ${newDiskSizeGb} GB: " + createdDisk.name,
                                                         Toast.LENGTH_LONG
                                                     ).show()
                                                     createVmWithDisk(createdDisk.absolutePath, createdDisk.name)
@@ -1434,10 +1438,10 @@ fun CreateVMScreen(
                     Spacer(Modifier.width(9.dp))
                     Text("CHỌN PHIÊN BẢN", color = RedBoxTextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, letterSpacing = 0.8.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("${RedBoxOsPresetCatalog.presets.count { it.osCategory == selectedOs && it.id != "bliss_os_16_9_7" }} MẪU", color = secondaryText, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text("${RedBoxOsPresetCatalog.presets.count { it.osCategory == selectedOs }} MẪU", color = secondaryText, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
                 val visiblePresets = RedBoxOsPresetCatalog.presets.filter {
-                    it.osCategory == selectedOs && it.id != "bliss_os_16_9_7"
+                    it.osCategory == selectedOs
                 }
                 visiblePresets.forEach { preset ->
                     val isSelected = selectedPresetId == preset.id
@@ -1549,24 +1553,57 @@ fun CreateVMScreen(
                     Text(vmName, color = RedBoxTextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Black)
                     Text("RAM $ram  •  $cpuCores  •  $architecture", color = RedBoxTextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     Text("Chipset $machineType  •  Ổ đĩa $diskInterface  •  $performancePreset", color = secondaryText, fontSize = 10.sp)
+                    Text("Màn hình $displayResolution  •  Ổ đĩa ảo $newDiskSizeGb GB", color = secondaryText, fontSize = 10.sp)
                 }
             }
 
-            if (selectedOs.equals("Android", ignoreCase = true) && selectedPresetId == "android_x86_64_9") {
+            val selectedAndroidImageId = selectedPresetId?.let { presetId ->
+                RedBoxOsPresetCatalog.presets.firstOrNull { it.id == presetId }?.androidImageId
+            }.orEmpty()
+            val selectedAndroidImage = AndroidGuestImageCatalog.find(selectedAndroidImageId)
+            if (selectedOs.equals("Android", ignoreCase = true) && selectedAndroidImage != null) {
+                val isExperimentalAndroid = selectedAndroidImage.experimental
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
-                    color = Color(0xFF1D6A4B).copy(alpha = if (RedBoxIsDark) 0.22f else 0.10f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF3AA879).copy(alpha = 0.75f))
+                    color = if (isExperimentalAndroid) Color(0xFF8B641F).copy(alpha = if (RedBoxIsDark) 0.20f else 0.09f)
+                        else Color(0xFF1D6A4B).copy(alpha = if (RedBoxIsDark) 0.22f else 0.10f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (isExperimentalAndroid) Color(0xFFDA9A36).copy(alpha = 0.75f)
+                        else Color(0xFF3AA879).copy(alpha = 0.75f)
+                    )
                 ) {
                     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Color(0xFF3AA879), modifier = Modifier.size(17.dp))
+                            Icon(
+                                if (isExperimentalAndroid) Icons.Filled.Warning else Icons.Filled.CheckCircle,
+                                contentDescription = null,
+                                tint = if (isExperimentalAndroid) Color(0xFFDA9A36) else Color(0xFF3AA879),
+                                modifier = Modifier.size(17.dp)
+                            )
                             Spacer(Modifier.width(7.dp))
-                            Text("BỘ CÀI TÍCH HỢP TRONG APP", color = Color(0xFF3AA879), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
+                            Text(
+                                if (isExperimentalAndroid) "BỘ CÀI ANDROID • THỬ NGHIỆM" else "BỘ CÀI TỰ TẢI TRONG APP",
+                                color = if (isExperimentalAndroid) Color(0xFFDA9A36) else Color(0xFF3AA879),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 0.5.sp
+                            )
                         }
-                        Text("ORVEXA tự tải Android-x86 9.0, kiểm tra SHA-256 và lưu cache trong app. Bạn không cần tự tìm hay chọn file ISO.", color = RedBoxTextPrimary, fontSize = 11.sp, lineHeight = 17.sp)
-                        Text("Ảnh Live dùng để chạy thử; dữ liệu có thể không được giữ sau khi tắt máy cho tới khi cài vào ổ đĩa ảo.", color = secondaryText, fontSize = 10.sp, lineHeight = 15.sp)
+                        Text(
+                            "ORVEXA tự tải ${selectedAndroidImage.title}, kiểm tra SHA-256 và lưu cache trong app. Không cần tự tìm hoặc chọn ISO.",
+                            color = RedBoxTextPrimary,
+                            fontSize = 11.sp,
+                            lineHeight = 17.sp
+                        )
+                        Text(
+                            if (isExperimentalAndroid) "Bliss OS 16 dựa trên Android 13; khả năng boot và tốc độ còn phụ thuộc QEMU TCG trên thiết bị. Chưa xác nhận ổn định trên mọi máy."
+                            else "Android-x86 Live có thể chưa giữ dữ liệu sau khi tắt máy nếu chưa cài hệ điều hành vào ổ đĩa ảo.",
+                            color = secondaryText,
+                            fontSize = 10.sp,
+                            lineHeight = 15.sp
+                        )
                     }
                 }
             } else if (selectedOs.equals("Android", ignoreCase = true)) {
@@ -1576,8 +1613,9 @@ fun CreateVMScreen(
                     color = surfaceVariant,
                     border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDA9A36).copy(alpha = 0.65f))
                 ) {
-                    Text("Phiên bản Android này chưa có ảnh x86 bootable được ORVEXA xác minh. App sẽ không tự tạo máy rỗng hoặc gắn nhầm bộ cài.", modifier = Modifier.padding(14.dp), color = RedBoxTextPrimary, fontSize = 11.sp, lineHeight = 17.sp)
+                    Text("Chưa có bộ cài Android tương thích được ORVEXA xác minh. App sẽ không tạo máy rỗng.", modifier = Modifier.padding(14.dp), color = RedBoxTextPrimary, fontSize = 11.sp, lineHeight = 17.sp)
                 }
+            }
             } else if ((selectedOs.equals("Windows", ignoreCase = true) || selectedOs.equals("Linux", ignoreCase = true)) && isoImage.isBlank()) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
