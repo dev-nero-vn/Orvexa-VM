@@ -14,7 +14,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import org.libsdl.app.SDLActivity
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.Quay lạiHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -115,11 +115,11 @@ fun VMScreen(
     batteryTempTenths: Int = 0,
     thermalStatus: Int = 0,
     onChangePrimaryIso: () -> Unit = {},
-    onEjectPrimaryIso: () -> Unit = {},
+    onTháoPrimaryIso: () -> Unit = {},
     onChangeDriverIso: () -> Unit = {},
-    onEjectDriverIso: () -> Unit = {},
+    onTháoDriverIso: () -> Unit = {},
     onStop: () -> Unit,
-    onBack: () -> Unit
+    onQuay lại: () -> Unit
 ) {
 
     /*
@@ -166,7 +166,7 @@ fun VMScreen(
     var activeSurfaceView by remember { mutableStateOf<SurfaceView?>(null) }
 
     fun refreshLiveLogs() {
-        liveLogsText = "Refreshing logs..."
+        liveLogsText = "Làm mớiing logs..."
         scope.launch {
             val collected = withContext(Dispatchers.IO) { VmLiveLogCollector.collect() }
             liveLogsText = collected
@@ -193,7 +193,7 @@ fun VMScreen(
     }
 
     // RedBox v0.2.1 - increments whenever the user requests a display refresh.
-    var displayRefreshRequest by remember {
+    var displayLàm mớiRequest by remember {
         mutableStateOf(0)
     }
 
@@ -344,26 +344,26 @@ fun VMScreen(
         }
     }
 
-    BackHandler(enabled = isFullscreen) {
-        onBack()
+    Quay lạiHandler(enabled = isFullscreen) {
+        onQuay lại()
     }
 
     RedBoxMaterialTheme(darkTheme = darkTheme, themePack = themePack) {
         if (showRuntimeSettings) {
             AlertDialog(
                 onDismissRequest = { showRuntimeSettings = false },
-                title = { Text("Running VM Settings") },
+                title = { Text("Cài đặt máy ảo đang chạy") },
                 text = {
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                         Text(text = vm.name, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(10.dp))
                         Text("RAM: ${vm.ram}")
-                        Text("CPU cores: ${vm.cpuCores}")
-                        Text("CPU model: ${vm.cpuModel}")
+                        Text("Số lõi CPU: ${vm.cpuCores}")
+                        Text("Mẫu CPU: ${vm.cpuModel}")
                         if (vm.cpuFlags.isNotBlank()) {
-                            Text("CPU flags: ${vm.cpuFlags}")
+                            Text("Cờ CPU: ${vm.cpuFlags}")
                         }
-                        Text("Display: ${vm.displayAdapter}")
+                        Text("Màn hình: ${vm.displayAdapter}")
                         Text(
                             if (vm.networkEnabled) {
                                 "Network: ${vm.networkAdapter}"
@@ -371,11 +371,11 @@ fun VMScreen(
                                 "Network: Disabled"
                             }
                         )
-                        Text("Sound: ${vm.soundCard}")
+                        Text("Âm thanh: ${vm.soundCard}")
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Text(
-                            text = "Mouse sensitivity",
+                            text = "Độ nhạy chuột",
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -408,7 +408,7 @@ fun VMScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "Touch input mode",
+                            text = "Chế độ cảm ứng",
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -437,7 +437,7 @@ fun VMScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "Display scaling",
+                            text = "Tỷ lệ hiển thị",
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -466,7 +466,7 @@ fun VMScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "Retro display filter",
+                            text = "Bộ lọc hiển thị cổ điển",
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -506,12 +506,12 @@ fun VMScreen(
                         ) {
                             Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Customize VM Toolbar")
+                            Text("Tùy chỉnh thanh công cụ máy ảo")
                         }
 
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "Hardware settings are locked while the VM is running. Stop the VM, then use Edit VM to change them.",
+                            text = "Không thể đổi phần cứng khi máy ảo đang chạy. Hãy tắt máy rồi chọn Sửa máy ảo để thay đổi.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp
                         )
@@ -519,7 +519,7 @@ fun VMScreen(
                 },
                 confirmButton = {
                     TextButton(onClick = { showRuntimeSettings = false }) {
-                        Text("Close")
+                        Text("Đóng")
                     }
                 }
             )
@@ -532,9 +532,9 @@ fun VMScreen(
                 containerColor = RedBoxSurface,
                 title = {
                     Column {
-                        Text("Customize VM Toolbar", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary)
+                        Text("Tùy chỉnh thanh công cụ máy ảo", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary)
                         Text(
-                            text = "$enabledCount of ${toolbarEntries.size} actions visible • Toggle or reorder freely",
+                            text = "Đang hiện $enabledCount/${toolbarEntries.size} chức năng • Bật/tắt hoặc sắp xếp tùy ý",
                             fontSize = 11.sp,
                             color = RedBoxTextSecondary
                         )
@@ -613,7 +613,7 @@ fun VMScreen(
                         onClick = { showCustomizeToolbarDialog = false },
                         colors = ButtonDefaults.buttonColors(containerColor = RedBoxCrimson)
                     ) {
-                        Text("Done", color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("Xong", color = Color.White, fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
@@ -623,7 +623,7 @@ fun VMScreen(
                             Toast.makeText(redBoxContext, "Toolbar reset to defaults", Toast.LENGTH_SHORT).show()
                         }
                     ) {
-                        Text("Reset Defaults", color = RedBoxTextSecondary)
+                        Text("Đặt lại mặc định", color = RedBoxTextSecondary)
                     }
                 }
             )
@@ -637,7 +637,7 @@ fun VMScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Album, contentDescription = null, tint = RedBoxCrimson)
                         Spacer(Modifier.width(8.dp))
-                        Text("CD-ROM Drives", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary)
+                        Text("Ổ đĩa CD-ROM", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary)
                     }
                 },
                 text = {
@@ -649,7 +649,7 @@ fun VMScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(Modifier.padding(12.dp)) {
-                                Text("CD-ROM 1 (Primary / Install ISO)", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = RedBoxTextPrimary)
+                                Text("CD-ROM 1 (ISO chính / cài đặt)", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = RedBoxTextPrimary)
                                 Spacer(Modifier.height(3.dp))
                                 Text(
                                     text = vm.isoImageName.ifBlank { "No disc mounted" },
@@ -667,11 +667,11 @@ fun VMScreen(
                                         Text(if (vm.isoImage.isBlank()) "Mount ISO" else "Change ISO", fontSize = 11.sp, color = Color.White)
                                     }
                                     OutlinedButton(
-                                        onClick = onEjectPrimaryIso,
+                                        onClick = onTháoPrimaryIso,
                                         enabled = vm.isoImage.isNotBlank(),
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
-                                        Text("Eject", fontSize = 11.sp)
+                                        Text("Tháo", fontSize = 11.sp)
                                     }
                                 }
                             }
@@ -684,7 +684,7 @@ fun VMScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(Modifier.padding(12.dp)) {
-                                Text("CD-ROM 2 (Driver / VirtIO ISO)", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = RedBoxTextPrimary)
+                                Text("CD-ROM 2 (ISO trình điều khiển / VirtIO)", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = RedBoxTextPrimary)
                                 Spacer(Modifier.height(3.dp))
                                 Text(
                                     text = vm.driverIsoImageName.ifBlank { "No driver disc mounted" },
@@ -702,11 +702,11 @@ fun VMScreen(
                                         Text(if (vm.driverIsoImage.isBlank()) "Mount ISO" else "Change ISO", fontSize = 11.sp, color = Color.White)
                                     }
                                     OutlinedButton(
-                                        onClick = onEjectDriverIso,
+                                        onClick = onTháoDriverIso,
                                         enabled = vm.driverIsoImage.isNotBlank(),
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
-                                        Text("Eject", fontSize = 11.sp)
+                                        Text("Tháo", fontSize = 11.sp)
                                     }
                                 }
                             }
@@ -721,7 +721,7 @@ fun VMScreen(
                 },
                 confirmButton = {
                     TextButton(onClick = { showCdRomDialog = false }) {
-                        Text("Close")
+                        Text("Đóng")
                     }
                 }
             )
@@ -735,7 +735,7 @@ fun VMScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Terminal, contentDescription = null, tint = RedBoxCyan)
                         Spacer(Modifier.width(8.dp))
-                        Text("Live VM Logs", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary)
+                        Text("Nhật ký máy ảo trực tiếp", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary)
                     }
                 },
                 text = {
@@ -766,19 +766,19 @@ fun VMScreen(
                 confirmButton = {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         TextButton(onClick = { refreshLiveLogs() }) {
-                            Text("Refresh")
+                            Text("Làm mới")
                         }
                         TextButton(
                             onClick = {
                                 val clipboard = redBoxContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                clipboard.setPrimaryClip(ClipData.newPlainText("RedBox VM Logs", liveLogsText))
+                                clipboard.setPrimaryClip(ClipData.newPlainText("Nhật ký máy ảo ORVEXA", liveLogsText))
                                 Toast.makeText(redBoxContext, "VM logs copied", Toast.LENGTH_SHORT).show()
                             }
                         ) {
-                            Text("Copy")
+                            Text("Sao chép")
                         }
                         TextButton(onClick = { showLogsDialog = false }) {
-                            Text("Close")
+                            Text("Đóng")
                         }
                     }
                 },
@@ -789,7 +789,7 @@ fun VMScreen(
                             refreshLiveLogs()
                         }
                     ) {
-                        Text("Clear", color = RedBoxCrimson)
+                        Text("Xóa", color = RedBoxCrimson)
                     }
                 }
             )
@@ -823,14 +823,14 @@ fun VMScreen(
                             )
 
                             Text(
-                                text = "VM Screen",
+                                text = "Màn hình máy ảo",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     },
                     navigationIcon = {
-                        IconButton(onClick = onBack) {
+                        IconButton(onClick = onQuay lại) {
                             Text(
                                 text = "‹",
                                 fontSize = 30.sp,
@@ -953,7 +953,7 @@ fun VMScreen(
                     }
                 ) {
                     VMDisplay(
-                        refreshRequest = displayRefreshRequest,
+                        refreshRequest = displayLàm mớiRequest,
                         preferredFrameRate = preferredDisplayFps,
                         isRge = vm.graphicsEngine == "RGE",
                         onSurfaceViewReady = { sv ->
@@ -1027,7 +1027,7 @@ fun VMScreen(
                                                 }
                                                 true
                                             }
-                                            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                                            MotionEvent.ACTION_UP, MotionEvent.ACTION_HỦY -> {
                                                 if (touchTracker.directTouchButtonHeld) {
                                                     redBoxActivity?.moveRedBoxMouseAbsolute(normX, normY)
                                                     redBoxActivity?.sendRedBoxMouseButton(0, false)
@@ -1095,7 +1095,7 @@ fun VMScreen(
                                                 true
                                             }
 
-                                            MotionEvent.ACTION_CANCEL -> {
+                                            MotionEvent.ACTION_HỦY -> {
                                                 touchTracker.touchActive = false
                                                 touchTracker.touchMoved = false
                                                 view.parent?.requestDisallowInterceptTouchEvent(false)
@@ -1216,7 +1216,7 @@ fun VMScreen(
                                             ) {
                                                 listOf("Fill", "Fit", "4:3", "16:9").forEach { mode ->
                                                     DropdownMenuItem(
-                                                        text = { Text("Aspect: $mode") },
+                                                        text = { Text("Tỷ lệ: $mode") },
                                                         leadingIcon = {
                                                             if (displayScaling == mode) {
                                                                 Icon(Icons.Filled.Check, contentDescription = null)
@@ -1231,7 +1231,7 @@ fun VMScreen(
                                                 HorizontalDivider()
                                                 listOf("Off", "CRT Scanlines", "Warm Amber", "Retro Green").forEach { filter ->
                                                     DropdownMenuItem(
-                                                        text = { Text("Filter: $filter") },
+                                                        text = { Text("Bộ lọc: $filter") },
                                                         leadingIcon = {
                                                             if (crtFilterMode == filter) {
                                                                 Icon(Icons.Filled.Check, contentDescription = null)
@@ -1259,7 +1259,7 @@ fun VMScreen(
                                             ) {
                                                 listOf("Off", "CRT Scanlines", "Warm Amber", "Retro Green").forEach { filter ->
                                                     DropdownMenuItem(
-                                                        text = { Text("Filter: $filter") },
+                                                        text = { Text("Bộ lọc: $filter") },
                                                         leadingIcon = {
                                                             if (crtFilterMode == filter) {
                                                                 Icon(Icons.Filled.Check, contentDescription = null)
@@ -1316,7 +1316,7 @@ fun VMScreen(
                                                         },
                                                         onClick = {
                                                             preferredDisplayFps = fps
-                                                            redBoxActivity?.setRgeRefreshRate(fps)
+                                                            redBoxActivity?.setRgeLàm mớiRate(fps)
                                                             showFpsMenu = false
                                                         }
                                                     )
@@ -1326,9 +1326,9 @@ fun VMScreen(
 
                                         VmToolbarAction.REFRESH -> RedBoxToolbarButton(
                                             icon = "↻",
-                                            label = "Refresh",
+                                            label = "Làm mới",
                                             onClick = {
-                                                displayRefreshRequest++
+                                                displayLàm mớiRequest++
                                                 Log.d("RedBoxDisplay", "Manual display refresh requested")
                                             }
                                         )
@@ -1349,7 +1349,7 @@ fun VMScreen(
                                         VmToolbarAction.BACK -> RedBoxToolbarButton(
                                             icon = "‹",
                                             label = "RedBox",
-                                            onClick = onBack
+                                            onClick = onQuay lại
                                         )
 
                                         VmToolbarAction.HIDE -> RedBoxToolbarButton(
@@ -1399,7 +1399,7 @@ fun VMScreen(
                                 )
 
                                 Text(
-                                    text = "${vm.name} • RUNNING",
+                                    text = "${vm.name} • ĐANG CHẠY",
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 11.sp,
@@ -1438,7 +1438,7 @@ fun VMScreen(
                         batteryTempTenths = batteryTempTenths,
                         thermalStatus = thermalStatus,
                         uptimeSeconds = uptimeSeconds,
-                        onClose = { showHud = false }
+                        onĐóng = { showHud = false }
                     )
                 }
 
@@ -1450,7 +1450,7 @@ fun VMScreen(
                         },
                         onKeyCombo = { combo -> sendKeyCombo(combo) },
                         onTypeText = { text -> redBoxActivity?.typeRedBoxText(text) },
-                        onClose = { showSpecialKeys = false }
+                        onĐóng = { showSpecialKeys = false }
                     )
                 }
 
@@ -1463,14 +1463,14 @@ fun VMScreen(
                         title = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = Icons.Filled.Close,
+                                    imageVector = Icons.Filled.Đóng,
                                     contentDescription = null,
                                     tint = RedBoxCrimson,
                                     modifier = Modifier.size(24.dp)
                                 )
                                 Spacer(Modifier.width(10.dp))
                                 Text(
-                                    text = "Shutdown Machine?",
+                                    text = "Tắt máy ảo?",
                                     fontWeight = FontWeight.Black,
                                     fontSize = 18.sp,
                                     color = RedBoxTextPrimary
@@ -1479,7 +1479,7 @@ fun VMScreen(
                         },
                         text = {
                             Text(
-                                text = "Request ACPI shutdown for '${vm.name}'? Make sure guest work has been saved.",
+                                text = "Gửi yêu cầu tắt máy ACPI cho '${vm.name}'? Hãy lưu công việc trong máy ảo trước.",
                                 color = RedBoxTextSecondary,
                                 fontSize = 13.sp
                             )
@@ -1493,12 +1493,12 @@ fun VMScreen(
                                 colors = ButtonDefaults.buttonColors(containerColor = RedBoxCrimson),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
-                                Text("SHUTDOWN", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text("TẮT MÁY", fontWeight = FontWeight.Bold, fontSize = 11.sp)
                             }
                         },
                         dismissButton = {
                             TextButton(onClick = { showShutdownConfirmation = false }) {
-                                Text("CANCEL", color = RedBoxTextSecondary, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text("HỦY", color = RedBoxTextSecondary, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                             }
                         }
                     )
@@ -1517,7 +1517,7 @@ fun VMScreen(
                         .padding(14.dp)
                 ) {
                     Text(
-                        text = "VM Controls",
+                        text = "Điều khiển máy ảo",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = RedBoxTextPrimary
@@ -1657,14 +1657,14 @@ fun VMScreen(
                         )
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.Close,
+                            imageVector = Icons.Filled.Đóng,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                             tint = Color.White
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "SHUTDOWN VIRTUAL MACHINE",
+                            text = "TẮT MÁY VIRTUAL MACHINE",
                             fontWeight = FontWeight.Black,
                             fontSize = 12.sp,
                             letterSpacing = 1.sp,
@@ -1677,7 +1677,7 @@ fun VMScreen(
                     )
 
                     OutlinedButton(
-                        onClick = onBack,
+                        onClick = onQuay lại,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp),
@@ -1686,7 +1686,7 @@ fun VMScreen(
                                 18.dp
                             )
                     ) {
-                        Text("Back")
+                        Text("Quay lại")
                     }
                 }
             }
@@ -1716,11 +1716,11 @@ private fun RedBoxToolbarButton(
         "Logs" -> Icons.Filled.Terminal
         "Edit Bar" -> Icons.Filled.Edit
         "Settings" -> Icons.Filled.Settings
-        "Refresh" -> Icons.Filled.Refresh
+        "Làm mới" -> Icons.Filled.Làm mới
         "FPS Auto", "30 FPS", "60 FPS", "90 FPS", "120 FPS" -> Icons.Filled.Tune
-        "RedBox" -> Icons.Filled.ArrowBack
+        "RedBox" -> Icons.Filled.ArrowQuay lại
         "Hide" -> Icons.Filled.KeyboardArrowUp
-        "Stop" -> Icons.Filled.Close
+        "Stop" -> Icons.Filled.Đóng
         else -> Icons.Filled.Tune
     }
     val buttonBg = when {
