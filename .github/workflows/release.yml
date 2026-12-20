@@ -46,13 +46,27 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew :app:assembleRelease
 
+      - name: Prepare signed APK and mandatory update manifest
+        run: |
+          VERSION_CODE=$(grep 'versionCode = ' app/build.gradle.kts | head -n 1 | sed -E 's/.*versionCode = ([0-9]+).*/\\1/')
+          APK_SOURCE=$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -n "$APK_SOURCE"
+          APK_NAME="ORVEXA-${VERSION}.apk"
+          cp "$APK_SOURCE" "$APK_NAME"
+          SHA256=$(sha256sum "$APK_NAME" | awk '{print $1}')
+          printf '{\n  "versionName": "%s",\n  "versionCode": %s,\n  "minimumSupportedVersionCode": %s,\n  "apkFileName": "%s",\n  "sha256": "%s"\n}\n' \
+            "$VERSION" "$VERSION_CODE" "$VERSION_CODE" "$APK_NAME" "$SHA256" > orvexa-update.json
+          echo "Prepared mandatory update metadata for ORVEXA $VERSION (code $VERSION_CODE)"
+
       - name: Create GitHub Release and Upload APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
-          name: RedBox PC Emulator - Version ${{ env.VERSION }}
+          name: ORVEXA VM - Version ${{ env.VERSION }}
           draft: false
           prerelease: false
-          files: app/build/outputs/apk/release/*.apk
+          files: |
+            ORVEXA-*.apk
+            orvexa-update.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
