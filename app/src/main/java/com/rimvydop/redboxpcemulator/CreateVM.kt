@@ -1174,14 +1174,23 @@ fun CreateVMScreen(
                                             usbDriveImage = usbDriveImage,
                                             usbDriveImageName = usbDriveImageName
                                         )
-                                        onVMCreated(newVM)
+                                        // The 100% state is shown only after the ISO has been verified,
+                                        // the disk exists and the VM configuration is complete.
+                                        creationProgressPercent = 100
+                                        storageBusyMessage = "Hoàn tất tạo máy 100% • Đang chuẩn bị khởi động..."
+                                        ioScope.launch {
+                                            kotlinx.coroutines.delay(450L)
+                                            storageBusyMessage = null
+                                            creationProgressPercent = null
+                                            onVMCreated(newVM)
+                                        }
                                     }
 
                                     val prepareDiskAndCreateVm: () -> Unit = {
                                         if (diskImage.isNotBlank()) {
                                             createVmWithDisk(diskImage, diskImageName)
                                         } else {
-                                            storageBusyMessage = if (creationProgressPercent == 100) "Bộ cài đã tải 100% • Đang tạo ổ đĩa ảo ${newDiskSizeGb} GB..." else "Đang tạo ổ đĩa ảo ${newDiskSizeGb} GB..."
+                                            storageBusyMessage = if (selectedOs.equals("Android", ignoreCase = true)) "Bộ cài đã xác minh • Đang tạo ổ đĩa ảo ${newDiskSizeGb} GB..." else "Đang tạo ổ đĩa ảo ${newDiskSizeGb} GB..."
                                             ioScope.launch {
                                                 val diskResult: Pair<File?, String?> = withContext(Dispatchers.IO) {
                                                     try {
@@ -1209,9 +1218,10 @@ fun CreateVMScreen(
                                                         Pair(null, error.message ?: error.javaClass.simpleName)
                                                     }
                                                 }
-                                                storageBusyMessage = null
                                                 val createdDisk = diskResult.first
                                                 if (createdDisk != null) {
+                                                    creationProgressPercent = if (creationProgressPercent != null) 95 else null
+                                                    storageBusyMessage = "Ổ đĩa đã sẵn sàng • Đang hoàn tất cấu hình máy..."
                                                     diskImage = createdDisk.absolutePath
                                                     diskImageName = createdDisk.name
                                                     Toast.makeText(
@@ -1221,9 +1231,11 @@ fun CreateVMScreen(
                                                     ).show()
                                                     createVmWithDisk(createdDisk.absolutePath, createdDisk.name)
                                                 } else {
+                                                    storageBusyMessage = null
+                                                    creationProgressPercent = null
                                                     Toast.makeText(
                                                         context,
-                                                        "Could not prepare the system disk: " + diskResult.second,
+                                                        "Không thể chuẩn bị ổ đĩa hệ thống: " + diskResult.second,
                                                         Toast.LENGTH_LONG
                                                     ).show()
                                                 }
@@ -1241,8 +1253,8 @@ fun CreateVMScreen(
                                                         ensureAndroidGuestIso(context, selectedPresetId?.let { presetId ->
                                                             RedBoxOsPresetCatalog.presets.firstOrNull { it.id == presetId }?.androidImageId
                                                         }?.takeIf { it.isNotBlank() } ?: "android_x86_64_9") { progress ->
-                                                            creationProgressPercent = progress
-                                                            storageBusyMessage = "Đang tải Android: $progress%"
+                                                            creationProgressPercent = (progress * 80) / 100
+                                                            storageBusyMessage = "Đang tải bộ cài Android: $progress%"
                                                         },
                                                         null
                                                     )
@@ -1262,6 +1274,8 @@ fun CreateVMScreen(
                                             } else {
                                                 isoImage = downloadedIso.absolutePath
                                                 isoImageName = downloadedIso.name
+                                                creationProgressPercent = 85
+                                                storageBusyMessage = "Bộ cài đã xác minh • 85% • Đang tạo ổ đĩa ảo..."
                                                 bootPriority = "CD/DVD ISO First"
                                                 Toast.makeText(
                                                     context,
