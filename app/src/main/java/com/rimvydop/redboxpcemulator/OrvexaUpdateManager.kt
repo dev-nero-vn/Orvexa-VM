@@ -92,7 +92,7 @@ internal object OrvexaUpdateManager {
         update: OrvexaUpdateInfo,
         onProgress: (Int) -> Unit = {}
     ): File {
-        val folder = File(context.filesDir, "updates")
+        val folder = File(context.cacheDir, "updates")
         if (!folder.exists() && !folder.mkdirs()) {
             throw IOException("Không thể tạo thư mục cập nhật.")
         }
