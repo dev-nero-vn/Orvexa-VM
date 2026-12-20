@@ -1320,7 +1320,7 @@ fun RedBoxAiAssistantScreen(
                         )
                     } catch (error: Exception) {
                         localHelper.copy(
-                            text = "(Không kết nối được ${activeSettings.provider.displayName}: ${error.message ?: \"hãy kiểm tra khóa API hoặc Internet\"}. Đang dùng câu trả lời ngoại tuyến.)\n\n${localHelper.text}",
+                            text = "(Không kết nối được ${activeSettings.provider.displayName}: ${error.message ?: "hãy kiểm tra khóa API hoặc Internet"}. Đang dùng câu trả lời ngoại tuyến.)\n\n${localHelper.text}",
                             sourceLabel = "ORVEXA AI • Dự phòng ngoại tuyến"
                         )
                     }
