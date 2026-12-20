@@ -28,7 +28,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug
 
       - name: Upload debug APK to artifacts
         uses: actions/upload-artifact@v4
@@ -123,3 +123,27 @@ jobs:
             exit "$status"
           fi
           echo "FD-set QEMU did not report the ISOLINUX module failure."
+
+      - name: Smoke-test Android-x86 9 with ORVEXA bundled EDK2 UEFI firmware
+        run: |
+          set +e
+          cp app/src/main/assets/pc-bios/edk2-i386-vars.fd uefi-vars.fd
+          timeout -k 5s 30s qemu-system-x86_64 \
+            -machine pc,accel=tcg -m 1536 -smp 2 \
+            -drive if=pflash,format=raw,readonly=on,file=app/src/main/assets/pc-bios/edk2-x86_64-code.fd \
+            -drive if=pflash,format=raw,file=uefi-vars.fd \
+            -drive file=android-x86_64-9.0-r2.iso,if=none,id=redboxiso,media=cdrom,format=raw,readonly=on \
+            -device ide-cd,drive=redboxiso,bus=ide.1,unit=0,bootindex=1 \
+            -boot menu=off -display none -serial stdio -monitor none -no-reboot -no-shutdown \
+            > uefi-boot.log 2>&1
+          status=$?
+          cat uefi-boot.log
+          if grep -Eiq 'Failed to load ldlinux\\.c32|Boot failed|No bootable option' uefi-boot.log; then
+            echo "::error::Android-x86 9 UEFI boot reported a bootloader failure."
+            exit 1
+          fi
+          if [ "$status" -ne 124 ] && [ "$status" -ne 0 ]; then
+            echo "::error::EDK2 UEFI QEMU exited with status $status."
+            exit "$status"
+          fi
+          echo "ORVEXA-bundled EDK2 firmware initialized with the Android-x86 9 UEFI ISO attached."
