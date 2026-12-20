@@ -351,6 +351,43 @@ internal object RedBoxVmJsonCodec {
         )
 }
 
+
+private fun deleteOrvexaPrivateVmDisk(context: Context, vm: VMModel): Pair<Boolean, String> {
+    val path = vm.diskImage.trim()
+    if (path.isBlank()) {
+        return true to "Đã xóa cấu hình máy ảo. Máy không có ổ đĩa riêng do ORVEXA tạo."
+    }
+    if (path.startsWith("content://", ignoreCase = true) || path.startsWith("file://", ignoreCase = true)) {
+        return true to "Đã xóa cấu hình máy ảo. Ổ đĩa được chọn từ bộ nhớ ngoài vẫn được giữ nguyên."
+    }
+
+    return try {
+        val ownedRoot = java.io.File(context.filesDir, "vm-disks").canonicalFile
+        val diskFile = java.io.File(path).canonicalFile
+        val ownedPrefix = ownedRoot.path + java.io.File.separator
+
+        if (!diskFile.path.startsWith(ownedPrefix)) {
+            true to "Đã xóa cấu hình máy ảo. Tệp ổ đĩa nằm ngoài vùng riêng của ORVEXA nên được giữ nguyên."
+        } else if (diskFile.parentFile?.parentFile?.canonicalFile != ownedRoot) {
+            false to "Không xóa được: đường dẫn ổ đĩa không nằm trong thư mục máy ảo riêng hợp lệ."
+        } else if (diskFile.exists() && !diskFile.isFile) {
+            false to "Không xóa được: đường dẫn ổ đĩa không phải tệp hợp lệ."
+        } else if (diskFile.exists() && !diskFile.delete()) {
+            false to "Không thể xóa tệp ổ đĩa. Máy ảo vẫn được giữ trong thư viện."
+        } else {
+            val vmFolder = diskFile.parentFile
+            if (vmFolder != null && vmFolder.parentFile?.canonicalFile == ownedRoot &&
+                vmFolder.list()?.isEmpty() == true
+            ) {
+                vmFolder.delete()
+            }
+            true to "Đã xóa cấu hình và ổ đĩa riêng của máy ảo."
+        }
+    } catch (error: Exception) {
+        false to "Không thể xóa dữ liệu máy ảo: ${error.message ?: error.javaClass.simpleName}"
+    }
+}
+
 class MainActivity : SDLActivity() {
 
     @Volatile
@@ -2899,9 +2936,7 @@ fun RedBoxApp(
                 },
                 text = {
                     Text(
-                        "Remove \"${selectedVM.name}\" from RedBox? " +
-                            "Your disk images, ISO files, VHD/QCOW2/IMG files, " +
-                            "and other source files will not be deleted."
+                        "Xóa \"${selectedVM.name}\" khỏi ORVEXA? Ổ đĩa riêng do ORVEXA tạo trong máy này sẽ bị xóa cùng dữ liệu bên trong. ISO, ổ đĩa nhập từ bộ nhớ ngoài và tệp dùng chung sẽ được giữ nguyên."
                     )
                 },
                 confirmButton = {
@@ -2910,9 +2945,13 @@ fun RedBoxApp(
                             if (selectedVMIndex in savedVMs.indices &&
                                 !isVMRunning
                             ) {
-                                val deletedName =
-                                    savedVMs[selectedVMIndex].name
+                                val vmBeingDeleted = savedVMs[selectedVMIndex]
+                                val deletedName = vmBeingDeleted.name
+                                val diskDeletion = deleteOrvexaPrivateVmDisk(context, vmBeingDeleted)
 
+                                if (!diskDeletion.first) {
+                                    Toast.makeText(context, diskDeletion.second, Toast.LENGTH_LONG).show()
+                                } else {
                                 val updatedLibrary =
                                     savedVMs.toMutableList().apply {
                                         removeAt(selectedVMIndex)
@@ -2948,10 +2987,12 @@ fun RedBoxApp(
                                 selectedTab = 1
                                 qemuRuntimeStatus = ""
 
+                                Toast.makeText(context, diskDeletion.second, Toast.LENGTH_LONG).show()
                                 Log.d(
                                     "RedBoxStorage",
-                                    "VM removed from library only: $deletedName; remaining=${updatedLibrary.size}"
+                                    "VM and owned disk removed: $deletedName; remaining=${updatedLibrary.size}"
                                 )
+                                }
                             }
                         }
                     ) {
