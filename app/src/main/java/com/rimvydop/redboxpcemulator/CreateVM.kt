@@ -1577,7 +1577,7 @@ fun CreateVMScreen(
                     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                if (isExperimentalAndroid) Icons.Filled.Info else Icons.Filled.CheckCircle,
+                                Icons.Filled.CheckCircle,
                                 contentDescription = null,
                                 tint = if (isExperimentalAndroid) Color(0xFFDA9A36) else Color(0xFF3AA879),
                                 modifier = Modifier.size(17.dp)
