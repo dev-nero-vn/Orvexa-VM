@@ -420,7 +420,7 @@ object AndroidGuestImageCatalog {
             title = "Android-x86 9.0-r2",
             fileName = "android-x86_64-9.0-r2.iso",
             downloadUrl = "https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download",
-            sha256 = "91cedb534ba095a0c9b3eceede4147967fd27beea9bba640776f787dc3555021",
+            sha256 = "f7eb8fc56f29ad5432335dc054183acf086c539f3990f0b6e9ff58bd6df4604e",
             minimumBytes = 900_000_000L,
             estimatedBytes = 1_150_000_000L,
             experimental = false
