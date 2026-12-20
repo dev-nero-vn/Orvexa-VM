@@ -3047,6 +3047,16 @@ fun RedBoxApp(
                     onToggleFavorite = { idx ->
                         toggleVmFavorite(idx)
                     },
+                    selectedVMIndex = selectedVMIndex,
+                    onSelectVM = { index ->
+                        if (index in savedVMs.indices) rememberSelectedVM(index)
+                    },
+                    onDeleteVM = { index ->
+                        if (index in savedVMs.indices && !(isVMRunning && runningVMIndex == index)) {
+                            rememberSelectedVM(index)
+                            showDeleteVMConfirmation = true
+                        }
+                    },
                     onVMClick = { index ->
                         if (index in savedVMs.indices) {
                             rememberSelectedVM(index)
