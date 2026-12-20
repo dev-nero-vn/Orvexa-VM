@@ -35,3 +35,63 @@ jobs:
         with:
           name: android-debug
           path: app/build/outputs/apk/debug/*.apk
+
+  android9-iso-diagnostic:
+    name: Verify Android-x86 9 ISO boot files
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Install ISO inspection and QEMU tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y genisoimage qemu-system-x86
+
+      - name: Download and verify the exact official 64-bit Android-x86 9.0-r2 ISO
+        env:
+          ISO_URL: https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download
+          ISO_SHA256: f7eb8fc56f29ad5432335dc054183acf086c539f3990f0b6e9ff58bd6df4604e
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 30 --max-time 600 "$ISO_URL" -o android-x86_64-9.0-r2.iso
+          echo "$ISO_SHA256  android-x86_64-9.0-r2.iso" | sha256sum --check
+          stat -c 'Verified ISO size: %s bytes' android-x86_64-9.0-r2.iso
+
+      - name: Inspect the ISO9660 bootloader module
+        run: |
+          set -euo pipefail
+          isoinfo -R -f -i android-x86_64-9.0-r2.iso | tee iso-files.txt
+          if ! grep -Eiq '(^|/)ldlinux\.c32$' iso-files.txt; then
+            echo "::error::The verified official ISO does not contain ldlinux.c32."
+            exit 1
+          fi
+          if ! grep -Eiq '(^|/)isolinux\.bin$' iso-files.txt; then
+            echo "::error::The verified official ISO does not contain isolinux.bin."
+            exit 1
+          fi
+          echo "Both ISOLINUX boot files are present in the verified ISO."
+
+      - name: Try a SeaBIOS/QEMU CD-ROM boot
+        run: |
+          set +e
+          timeout 35s qemu-system-x86_64 \
+            -machine pc,accel=tcg \
+            -m 1536 -smp 2 \
+            -drive file=android-x86_64-9.0-r2.iso,media=cdrom,readonly=on,format=raw \
+            -boot order=d \
+            -nographic -monitor none -no-reboot -no-shutdown \
+            > qemu-boot.log 2>&1
+          qemu_status=$?
+          cat qemu-boot.log
+          if grep -Eiq 'Failed to load ldlinux\.c32|Boot failed' qemu-boot.log; then
+            echo "::error::The official ISO reproduces the ISOLINUX boot failure in a baseline QEMU/SeaBIOS run."
+            exit 1
+          fi
+          if [ "$qemu_status" -eq 124 ]; then
+            echo "QEMU remained running for the full smoke-test window."
+            exit 0
+          fi
+          if [ "$qemu_status" -ne 0 ]; then
+            echo "::error::QEMU exited with status $qemu_status."
+            exit "$qemu_status"
+          fi
