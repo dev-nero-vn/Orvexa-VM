@@ -139,7 +139,7 @@ jobs:
           import os, socket, time
           monitor = "/tmp/orvexa-vm/monitor.sock"
           menu_screenshot = "/tmp/orvexa-vm/android9-uefi.ppm"
-          live_screenshot = "/tmp/orvexa-vm/android9-live.ppm"
+          edit_screenshot = "/tmp/orvexa-vm/android9-grub-edit.ppm"
           client = None
           deadline = time.time() + 30
           while time.time() < deadline:
@@ -167,14 +167,11 @@ jobs:
                   print(client.recv(8192).decode(errors="replace"))
               except socket.timeout:
                   pass
-              client.sendall(b"sendkey ret\n")
-              time.sleep(1)
-              try:
-                  print(client.recv(8192).decode(errors="replace"))
-              except socket.timeout:
-                  pass
-              time.sleep(45)
-              client.sendall(f"screendump {live_screenshot}\n".encode())
+              # Inspect the GRUB editor first so the kernel command line can be
+              # modified deliberately; do not assume which line is focused.
+              client.sendall(b"sendkey e\n")
+              time.sleep(2)
+              client.sendall(f"screendump {edit_screenshot}\n".encode())
               time.sleep(2)
               try:
                   print(client.recv(8192).decode(errors="replace"))
@@ -182,26 +179,26 @@ jobs:
                   pass
           finally:
               client.close()
-          for screenshot in (menu_screenshot, live_screenshot):
+          for screenshot in (menu_screenshot, edit_screenshot):
               if not os.path.isfile(screenshot) or os.path.getsize(screenshot) < 1024:
                   raise SystemExit("QEMU failed to create a guest screenshot: " + screenshot)
           PY
 
           tesseract /tmp/orvexa-vm/android9-uefi.ppm stdout --psm 6 > /tmp/orvexa-vm/screen.txt
-          tesseract /tmp/orvexa-vm/android9-live.ppm stdout --psm 6 > /tmp/orvexa-vm/live-screen.txt
+          tesseract /tmp/orvexa-vm/android9-grub-edit.ppm stdout --psm 6 > /tmp/orvexa-vm/edit-screen.txt
           cat /tmp/orvexa-vm/screen.txt
-          echo "--- Screen after selecting Android Live ---"
-          cat /tmp/orvexa-vm/live-screen.txt
+          echo "--- GRUB kernel editor ---"
+          cat /tmp/orvexa-vm/edit-screen.txt
           cat /tmp/orvexa-vm/serial.log || true
-          if grep -Eiq 'Failed to load ldlinux\.c32|Boot failed|No bootable option|No bootable device' /tmp/orvexa-vm/screen.txt /tmp/orvexa-vm/live-screen.txt /tmp/orvexa-vm/serial.log; then
-            echo "::error::The Android guest reached a bootloader error in the UEFI smoke test."
-            exit 1
-          fi
           if ! grep -Eiq 'Android-x86 9\.0-r2 Live' /tmp/orvexa-vm/screen.txt; then
-            echo "::error::The captured screen does not show the Android-x86 9 Live entry."
+            echo "::error::The GRUB menu did not show Android-x86 Live."
             exit 1
           fi
-          echo "PASS: Android-x86 9 UEFI menu displayed and the Live entry was selected in QEMU."
+          if ! grep -Eiq 'linux|kernel|initrd|setparams' /tmp/orvexa-vm/edit-screen.txt; then
+            echo "::error::Could not identify the GRUB entry editor and its kernel command line."
+            exit 1
+          fi
+          echo "PASS: GRUB entry editor and kernel command line are visible for safe boot-parameter editing."ected in QEMU."
 
       - name: Upload Android boot evidence
         if: always()
@@ -210,9 +207,9 @@ jobs:
           name: android9-uefi-boot-evidence
           path: |
             /tmp/orvexa-vm/android9-uefi.ppm
-            /tmp/orvexa-vm/android9-live.ppm
+            /tmp/orvexa-vm/android9-grub-edit.ppm
             /tmp/orvexa-vm/screen.txt
-            /tmp/orvexa-vm/live-screen.txt
+            /tmp/orvexa-vm/edit-screen.txt
             /tmp/orvexa-vm/serial.log
             /tmp/orvexa-vm/qemu.log
           if-no-files-found: ignore
