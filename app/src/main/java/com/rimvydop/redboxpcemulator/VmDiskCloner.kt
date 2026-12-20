@@ -210,6 +210,9 @@ internal object VmDiskCloner {
                     if (written <= 0) throw IOException("Ghi ổ đĩa nhân bản bị dừng đột ngột.")
                     writePosition += written
                 }
+                // Positional writes do not advance FileChannel.position().
+                // Keep it aligned so a following transferTo() cannot overwrite this fallback chunk.
+                output.position(writePosition)
                 position += read
                 copied += read
             }
