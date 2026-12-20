@@ -1241,9 +1241,9 @@ fun RedBoxAiAssistantScreen(
     val quickPrompts = remember(liveFocusedVm?.name, savedVMs.size) {
         buildList {
             if (liveFocusedVm != null) {
-                add("Auto-optimize ${liveFocusedVm.name}")
+                add("Tối ưu máy ảo ${liveFocusedVm.name}")
             } else if (savedVMs.isNotEmpty()) {
-                add("Auto-optimize my VM")
+                add("Tối ưu máy ảo của tôi")
             }
             add("Chẩn đoán lần chạy gần nhất")
             add("Tạo máy ảo Linux")
