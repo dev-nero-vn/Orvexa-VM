@@ -161,20 +161,20 @@ jobs:
               except socket.timeout:
                   pass
               time.sleep(12)
-              client.sendall(f"screendump {menu_screenshot}\\n".encode())
+              client.sendall(f"screendump {menu_screenshot}\n".encode())
               time.sleep(2)
               try:
                   print(client.recv(8192).decode(errors="replace"))
               except socket.timeout:
                   pass
-              client.sendall(b"sendkey ret\\n")
+              client.sendall(b"sendkey ret\n")
               time.sleep(1)
               try:
                   print(client.recv(8192).decode(errors="replace"))
               except socket.timeout:
                   pass
               time.sleep(45)
-              client.sendall(f"screendump {live_screenshot}\\n".encode())
+              client.sendall(f"screendump {live_screenshot}\n".encode())
               time.sleep(2)
               try:
                   print(client.recv(8192).decode(errors="replace"))
@@ -193,11 +193,11 @@ jobs:
           echo "--- Screen after selecting Android Live ---"
           cat /tmp/orvexa-vm/live-screen.txt
           cat /tmp/orvexa-vm/serial.log || true
-          if grep -Eiq 'Failed to load ldlinux\\.c32|Boot failed|No bootable option|No bootable device' /tmp/orvexa-vm/screen.txt /tmp/orvexa-vm/live-screen.txt /tmp/orvexa-vm/serial.log; then
+          if grep -Eiq 'Failed to load ldlinux\.c32|Boot failed|No bootable option|No bootable device' /tmp/orvexa-vm/screen.txt /tmp/orvexa-vm/live-screen.txt /tmp/orvexa-vm/serial.log; then
             echo "::error::The Android guest reached a bootloader error in the UEFI smoke test."
             exit 1
           fi
-          if ! grep -Eiq 'Android-x86 9\\.0-r2 Live' /tmp/orvexa-vm/screen.txt; then
+          if ! grep -Eiq 'Android-x86 9\.0-r2 Live' /tmp/orvexa-vm/screen.txt; then
             echo "::error::The captured screen does not show the Android-x86 9 Live entry."
             exit 1
           fi
