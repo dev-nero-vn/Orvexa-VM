@@ -64,12 +64,12 @@ enum class MarketplaceCategory(
     val title: String,
     val shortTitle: String
 ) {
-    ALL("all", "For you", "All"),
-    FREE_OS("free_os", "Free OS", "OS"),
-    DRIVERS("drivers", "Drivers", "Drivers"),
-    RETRO_GAMES("retro_games", "Retro Games", "Games"),
-    OLD_FIREFOX("old_firefox", "Old Firefox", "Firefox"),
-    APPS("apps", "Additional Apps", "Apps")
+    ALL("all", "Dành cho bạn", "All"),
+    FREE_OS("free_os", "Hệ điều hành miễn phí", "OS"),
+    DRIVERS("drivers", "Trình điều khiển", "Trình điều khiển"),
+    RETRO_GAMES("retro_games", "Trò chơi cổ điển", "Games"),
+    OLD_FIREFOX("old_firefox", "Firefox phiên bản cũ", "Firefox"),
+    APPS("apps", "Ứng dụng bổ sung", "Apps")
 }
 
 data class MarketplaceReview(
@@ -1320,7 +1320,7 @@ private fun MarketplaceDownloadsCleanerDialog(
                 Icon(Icons.Filled.CleaningServices, contentDescription = null, tint = RedBoxCyan)
                 Spacer(Modifier.width(8.dp))
                 Column {
-                    Text("Marketplace Storage", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary, fontSize = 17.sp)
+                    Text("Bộ nhớ kho ứng dụng", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary, fontSize = 17.sp)
                     Text(
                         text = String.format(Locale.US, "%d file(s) • %.1f MB cached", allFiles.size, totalMb),
                         fontSize = 11.sp,
@@ -1404,13 +1404,13 @@ private fun MarketplaceDownloadsCleanerDialog(
                         Toast.makeText(context, "Cleared Marketplace cache", Toast.LENGTH_SHORT).show()
                     }
                 ) {
-                    Text("Clear All", color = RedBoxCrimson, fontWeight = FontWeight.Bold)
+                    Text("Xóa tất cả", color = RedBoxCrimson, fontWeight = FontWeight.Bold)
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = RedBoxTextSecondary)
+                Text("Đóng", color = RedBoxTextSecondary)
             }
         }
     )
@@ -1681,11 +1681,11 @@ private fun MarketplaceBrowseScreen(
                 }
             }
 
-            // Category Horizontal Shelves ("Free OS", "Drivers", "Retro Games", "Old Firefox", "Additional Apps")
+            // Category Horizontal Shelves ("Hệ điều hành miễn phí", "Trình điều khiển", "Trò chơi cổ điển", "Firefox phiên bản cũ", "Ứng dụng bổ sung")
             listOf(
                 MarketplaceCategory.FREE_OS to "Bootable Free OS Images",
                 MarketplaceCategory.DRIVERS to "Drivers & Guest Tools",
-                MarketplaceCategory.RETRO_GAMES to "Retro Games",
+                MarketplaceCategory.RETRO_GAMES to "Trò chơi cổ điển",
                 MarketplaceCategory.OLD_FIREFOX to "Old Firefox Versions",
                 MarketplaceCategory.APPS to "Additional PC Apps"
             ).forEach { (cat, heading) ->
@@ -1991,7 +1991,7 @@ private fun MarketplaceDetailScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Album, contentDescription = null, tint = RedBoxCyan)
                     Spacer(Modifier.width(8.dp))
-                    Text("Mount ISO on VM", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary)
+                    Text("Gắn ISO vào máy ảo", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary)
                 }
             },
             text = {
@@ -2006,12 +2006,12 @@ private fun MarketplaceDetailScreen(
                         FilterChip(
                             selected = !mountAsDriverIso,
                             onClick = { mountAsDriverIso = false },
-                            label = { Text("Primary ISO (CD 1)", fontSize = 11.sp) }
+                            label = { Text("ISO chính (CD 1)", fontSize = 11.sp) }
                         )
                         FilterChip(
                             selected = mountAsDriverIso,
                             onClick = { mountAsDriverIso = true },
-                            label = { Text("Driver ISO (CD 2)", fontSize = 11.sp) }
+                            label = { Text("ISO trình điều khiển (CD 2)", fontSize = 11.sp) }
                         )
                     }
                     if (savedVMs.isEmpty()) {
@@ -2060,7 +2060,7 @@ private fun MarketplaceDetailScreen(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { showMountDialog = false }) {
-                    Text("Close", color = RedBoxTextSecondary)
+                    Text("Đóng", color = RedBoxTextSecondary)
                 }
             }
         )
@@ -2116,7 +2116,7 @@ private fun MarketplaceDetailScreen(
                     OutlinedTextField(
                         value = draftComment,
                         onValueChange = { draftComment = it.take(300) },
-                        label = { Text("Describe your experience (optional)") },
+                        label = { Text("Chia sẻ trải nghiệm (không bắt buộc)") },
                         minLines = 3,
                         maxLines = 5,
                         modifier = Modifier.fillMaxWidth(),
@@ -2141,12 +2141,12 @@ private fun MarketplaceDetailScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = playGreen)
                 ) {
-                    Text("Post", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Đăng", color = Color.White, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showWriteReviewDialog = false }) {
-                    Text("Cancel", color = RedBoxTextSecondary)
+                    Text("Hủy", color = RedBoxTextSecondary)
                 }
             }
         )
@@ -2297,7 +2297,7 @@ private fun MarketplaceDetailScreen(
                                 modifier = Modifier.weight(1f)
                             )
                             TextButton(onClick = onCancel) {
-                                Text("Cancel", color = RedBoxCrimson, fontWeight = FontWeight.Bold)
+                                Text("Hủy", color = RedBoxCrimson, fontWeight = FontWeight.Bold)
                             }
                         }
                         if (progress >= 0f) {
@@ -2344,11 +2344,11 @@ private fun MarketplaceDetailScreen(
                                 color = Color.Black
                             )
                             Spacer(Modifier.width(10.dp))
-                            Text("Extracting Bootable ISO...", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("Đang giải nén ISO khởi động...", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         } else {
                             Icon(Icons.Filled.FolderZip, null, tint = Color.Black, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Extract Bootable ISO (1-Tap)", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("Giải nén ISO khởi động (một chạm)", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                     }
                     Spacer(Modifier.height(10.dp))
@@ -2367,7 +2367,7 @@ private fun MarketplaceDetailScreen(
                         ) {
                             Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Create Instant Live VM", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                            Text("Tạo máy ảo chạy trực tiếp", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                         }
                         Spacer(Modifier.height(8.dp))
                     }
@@ -2613,7 +2613,7 @@ private fun MarketplaceDetailScreen(
                 ) {
                     Icon(Icons.Filled.RateReview, null, tint = playGreen, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Write a review", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = playGreen)
+                    Text("Viết đánh giá", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = playGreen)
                 }
             }
 

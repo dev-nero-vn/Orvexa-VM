@@ -97,7 +97,7 @@ import java.io.File
  * Downloads and verifies the official Android-x86 9.0-r2 x86_64 live ISO.
  * The ISO is cached in app-private storage so later Android VMs can reuse it.
  */
-private fun ensureAndroidX86LiveIso(context: android.content.Context): File {
+private fun ensureAndroidX86LiveIso(context: android.content.Context, onProgress: (Int) -> Unit = {}): File {
     val expectedSha256 = "91cedb534ba095a0c9b3eceede4147967fd27beea9bba640776f787dc3555021"
     val url = "https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download"
     val directory = File(context.filesDir, "os-images")
@@ -150,6 +150,8 @@ private fun ensureAndroidX86LiveIso(context: android.content.Context): File {
 
         val digest = java.security.MessageDigest.getInstance("SHA-256")
         var downloaded = 0L
+        val expectedLength = connection.contentLengthLong
+        onProgress(0)
         connection.inputStream.buffered().use { input ->
             partial.outputStream().buffered().use { output ->
                 val buffer = ByteArray(128 * 1024)
@@ -159,6 +161,9 @@ private fun ensureAndroidX86LiveIso(context: android.content.Context): File {
                     output.write(buffer, 0, read)
                     digest.update(buffer, 0, read)
                     downloaded += read
+                    if (expectedLength > 0L) {
+                        onProgress(((downloaded * 100L) / expectedLength).toInt().coerceIn(0, 99))
+                    }
                 }
                 output.flush()
             }
@@ -178,6 +183,7 @@ private fun ensureAndroidX86LiveIso(context: android.content.Context): File {
         if (!partial.renameTo(target)) {
             throw java.io.IOException("Could not save the verified Android ISO")
         }
+        onProgress(100)
         return target
     } catch (error: Throwable) {
         partial.delete()
@@ -278,6 +284,31 @@ fun CreateVMScreen(
     var createStep by remember { mutableStateOf(0) }
     var selectedOs by remember { mutableStateOf("Android") }
     var storageBusyMessage by remember { mutableStateOf<String?>(null) }
+    var creationProgressPercent by remember { mutableStateOf<Int?>(null) }
+
+    fun applyPreset(preset: RedBoxOsPreset) {
+        selectedPresetId = preset.id
+        selectedOs = preset.osCategory
+        vmName = "ORVEXA " + preset.title.substringBefore(" (")
+        architecture = preset.architecture
+        ram = preset.ram
+        cpuCores = preset.cpuCores
+        cpuModel = preset.cpuModel
+        tcgCache = preset.tcgCache
+        multiThreadedTcg = preset.multiThreadedTcg
+        machineType = preset.machineType
+        diskInterface = preset.diskInterface
+        displayAdapter = preset.displayAdapter
+        soundCard = preset.soundCard
+        networkAdapter = preset.networkAdapter
+        usbController = preset.usbController
+        pointerMode = preset.pointerMode
+        disableHpet = preset.disableHpet
+        virtioIoThread = preset.virtioIoThread
+        bigCorePinning = preset.bigCorePinning
+        performancePreset = preset.performancePreset
+    }
+
 
     fun persistSafUriReadWrite(uri: android.net.Uri) {
         try {
@@ -863,109 +894,18 @@ fun CreateVMScreen(
         )
     }
 
-    val stepTitles = listOf("Machine", "Storage", "Devices", "Advanced")
-    LaunchedEffect(createStep) { scrollState.scrollTo(0) }
 
-    Scaffold(
-        containerColor = background,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = "Create your PC",
-                            color = RedBoxTextPrimary,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 19.sp
-                        )
-                        Text(
-                            text = "REDBOX  /  STEP ${createStep + 1} OF ${stepTitles.size}",
-                            color = secondaryText,
-                            fontSize = 11.sp
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = {
-                            if (createStep > 0) createStep-- else onBack()
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = RedBoxTextPrimary
-                        )
-                    }
-                },
-                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                    containerColor = background,
-                    titleContentColor = RedBoxTextPrimary,
-                    navigationIconContentColor = RedBoxTextPrimary
-                )
-            )
-        },
-        bottomBar = {
-            Surface(
-                color = surface,
-                shadowElevation = 12.dp
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        stepTitles.forEachIndexed { index, title ->
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(4.dp),
-                                shape = RoundedCornerShape(99.dp),
-                                color = if (index <= createStep) red else RedBoxDivider
-                            ) {}
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        if (createStep > 0) {
-                            OutlinedButton(
-                                onClick = { createStep-- },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("Back")
-                            }
-                        }
-
-                        if (createStep < stepTitles.lastIndex) {
-                            Button(
-                                onClick = { createStep++ },
-                                enabled = if (createStep == 0) vmName.isNotBlank() else true,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(50.dp),
-                                shape = RoundedCornerShape(15.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = red,
-                                    contentColor = Color.White,
-                                    disabledContainerColor = red.copy(alpha = 0.25f),
-                                    disabledContentColor = RedBoxTextMuted
-                                )
-                            ) {
-                                Text("Continue  →", fontWeight = FontWeight.Bold)
-                            }
-                        } else {
-                            Button(
-                                onClick = {
+    val createVMAction: () -> Unit = {
+        if ((selectedOs.equals("Windows", ignoreCase = true) || selectedOs.equals("Linux", ignoreCase = true)) && isoImage.isBlank()) {
+                                        Toast.makeText(
+                                            context,
+                                            if (selectedOs.equals("Windows", ignoreCase = true))
+                                                "Chưa có bộ cài Windows. ORVEXA không tạo ổ đĩa trống để tránh lỗi No bootable device."
+                                            else
+                                                "Chưa có bộ cài Linux. ORVEXA không tạo ổ đĩa trống để tránh lỗi No bootable device.",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    } else {
                                     val createVmWithDisk: (String, String) -> Unit = { diskPath, diskName ->
                                         val newVM = VMModel(
                                             name = vmName,
@@ -1073,11 +1013,15 @@ fun CreateVMScreen(
                                     }
 
                                     if (selectedOs.equals("Android", ignoreCase = true) && isoImage.isBlank()) {
-                                        storageBusyMessage = "Downloading Android-x86 9.0 (about 966 MB)..."
+                                        creationProgressPercent = 0
+                                        storageBusyMessage = "Đang tải Android-x86: 0%"
                                         ioScope.launch {
                                             val isoResult: Pair<File?, String?> = withContext(Dispatchers.IO) {
                                                 try {
-                                                    Pair(ensureAndroidX86LiveIso(context), null)
+                                                    Pair(ensureAndroidX86LiveIso(context) { progress ->
+                                                        creationProgressPercent = progress
+                                                        storageBusyMessage = "Đang tải Android-x86: $progress%"
+                                                    }, null)
                                                 } catch (error: Throwable) {
                                                     Pair(null, error.message ?: error.javaClass.simpleName)
                                                 }
@@ -1085,6 +1029,7 @@ fun CreateVMScreen(
                                             val downloadedIso = isoResult.first
                                             if (downloadedIso == null) {
                                                 storageBusyMessage = null
+                                                creationProgressPercent = null
                                                 Toast.makeText(
                                                     context,
                                                     "Android download failed: " + isoResult.second,
@@ -1105,25 +1050,59 @@ fun CreateVMScreen(
                                     } else {
                                         prepareDiskAndCreateVm()
                                     }
-                                },
-                                enabled = vmName.isNotBlank() && storageBusyMessage == null,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(50.dp),
-                                shape = RoundedCornerShape(15.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = red,
-                                    contentColor = Color.White,
-                                    disabledContainerColor = red.copy(alpha = 0.25f),
-                                    disabledContentColor = RedBoxTextMuted
-                                )
-                            ) {
-                                Text(
-                                    if (storageBusyMessage != null) "Finishing storage..." else "Create VM",
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
+                                    }
+    }
+
+    Scaffold(
+        containerColor = background,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text("Tạo máy ảo", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                        Text("CHỌN HỆ ĐIỀU HÀNH  •  CHỌN PHIÊN BẢN  •  TẠO MÁY", color = secondaryText, fontSize = 10.sp)
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Quay lại", tint = RedBoxTextPrimary)
+                    }
+                },
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                    containerColor = background,
+                    titleContentColor = RedBoxTextPrimary,
+                    navigationIconContentColor = RedBoxTextPrimary
+                )
+            )
+        },
+        bottomBar = {
+            Surface(color = surface, shadowElevation = 12.dp) {
+                Button(
+                    onClick = createVMAction,
+                    enabled = storageBusyMessage == null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .height(54.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = red,
+                        contentColor = Color.White,
+                        disabledContainerColor = red.copy(alpha = 0.3f),
+                        disabledContentColor = RedBoxTextMuted
+                    )
+                ) {
+                    if (storageBusyMessage != null) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(19.dp),
+                            strokeWidth = 2.dp,
+                            color = Color.White
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(storageBusyMessage ?: "Đang chuẩn bị máy…", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    } else {
+                        Text("TẠO MÁY ẢO", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1133,953 +1112,166 @@ fun CreateVMScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(background)
-                .verticalScroll(scrollState)
+                .verticalScroll(rememberScrollState())
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            storageBusyMessage?.let { statusMsg ->
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    color = surfaceVariant,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, red.copy(alpha = 0.6f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = red
-                        )
-                        Text(
-                            text = statusMsg,
-                            color = RedBoxTextPrimary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(24.dp),
                 color = surface,
                 border = androidx.compose.foundation.BorderStroke(1.dp, RedBoxCardBorder)
             ) {
-                Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(
-                            painter = painterResource(id = R.drawable.redbox_logo),
-                            contentDescription = "RedBox logo",
-                            modifier = Modifier.size(54.dp).clip(RoundedCornerShape(14.dp))
-                        )
-                        Spacer(Modifier.width(14.dp))
-                        Column {
-                            Text("BUILD YOUR MACHINE", color = red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            Text(stepTitles[createStep], color = RedBoxTextPrimary, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("Step ${createStep + 1} of 4 · RedBox VM Studio", color = secondaryText, fontSize = 12.sp)
+                Row(
+                    modifier = Modifier.padding(18.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.redbox_logo),
+                        contentDescription = "Logo ORVEXA",
+                        modifier = Modifier.size(58.dp).clip(RoundedCornerShape(15.dp))
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Column {
+                        Text("ORVEXA VM STUDIO", color = red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Tạo máy ảo thật bằng QEMU", color = RedBoxTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Chỉ cần chọn hệ điều hành và phiên bản máy.", color = secondaryText, fontSize = 12.sp)
+                    }
+                }
+            }
+
+            Text("1. CHỌN HỆ ĐIỀU HÀNH", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf("Android", "Windows", "Linux").forEach { os ->
+                    RedBoxOsTile(
+                        name = os,
+                        selected = selectedOs == os,
+                        accent = red,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        val firstPreset = RedBoxOsPresetCatalog.presets.firstOrNull {
+                            it.osCategory == os && it.id != "bliss_os_16_9_7"
+                        }
+                        if (firstPreset != null) applyPreset(firstPreset)
+                    }
+                }
+            }
+
+            Text("2. CHỌN PHIÊN BẢN / LOẠI MÁY", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            val visiblePresets = RedBoxOsPresetCatalog.presets.filter {
+                it.osCategory == selectedOs && it.id != "bliss_os_16_9_7"
+            }
+            visiblePresets.forEach { preset ->
+                val isSelected = selectedPresetId == preset.id
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { applyPreset(preset) },
+                    shape = RoundedCornerShape(18.dp),
+                    color = if (isSelected) red.copy(alpha = 0.14f) else surface,
+                    border = androidx.compose.foundation.BorderStroke(
+                        if (isSelected) 2.dp else 1.dp,
+                        if (isSelected) red else RedBoxCardBorder
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(15.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        when (selectedOs) {
+                            "Android" -> Image(
+                                painter = painterResource(id = R.drawable.redbox_android_logo),
+                                contentDescription = null,
+                                modifier = Modifier.size(38.dp)
+                            )
+                            "Windows" -> Image(
+                                painter = painterResource(id = R.drawable.redbox_windows_logo),
+                                contentDescription = null,
+                                colorFilter = redBoxOsLogoColorFilter(R.drawable.redbox_windows_logo),
+                                modifier = Modifier.size(38.dp)
+                            )
+                            else -> Image(
+                                painter = painterResource(id = R.drawable.redbox_linux_logo),
+                                contentDescription = null,
+                                colorFilter = redBoxOsLogoColorFilter(R.drawable.redbox_linux_logo),
+                                modifier = Modifier.size(38.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(preset.title, color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Spacer(Modifier.height(3.dp))
+                            Text(preset.subtitle, color = secondaryText, fontSize = 11.sp)
+                        }
+                        if (isSelected) {
+                            Icon(Icons.Filled.CheckCircle, contentDescription = "Đã chọn", tint = red)
                         }
                     }
+                }
+            }
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                color = surface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, RedBoxCardBorder)
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("CẤU HÌNH ĐÃ CHỌN", color = red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(vmName, color = RedBoxTextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("RAM: $ram    •    CPU: $cpuCores", color = RedBoxTextPrimary, fontSize = 12.sp)
+                    Text("Kiến trúc: $architecture  •  Chipset: $machineType  •  Đĩa: $diskInterface", color = secondaryText, fontSize = 11.sp)
+                }
+            }
+
+            if (selectedOs.equals("Windows", ignoreCase = true) && isoImage.isBlank()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = surfaceVariant,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDA9A36))
+                ) {
+                    Text(
+                        "Windows cần bộ cài ISO để khởi động. ORVEXA sẽ không tạo máy trống gây lỗi “No bootable device”. Tích hợp tải bộ cài chính thức là phần còn cần hoàn thiện.",
+                        modifier = Modifier.padding(14.dp),
+                        color = RedBoxTextPrimary,
+                        fontSize = 12.sp
+                    )
+                }
+            } else if (selectedOs.equals("Linux", ignoreCase = true) && isoImage.isBlank()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = surfaceVariant,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, RedBoxCardBorder)
+                ) {
+                    Text(
+                        "Linux cũng cần ảnh khởi động. Máy Linux chưa được tạo cho tới khi có bộ cài tương ứng.",
+                        modifier = Modifier.padding(14.dp),
+                        color = RedBoxTextPrimary,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+
+            if (storageBusyMessage != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LinearProgressIndicator(
-                        progress = { (createStep + 1) / 4f },
-                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(9.dp)),
+                        progress = { (creationProgressPercent ?: 0) / 100f },
+                        modifier = Modifier.fillMaxWidth(),
                         color = red,
                         trackColor = RedBoxDivider
                     )
+                    Text(storageBusyMessage ?: "Đang chuẩn bị máy…", color = RedBoxTextPrimary, fontSize = 12.sp)
                 }
             }
-
-            AnimatedContent(
-                targetState = createStep,
-                transitionSpec = {
-                    (fadeIn(tween(240)) + slideInHorizontally(tween(260)) { it / 5 }) togetherWith
-                        (fadeOut(tween(120)) + slideOutHorizontally(tween(180)) { -it / 6 })
-                },
-                label = "RedBox setup steps"
-            ) { animatedStep ->
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            when (animatedStep) {
-                0 -> {
-                    Text("CHOOSE YOUR SYSTEM", color = secondaryText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("Windows", "Linux").forEach { os ->
-                            RedBoxOsTile(os, selectedOs == os, red, Modifier.weight(1f)) { selectedOs = os }
-                        }
-                    }
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("Android", "Other").forEach { os ->
-                            RedBoxOsTile(os, selectedOs == os, red, Modifier.weight(1f)) { selectedOs = os }
-                        }
-                    }
-                    Text("OS selection labels this setup only. Architecture and devices remain your choice.", color = secondaryText, fontSize = 11.sp)
-
-                    // v1.4.0 One-Tap OS Quick-Setup Templates
-                    SectionCard(
-                        "ONE-TAP OS QUICK-SETUP",
-                        "Auto-configures optimal CPU, RAM, chipset, USB, HPET & audio in one tap.",
-                        surface
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            val presetRows = remember { RedBoxOsPresetCatalog.presets.chunked(2) }
-                            presetRows.forEach { rowPresets ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    rowPresets.forEach { preset ->
-                                        val isApplied = selectedPresetId == preset.id
-                                        Surface(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .clickable {
-                                                    selectedPresetId = preset.id
-                                                    selectedOs = preset.osCategory
-                                                    if (vmName.isBlank()) vmName = preset.title.substringBefore(" (")
-                                                    architecture = preset.architecture
-                                                    ram = preset.ram
-                                                    cpuCores = preset.cpuCores
-                                                    cpuModel = preset.cpuModel
-                                                    tcgCache = preset.tcgCache
-                                                    multiThreadedTcg = preset.multiThreadedTcg
-                                                    machineType = preset.machineType
-                                                    diskInterface = preset.diskInterface
-                                                    displayAdapter = preset.displayAdapter
-                                                    soundCard = preset.soundCard
-                                                    networkAdapter = preset.networkAdapter
-                                                    usbController = preset.usbController
-                                                    pointerMode = preset.pointerMode
-                                                    disableHpet = preset.disableHpet
-                                                    virtioIoThread = preset.virtioIoThread
-                                                    bigCorePinning = preset.bigCorePinning
-                                                    performancePreset = preset.performancePreset
-                                                    Toast.makeText(context, "Applied ${preset.title} preset", Toast.LENGTH_SHORT).show()
-                                                },
-                                            shape = RoundedCornerShape(14.dp),
-                                            color = if (isApplied) red.copy(alpha = 0.16f) else RedBoxSurfaceElevated,
-                                            border = androidx.compose.foundation.BorderStroke(
-                                                1.dp,
-                                                if (isApplied) red else RedBoxCardBorder
-                                            )
-                                        ) {
-                                            Column(modifier = Modifier.padding(10.dp)) {
-                                                Text(
-                                                    text = preset.title,
-                                                    fontWeight = FontWeight.Bold,
-                                                    fontSize = 12.sp,
-                                                    color = RedBoxTextPrimary,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                                Spacer(Modifier.height(2.dp))
-                                                Text(
-                                                    text = preset.subtitle,
-                                                    fontSize = 10.sp,
-                                                    color = secondaryText,
-                                                    maxLines = 2,
-                                                    lineHeight = 13.sp
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    SectionCard("MACHINE IDENTITY", "Give your virtual PC a name and architecture.", surface) {
-                        OutlinedTextField(
-                            value = vmName,
-                            onValueChange = { vmName = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = {
-                                Text(
-                                    "Virtual machine name",
-                                    color = RedBoxTextSecondary
-                                )
-                            },
-                            placeholder = {
-                                Text(
-                                    "My ${selectedOs} PC",
-                                    color = RedBoxTextMuted
-                                )
-                            },
-                            textStyle = androidx.compose.ui.text.TextStyle(
-                                color = RedBoxTextPrimary
-                            ),
-                            singleLine = true,
-                            shape = RoundedCornerShape(18.dp),
-                            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = RedBoxTextPrimary,
-                                unfocusedTextColor = RedBoxTextPrimary,
-                                disabledTextColor = RedBoxTextPrimary,
-                                cursorColor = red,
-                                focusedLabelColor = red,
-                                unfocusedLabelColor = RedBoxTextSecondary,
-                                focusedBorderColor = red,
-                                unfocusedBorderColor = RedBoxCardBorder,
-                                focusedPlaceholderColor = RedBoxTextMuted,
-                                unfocusedPlaceholderColor = RedBoxTextMuted
-                            )
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        Text("Processor architecture", color = secondaryText, fontSize = 12.sp)
-                        Spacer(Modifier.height(6.dp))
-                        BoxSelector(architecture, architectureMenu, { architectureMenu = true }, surfaceVariant, red)
-                        DropdownMenu(expanded = architectureMenu, onDismissRequest = { architectureMenu = false }) {
-                            listOf("x86_64", "x86").forEach { option ->
-                                DropdownMenuItem(text = { Text(option) }, onClick = {
-                                    architecture = option
-                                    architectureMenu = false
-                                })
-                            }
-                        }
-                    }
-
-                    SectionCard("PERFORMANCE LAB", "Tune CPU and memory live. 6 & 8 core multi-core topology + N270+ CPUs supported.", surface) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Computer, contentDescription = null, tint = red)
-                            Spacer(Modifier.width(10.dp))
-                            Text("CPU CORES", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            Text(cpuCores, color = red, fontWeight = FontWeight.Bold)
-                        }
-                        Slider(
-                            value = (cpuCores.substringBefore(' ').toFloatOrNull() ?: 4f),
-                            onValueChange = { value ->
-                                val options = listOf(1, 2, 4, 6, 8)
-                                val nearest = options.minByOrNull { kotlin.math.abs(it - value) } ?: 4
-                                cpuCores = "$nearest ${if (nearest == 1) "core" else "cores"}"
-                            },
-                            valueRange = 1f..8f,
-                            steps = 6
-                        )
-                        OutlinedButton(onClick = { showCpuOptions = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Advanced CPU · ${RedBoxCpuCatalog.labelFor(cpuModel)} · $performancePreset")
-                        }
-                        Spacer(Modifier.height(10.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Memory, contentDescription = null, tint = red)
-                            Spacer(Modifier.width(10.dp))
-                            Text("MEMORY", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            Text(ram, color = red, fontWeight = FontWeight.Bold)
-                        }
-                        val ramChoices = listOf(128, 256, 384, 512, 640, 768, 1024, 2048, 4096, 6144, 8192)
-                        val ramIndex = ramChoices.indexOf(ram.substringBefore(' ').toIntOrNull() ?: 4096).coerceAtLeast(0)
-                        Slider(
-                            value = ramIndex.toFloat(),
-                            onValueChange = { ram = "${ramChoices[it.roundToInt().coerceIn(0, ramChoices.lastIndex)]} MB" },
-                            valueRange = 0f..ramChoices.lastIndex.toFloat(),
-                            steps = ramChoices.size - 2
-                        )
-                        OutlinedButton(onClick = { showRamOptions = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text("All memory options")
-                        }
-                    }
-                    SectionCard("CHIPSET", "Choose the emulated PC motherboard.", surface) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            listOf("pc" to "i440FX", "q35" to "Q35").forEach { (value, title) ->
-                                OutlinedButton(
-                                    onClick = {
-                                        machineType = value
-                                        if (value == "q35" && diskInterface == "IDE") diskInterface = "AHCI"
-                                        performancePreset = "Custom"
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                    colors = ButtonDefaults.outlinedButtonColors(
-                                        containerColor = if (machineType == value) red.copy(alpha = .18f) else Color.Transparent,
-                                        contentColor = if (machineType == value) red else secondaryText
-                                    )
-                                ) { Text(if (machineType == value) "✓ $title" else title) }
-                            }
-                        }
-                    }
-                }
-
-                1 -> {
-                    SectionCard(
-                        title = "Disk Interface",
-                        subtitle = when (diskInterface) {
-                            "IDE" -> "Legacy-compatible storage on PC (i440FX)."
-                            "VirtIO Block" -> "Fast paravirtualized storage with dedicated iothread."
-                            "VirtIO SCSI" -> "Ultra-fast modern paravirtualized SCSI with dedicated iothread."
-                            else -> "SATA-style AHCI storage for supported guests."
-                        },
-                        surfaceColor = surface
-                    ) {
-                        BoxSelector(
-                            value = diskInterface,
-                            expanded = diskInterfaceMenu,
-                            onClick = { diskInterfaceMenu = true },
-                            surfaceColor = surfaceVariant,
-                            accent = red
-                        )
-                        DropdownMenu(
-                            expanded = diskInterfaceMenu,
-                            onDismissRequest = { diskInterfaceMenu = false }
-                        ) {
-                            listOf("AHCI", "IDE", "VirtIO Block", "VirtIO SCSI").forEach { option ->
-                                DropdownMenuItem(
-                                    text = { Text(option) },
-                                    onClick = {
-                                        diskInterface = option
-                                        if (diskInterface == "IDE") {
-                                            machineType = "pc"
-                                            performancePreset = "Custom"
-                                        }
-                                        diskInterfaceMenu = false
-                                    }
-                                )
-                            }
-                        }
-                    }
-
-                    SectionCard(
-                        title = "Firmware",
-                        subtitle = "Choose the firmware used to start this virtual machine.",
-                        surfaceColor = surface
-                    ) {
-                        listOf("Legacy BIOS", "UEFI (EDK2)").forEach { option ->
-                            FilterChip(
-                                selected = firmwareMode == option,
-                                onClick = { firmwareMode = option },
-                                label = { Text(option) }
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                        }
-
-                        Text(
-                            text = if (firmwareMode == "UEFI (EDK2)")
-                                "Uses RedBox's bundled EDK2 x86_64 UEFI firmware. Choose this for UEFI-capable operating systems."
-                            else
-                                "Uses the existing SeaBIOS-compatible legacy firmware. Recommended for existing RedBox VMs.",
-                            color = secondaryText,
-                            fontSize = 12.sp
-                        )
-                    }
-
-                    SectionCard(
-                        title = "High Priority",
-                        subtitle = "Give the QEMU VM worker a higher Android scheduling priority.",
-                        surfaceColor = surface
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = if (highPriority) "Enabled" else "Disabled",
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = "May help RedBox stay responsive under load. Android can still limit CPU scheduling and background execution.",
-                                    color = secondaryText,
-                                    fontSize = 12.sp
-                                )
-                            }
-                            Switch(
-                                checked = highPriority,
-                                onCheckedChange = { highPriority = it }
-                            )
-                        }
-                    }
-
-                    SectionCard(
-                        title = "Boot Priority",
-                        subtitle = "Choose which bootable device RedBox tries first.",
-                        surfaceColor = surface
-                    ) {
-                        listOf("Hard Disk First", "CD/DVD ISO First").forEach { option ->
-                            FilterChip(
-                                selected = bootPriority == option,
-                                onClick = { bootPriority = option },
-                                label = { Text(option) }
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                        }
-
-                        Text(
-                            text = if (bootPriority == "CD/DVD ISO First")
-                                "Useful while installing an operating system from the Install ISO."
-                            else
-                                "Recommended after installation so the virtual hard disk boots first.",
-                            color = secondaryText,
-                            fontSize = 12.sp
-                        )
-                    }
-
-                    FileSection(
-                        title = "System Disk",
-                        description = "Selected guest disk. If none is selected, ORVEXA creates a private sparse 32 GB disk automatically.",
-                        fileName = diskImageName,
-                        selected = diskImage.isNotEmpty(),
-                        buttonText = if (diskImage.isEmpty()) "Select Disk" else "Change Disk",
-                        surfaceColor = surface,
-                        accent = red,
-                        onSelect = {
-                            diskPicker.launch(
-                                arrayOf("application/octet-stream", "application/x-qcow2", "*/*")
-                            )
-                        }
-                    )
-
-                    OutlinedButton(
-                        onClick = { showCreateDiskDialog = true },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("＋ Create Blank Disk")
-                    }
-
-                    FileSection(
-                        title = "Install ISO",
-                        description = "Optional boot or operating-system installation media.",
-                        fileName = isoImageName,
-                        selected = isoImage.isNotEmpty(),
-                        buttonText = if (isoImage.isEmpty()) "Select ISO" else "Change ISO",
-                        surfaceColor = surface,
-                        accent = red,
-                        onSelect = {
-                            isoPicker.launch(
-                                arrayOf("application/x-iso9660-image", "application/octet-stream", "*/*")
-                            )
-                        }
-                    )
-
-                    FileSection(
-                        title = "Driver ISO",
-                        description = "Optional second CD-ROM, useful for VirtIO drivers.",
-                        fileName = driverIsoImageName,
-                        selected = driverIsoImage.isNotEmpty(),
-                        buttonText = if (driverIsoImage.isEmpty()) "Select Driver ISO" else "Change Driver ISO",
-                        surfaceColor = surface,
-                        accent = red,
-                        onSelect = {
-                            driverIsoPicker.launch(
-                                arrayOf("application/x-iso9660-image", "application/octet-stream", "*/*")
-                            )
-                        }
-                    )
-
-                    FileSection(
-                        title = "Shared Hard Drive",
-                        description = "Optional second virtual disk for guest file transfer.",
-                        fileName = sharedDiskImageName,
-                        selected = sharedDiskImage.isNotEmpty(),
-                        buttonText = if (sharedDiskImage.isEmpty()) "Select Shared Drive" else "Change Shared Drive",
-                        surfaceColor = surface,
-                        accent = red,
-                        onSelect = {
-                            sharedDiskPicker.launch(
-                                arrayOf("application/octet-stream", "application/x-qcow2", "*/*")
-                            )
-                        }
-                    )
-
-                    FileSection(
-                        title = "Virtual USB Flash Drive (v1.5)",
-                        description = "Optional removable USB thumb drive (.img/.raw/.qcow2) attached over USB.",
-                        fileName = usbDriveImageName,
-                        selected = usbDriveImage.isNotEmpty(),
-                        buttonText = if (usbDriveImage.isEmpty()) "Select USB Drive Image" else "Change USB Drive",
-                        surfaceColor = surface,
-                        accent = red,
-                        onSelect = {
-                            usbDrivePicker.launch(
-                                arrayOf("application/octet-stream", "application/x-qcow2", "*/*")
-                            )
-                        }
-                    )
-
-                    SectionCard(
-                        title = "Disk Cache Mode (v1.5)",
-                        subtitle = if (diskCacheMode == "Turbo (No-Flush)")
-                            "2x–4x faster Windows/Linux setup & boot by skipping host fsync."
-                        else
-                            "Writeback (balanced safety & speed).",
-                        surfaceColor = surface
-                    ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            listOf("Writeback", "Turbo (No-Flush)").forEach { mode ->
-                                FilterChip(
-                                    selected = diskCacheMode == mode,
-                                    onClick = { diskCacheMode = mode },
-                                    label = { Text(mode, fontSize = 11.sp) },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                    }
-
-                    SectionCard(
-                        title = "Shared Folder",
-                        subtitle = "Import Android files into a Windows-readable QEMU VVFAT drive.",
-                        surfaceColor = surface
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    if (sharedFolderEnabled) "Enabled" else "Disabled",
-                                    color = RedBoxTextPrimary,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    if (sharedFolderLastFileName.isNotEmpty())
-                                        "Last added: $sharedFolderLastFileName"
-                                    else
-                                        "No imported file yet",
-                                    color = secondaryText,
-                                    fontSize = 12.sp
-                                )
-                            }
-                            Switch(
-                                checked = sharedFolderEnabled,
-                                onCheckedChange = {
-                                    sharedFolderEnabled = it
-                                    if (it) {
-                                        sharedDiskImage = ""
-                                        sharedDiskImageName = ""
-                                    }
-                                }
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        Button(
-                            onClick = { sharedFolderFilePicker.launch(arrayOf("*/*")) },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = red,
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Text("Add File")
-                        }
-                    }
-                }
-
-                2 -> {
-                    SectionCard(
-                        title = "Display",
-                        subtitle = when (displayAdapter) {
-                            "Bochs Display" -> "Modern software framebuffer."
-                            "VirtIO VGA" -> "Paravirtualized graphics; guest support may be required."
-                            "VMware SVGA-II" -> "Fast SVGA-II adapter with broad Linux/Windows driver support."
-                            "QXL VGA" -> "SPICE QXL high-res paravirtualized display adapter."
-                            "Cirrus VGA" -> "Legacy adapter for older operating systems."
-                            else -> "Standard VGA for broad compatibility."
-                        },
-                        surfaceColor = surface
-                    ) {
-                        BoxSelector(
-                            value = displayAdapter,
-                            expanded = displayAdapterMenu,
-                            onClick = { displayAdapterMenu = true },
-                            surfaceColor = surfaceVariant,
-                            accent = red
-                        )
-                        DropdownMenu(
-                            expanded = displayAdapterMenu,
-                            onDismissRequest = { displayAdapterMenu = false }
-                        ) {
-                            listOf("Standard VGA", "Bochs Display", "VirtIO VGA", "VMware SVGA-II", "QXL VGA", "Cirrus VGA").forEach { option ->
-                                DropdownMenuItem(
-                                    text = { Text(option) },
-                                    onClick = {
-                                        displayAdapter = option
-                                        displayAdapterMenu = false
-                                    }
-                                )
-                            }
-                        }
-
-                        Spacer(Modifier.height(12.dp))
-                        Text("EDID Display Resolution (v1.5)", color = secondaryText, fontSize = 11.sp)
-                        Spacer(Modifier.height(6.dp))
-                        listOf(
-                            listOf("Auto", "800x600", "1024x768"),
-                            listOf("1280x720", "1366x768", "1920x1080")
-                        ).forEach { row ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                                row.forEach { res ->
-                                    FilterChip(
-                                        selected = displayResolution == res,
-                                        onClick = { displayResolution = res },
-                                        label = { Text(res, fontSize = 10.sp) },
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(Modifier.height(8.dp))
-                        Text("Video RAM (VRAM)", color = secondaryText, fontSize = 11.sp)
-                        Spacer(Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            listOf(16, 32, 64).forEach { mb ->
-                                FilterChip(
-                                    selected = vramMb == mb,
-                                    onClick = { vramMb = mb },
-                                    label = { Text("$mb MB", fontSize = 11.sp) },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                    }
-
-                    SectionCard(
-                        title = "Graphics Engine",
-                        subtitle = when (graphicsEngine) {
-                            "RGE" -> "RedBox Graphics Engine (Beta) · Pure native direct presentation with lowest latency."
-                            else -> "SDL2 · Legacy compatibility backend."
-                        },
-                        surfaceColor = surface
-                    ) {
-                        BoxSelector(
-                            value = if (graphicsEngine == "RGE") "RGE (Experimental/Beta)" else "SDL (Legacy)",
-                            expanded = graphicsEngineMenu,
-                            onClick = { graphicsEngineMenu = true },
-                            surfaceColor = surfaceVariant,
-                            accent = red
-                        )
-                        DropdownMenu(
-                            expanded = graphicsEngineMenu,
-                            onDismissRequest = { graphicsEngineMenu = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text("RGE (Experimental/Beta)") },
-                                onClick = {
-                                    graphicsEngine = "RGE"
-                                    graphicsEngineMenu = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("SDL (Legacy)") },
-                                onClick = {
-                                    graphicsEngine = "SDL"
-                                    graphicsEngineMenu = false
-                                }
-                            )
-                        }
-                    }
-
-                    SectionCard(
-                        title = "3D Acceleration",
-                        subtitle = if (displayAdapter == "VirtIO VGA") {
-                            if (threeDAcceleration)
-                                "Enabled · VirGL/OpenGL ES acceleration"
-                            else
-                                "Disabled · standard VirtIO VGA"
-                        } else {
-                            "Available only with VirtIO VGA."
-                        },
-                        surfaceColor = surface
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = if (threeDAcceleration && displayAdapter == "VirtIO VGA") "Enabled" else "Disabled",
-                                    color = RedBoxTextPrimary,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = if (displayAdapter == "VirtIO VGA")
-                                        "Uses RedBox's existing VirtIO VirGL/GLES path. Guest driver support is still required."
-                                    else
-                                        "Select VirtIO VGA above to enable this option.",
-                                    color = RedBoxTextSecondary,
-                                    fontSize = 12.sp
-                                )
-                            }
-                            Switch(
-                                checked = threeDAcceleration && displayAdapter == "VirtIO VGA",
-                                onCheckedChange = { threeDAcceleration = it },
-                                enabled = displayAdapter == "VirtIO VGA"
-                            )
-                        }
-                    }
-
-                    SectionCard(
-                        title = "Network",
-                        subtitle = if (networkEnabled) "$networkAdapter · $networkMode" else "No virtual network adapter.",
-                        surfaceColor = surface
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                if (networkEnabled) "Enabled" else "Disabled",
-                                modifier = Modifier.weight(1f),
-                                color = RedBoxTextPrimary,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Switch(
-                                checked = networkEnabled,
-                                onCheckedChange = { networkEnabled = it }
-                            )
-                        }
-
-                        if (networkEnabled) {
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text("Adapter", color = secondaryText, fontSize = 11.sp)
-                            Spacer(modifier = Modifier.height(5.dp))
-                            BoxSelector(
-                                value = networkAdapter,
-                                expanded = networkAdapterMenu,
-                                onClick = { networkAdapterMenu = true },
-                                surfaceColor = surfaceVariant,
-                                accent = red
-                            )
-                            DropdownMenu(
-                                expanded = networkAdapterMenu,
-                                onDismissRequest = { networkAdapterMenu = false }
-                            ) {
-                                listOf(
-                                    "Realtek RTL8139",
-                                    "Intel E1000",
-                                    "Intel E1000E",
-                                    "AMD PCnet",
-                                    "VirtIO Network",
-                                    "NE2000 (PCI)"
-                                ).forEach { option ->
-                                    DropdownMenuItem(
-                                        text = { Text(option) },
-                                        onClick = {
-                                            networkAdapter = option
-                                            networkAdapterMenu = false
-                                        }
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text("Mode", color = secondaryText, fontSize = 11.sp)
-                            Spacer(modifier = Modifier.height(5.dp))
-                            BoxSelector(
-                                value = networkMode,
-                                expanded = networkModeMenu,
-                                onClick = { networkModeMenu = true },
-                                surfaceColor = surfaceVariant,
-                                accent = red
-                            )
-                            DropdownMenu(
-                                expanded = networkModeMenu,
-                                onDismissRequest = { networkModeMenu = false }
-                            ) {
-                                listOf("User (NAT)").forEach { option ->
-                                    DropdownMenuItem(
-                                        text = { Text(option) },
-                                        onClick = {
-                                            networkMode = option
-                                            networkModeMenu = false
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    SectionCard(
-                        title = "Sound Card",
-                        subtitle = "Intel HDA runs playback-only in v1.5; VirtIO Sound offers ultra-low overhead on Linux/VirtIO.",
-                        surfaceColor = surface
-                    ) {
-                        listOf("Intel HDA", "VirtIO Sound", "AC97", "Sound Blaster 16", "None (Max Speed)").forEach { option ->
-                            FilterChip(
-                                selected = soundCard == option,
-                                onClick = { soundCard = option },
-                                label = { Text(option) }
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                        }
-                    }
-
-                    SectionCard(
-                        title = "Audio Backend",
-                        subtitle = if (audioBackend == "AAudio")
-                            "Experimental low-latency Android output."
-                        else
-                            "Default SDL Android audio output.",
-                        surfaceColor = surface
-                    ) {
-                        listOf("Default", "AAudio").forEach { option ->
-                            FilterChip(
-                                selected = audioBackend == option,
-                                onClick = { audioBackend = option },
-                                label = { Text(option) }
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                        }
-                    }
-                }
-
-                else -> {
-                    SectionCard(
-                        title = "BIOS / Guest Date",
-                        subtitle = "Optional RTC date for Windows beta builds.",
-                        surfaceColor = surface
-                    ) {
-                        listOf("Default", "2001-07-01", "2003-10-01", "2005-04-01").forEach { option ->
-                            FilterChip(
-                                selected = biosDate == option,
-                                onClick = { biosDate = option },
-                                label = {
-                                    Text(
-                                        when (option) {
-                                            "Default" -> "Default"
-                                            "2001-07-01" -> "2001 (Whistler)"
-                                            "2003-10-01" -> "2003 (Longhorn)"
-                                            else -> "2005 (Longhorn)"
-                                        }
-                                    )
-                                }
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                        }
-
-                        OutlinedTextField(
-                            value = if (biosDate == "Default") "" else biosDate,
-                            onValueChange = { biosDate = it.trim().ifBlank { "Default" } },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Custom date") },
-                            placeholder = { Text("YYYY-MM-DD", color = secondaryText) },
-                            singleLine = true,
-                            textStyle = androidx.compose.ui.text.TextStyle(color = RedBoxTextPrimary)
-                        )
-                    }
-
-                    SectionCard(
-                        title = "v1.5.0 Turbo Optimizations & Input",
-                        subtitle = "Event-driven XHCI USB, Direct Touch tablet, BIOS Boot Menu & VirtIO Balloon.",
-                        surfaceColor = surface
-                    ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            listOf("XHCI" to "USB 3.0 (Fast)", "UHCI" to "USB 1.1 (Win98/7)").forEach { (id, label) ->
-                                FilterChip(
-                                    selected = usbController == id,
-                                    onClick = { usbController = id },
-                                    label = { Text(label, fontSize = 11.sp) },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            listOf("Tablet" to "Direct Touch + Pad", "Mouse" to "Trackpad Only").forEach { (id, label) ->
-                                FilterChip(
-                                    selected = pointerMode == id,
-                                    onClick = { pointerMode = id },
-                                    label = { Text(label, fontSize = 11.sp) },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("BIOS Boot Menu (Press Esc at Boot)", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                            Switch(checked = bootMenu, onCheckedChange = { bootMenu = it })
-                        }
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("VirtIO Memory Balloon (Linux/VirtIO)", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                            Switch(checked = virtioBalloon, onCheckedChange = { virtioBalloon = it })
-                        }
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Disable HPET (Best for Linux)", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                            Switch(checked = disableHpet, onCheckedChange = { disableHpet = it })
-                        }
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Dedicated VirtIO Disk IOThread", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                            Switch(checked = virtioIoThread, onCheckedChange = { virtioIoThread = it })
-                        }
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Performance Tuning + ADPF Boost", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                            Switch(checked = bigCorePinning, onCheckedChange = { bigCorePinning = it })
-                        }
-                    }
-
-                    SectionCard(
-                        title = "SLIRP Port Forwarding",
-                        subtitle = "Optional host->guest rules (e.g. tcp:2222-22,tcp:8080-80).",
-                        surfaceColor = surface
-                    ) {
-                        OutlinedTextField(
-                            value = portForwards,
-                            onValueChange = { portForwards = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("tcp:2222-22,tcp:8080-80", color = secondaryText) },
-                            singleLine = true,
-                            textStyle = androidx.compose.ui.text.TextStyle(color = RedBoxTextPrimary)
-                        )
-                    }
-
-                    SectionCard(
-                        title = "QEMU Parameters",
-                        subtitle = "Extra command-line arguments. Invalid or conflicting parameters can prevent startup.",
-                        surfaceColor = surface
-                    ) {
-                        OutlinedTextField(
-                            value = qemuParams,
-                            onValueChange = { qemuParams = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("-rtc base=localtime", color = secondaryText) },
-                            minLines = 3,
-                            maxLines = 6,
-                            textStyle = androidx.compose.ui.text.TextStyle(color = RedBoxTextPrimary)
-                        )
-                    }
-
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        color = surface,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, RedBoxCardBorder)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                "Ready to create",
-                                color = RedBoxTextPrimary,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                "${vmName.ifBlank { "Unnamed VM" }} · $architecture · $ram · $cpuCores",
-                                color = secondaryText,
-                                fontSize = 12.sp
-                            )
-                            Text(
-                                "${if (diskImageName.isBlank()) "No disk selected" else diskImageName} · $displayAdapter",
-                                color = secondaryText,
-                                fontSize = 12.sp
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                "You can change VM settings later.",
-                                color = secondaryText,
-                                fontSize = 11.sp
-                            )
-                        }
-                    }
-                }
-            }
-                }
-            }
-            Spacer(modifier = Modifier.height(8.dp))
         }
     }
-}
+
 
 @Composable
 private fun SectionCard(

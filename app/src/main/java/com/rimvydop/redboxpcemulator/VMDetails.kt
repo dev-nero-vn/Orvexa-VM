@@ -73,12 +73,12 @@ fun VMDetailsScreen(
         AlertDialog(
             onDismissRequest = { showNotesDialog = false },
             containerColor = RedBoxSurface,
-            title = { Text("VM Notes", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary) },
+            title = { Text("Ghi chú máy ảo", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary) },
             text = {
                 OutlinedTextField(
                     value = draftNotes,
                     onValueChange = { draftNotes = it.take(500) },
-                    label = { Text("Notes, credentials, or setup reminders") },
+                    label = { Text("Ghi chú hoặc lời nhắc thiết lập") },
                     minLines = 3,
                     maxLines = 6,
                     modifier = Modifier.fillMaxWidth()
@@ -91,12 +91,12 @@ fun VMDetailsScreen(
                         showNotesDialog = false
                     }
                 ) {
-                    Text("Save", color = RedBoxCyan, fontWeight = FontWeight.Bold)
+                    Text("Lưu", color = RedBoxCyan, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showNotesDialog = false }) {
-                    Text("Cancel", color = RedBoxTextSecondary)
+                    Text("Hủy", color = RedBoxTextSecondary)
                 }
             }
         )
@@ -331,7 +331,7 @@ fun VMDetailsScreen(
                         ) {
                             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Return to Viewport", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Quay lại màn hình máy ảo", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                         }
 
                         Spacer(modifier = Modifier.height(10.dp))
@@ -347,7 +347,7 @@ fun VMDetailsScreen(
                         ) {
                             Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Stop VM", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                            Text("Tắt máy ảo", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                         }
                     } else {
                         Button(
@@ -360,7 +360,7 @@ fun VMDetailsScreen(
                         ) {
                             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(22.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Start VM", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Khởi động máy ảo", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                         }
                     }
                 }
@@ -570,7 +570,7 @@ fun VMDetailsScreen(
                             shape = RoundedCornerShape(10.dp),
                             border = BorderStroke(1.dp, RedBoxCardBorder)
                         ) {
-                            Text("Eject", fontSize = 12.sp)
+                            Text("Tháo", fontSize = 12.sp)
                         }
                     }
 
@@ -609,7 +609,7 @@ fun VMDetailsScreen(
                             shape = RoundedCornerShape(10.dp),
                             border = BorderStroke(1.dp, RedBoxCardBorder)
                         ) {
-                            Text("Eject", fontSize = 12.sp)
+                            Text("Tháo", fontSize = 12.sp)
                         }
                     }
 
@@ -765,7 +765,7 @@ fun VMDetailsScreen(
             ) {
                 Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(17.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Ask RedBox AI (Audit & Optimize VM)", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Text("Nhờ AI kiểm tra và tối ưu máy ảo", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             }
 
             OutlinedButton(
@@ -778,7 +778,7 @@ fun VMDetailsScreen(
             ) {
                 Icon(Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Export VM Config (.json)", color = RedBoxTextPrimary, fontSize = 13.sp)
+                Text("Xuất cấu hình máy ảo (.json)", color = RedBoxTextPrimary, fontSize = 13.sp)
             }
 
             OutlinedButton(
@@ -791,7 +791,7 @@ fun VMDetailsScreen(
             ) {
                 Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Duplicate VM", color = RedBoxTextPrimary, fontSize = 13.sp)
+                Text("Nhân bản máy ảo", color = RedBoxTextPrimary, fontSize = 13.sp)
             }
 
             OutlinedButton(
@@ -834,7 +834,7 @@ fun VMDetailsScreen(
                 onClick = onBack,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Back to VM Library", color = RedBoxTextSecondary, fontSize = 13.sp)
+                Text("Quay lại thư viện máy ảo", color = RedBoxTextSecondary, fontSize = 13.sp)
             }
 
             Spacer(modifier = Modifier.height(16.dp))

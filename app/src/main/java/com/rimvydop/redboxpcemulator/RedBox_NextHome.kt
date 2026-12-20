@@ -108,7 +108,7 @@ fun RedBoxNextHome(
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "REDBOX",
+                        text = "ORVEXA",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 2.5.sp,
@@ -171,7 +171,7 @@ fun RedBoxNextHome(
                     )
                     Spacer(Modifier.width(7.dp))
                     Text(
-                        text = if (isRunning) "RUNNING" else "STANDBY",
+                        text = if (isRunning) "ĐANG CHẠY" else "CHỜ",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp,
@@ -192,7 +192,7 @@ fun RedBoxNextHome(
         ) {
             Column {
                 Text(
-                    text = "CONSOLE WORKSPACE",
+                    text = "KHÔNG GIAN ĐIỀU KHIỂN",
                     color = RedBoxCrimson,
                     fontSize = 11.sp,
                     letterSpacing = 2.8.sp,
@@ -200,14 +200,14 @@ fun RedBoxNextHome(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "High Performance PC Emulation.",
+                    text = "Giả lập máy tính hiệu năng cao.",
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Black,
                     letterSpacing = (-0.5).sp,
                     color = RedBoxTextPrimary
                 )
                 Text(
-                    text = "Native x86_64 virtualization powered by QEMU JIT.",
+                    text = "Máy ảo x86_64 vận hành bằng QEMU.",
                     fontSize = 13.sp,
                     color = RedBoxTextSecondary
                 )
@@ -277,7 +277,7 @@ fun RedBoxNextHome(
 
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = "ACTIVE PROFILE",
+                                text = "CẤU HÌNH ĐANG CHỌN",
                                 fontSize = 9.sp,
                                 letterSpacing = 2.sp,
                                 color = RedBoxTextSecondary,
@@ -301,7 +301,7 @@ fun RedBoxNextHome(
                             )
                         ) {
                             Text(
-                                text = if (isRunning) "● ACTIVE SESSION" else "STANDBY",
+                                text = if (isRunning) "● ĐANG HOẠT ĐỘNG" else "CHỜ",
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
@@ -314,7 +314,7 @@ fun RedBoxNextHome(
 
                     // VM Name
                     Text(
-                        text = createdVM?.name ?: "No Machine Configured",
+                        text = createdVM?.name ?: "Chưa có máy ảo",
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Black,
                         color = RedBoxTextPrimary,
@@ -324,9 +324,9 @@ fun RedBoxNextHome(
                     Spacer(Modifier.height(6.dp))
 
                     Text(
-                        text = if (!hasVM) "Create a virtual machine profile to install Windows or Linux."
-                        else if (isRunning) "Session is active in isolated background process (:qemu)."
-                        else "Ready to boot with ${createdVM?.ram ?: "1024 MB"} RAM and ${createdVM?.cpuCores ?: "1 Core"}.",
+                        text = if (!hasVM) "Tạo máy ảo để sử dụng hệ điều hành."
+                        else if (isRunning) "Máy ảo đang chạy trong tiến trình nền riêng."
+                        else "Sẵn sàng chạy với RAM ${createdVM?.ram ?: "1024 MB"} và CPU ${createdVM?.cpuCores ?: "1 Core"}.",
                         fontSize = 12.sp,
                         color = RedBoxTextSecondary
                     )
