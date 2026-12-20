@@ -1165,14 +1165,19 @@ fun CreateVMScreen(
 
                                     if (selectedOs.equals("Android", ignoreCase = true) && isoImage.isBlank()) {
                                         creationProgressPercent = 0
-                                        storageBusyMessage = "Đang tải Android-x86: 0%"
+                                        storageBusyMessage = "Đang tải Android: 0%"
                                         ioScope.launch {
                                             val isoResult: Pair<File?, String?> = withContext(Dispatchers.IO) {
                                                 try {
-                                                    Pair(ensureAndroidX86LiveIso(context) { progress ->
-                                                        creationProgressPercent = progress
-                                                        storageBusyMessage = "Đang tải Android-x86: $progress%"
-                                                    }, null)
+                                                    Pair(
+                                                        ensureAndroidGuestIso(context, selectedPresetId?.let { presetId ->
+                                                            RedBoxOsPresetCatalog.presets.firstOrNull { it.id == presetId }?.androidImageId
+                                                        }?.takeIf { it.isNotBlank() } ?: "android_x86_64_9") { progress ->
+                                                            creationProgressPercent = progress
+                                                            storageBusyMessage = "Đang tải Android: $progress%"
+                                                        },
+                                                        null
+                                                    )
                                                 } catch (error: Throwable) {
                                                     Pair(null, error.message ?: error.javaClass.simpleName)
                                                 }
