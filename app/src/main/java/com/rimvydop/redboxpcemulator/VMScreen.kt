@@ -1407,7 +1407,7 @@ fun VMScreen(
                                 )
 
                                 Text(
-                                    text = "${vm.name} • ${if (qemuRuntimeStatus.contains("khởi động", ignoreCase = true) || qemuRuntimeStatus.contains("starting", ignoreCase = true)) "ĐANG KHỞI ĐỘNG" else "ĐANG CHẠY"}",
+                                    text = "${vm.name} • ${when { qemuRuntimeStatus.contains("khởi động", ignoreCase = true) || qemuRuntimeStatus.contains("starting", ignoreCase = true) -> "QEMU ĐANG BOOT"; qemuRuntimeStatus.contains("chưa xác nhận", ignoreCase = true) -> "QEMU CHƯA XÁC NHẬN OS"; else -> "QEMU ĐANG CHẠY" }}",
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 11.sp,
