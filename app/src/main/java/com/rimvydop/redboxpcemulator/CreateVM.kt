@@ -1272,6 +1272,7 @@ fun CreateVMScreen(
         }
     }
 
+}
 
 @Composable
 private fun SectionCard(
