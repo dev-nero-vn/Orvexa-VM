@@ -77,7 +77,11 @@ internal object VmDiskCloner {
 
             val readFileDescriptor = Os.dup(sourcePfd.fileDescriptor)
             duplicateFd = readFileDescriptor
-            FileInputStream(readFileDescriptor).channel.use { input ->
+            val sourceInput = FileInputStream(readFileDescriptor)
+            // FileInputStream now owns the duplicated descriptor and closes it in use{}.
+            // Clear the fallback handle to prevent a second close of a potentially reused FD.
+            duplicateFd = null
+            sourceInput.channel.use { input ->
                 RandomAccessFile(destinationFile, "rw").use { outputFile ->
                     outputFile.setLength(logicalBytes)
                     val output = outputFile.channel
