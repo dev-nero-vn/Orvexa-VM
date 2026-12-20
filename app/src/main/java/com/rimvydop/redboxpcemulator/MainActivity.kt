@@ -2655,6 +2655,10 @@ fun RedBoxApp(
                             qemuRuntimeStatus = result
                             isVMRunning = false
                             runningVMIndex = -1
+                            // Always leave the VM viewport when QEMU exits or fails.
+                            // This restores the Start button so the same VM can be retried.
+                            showVMScreen = false
+                            showVMDetails = true
 
                             val elapsedSec = if (activeSessionStartEpochMs > 0L) {
                                 ((System.currentTimeMillis() - activeSessionStartEpochMs) / 1000L).coerceAtLeast(0L)
