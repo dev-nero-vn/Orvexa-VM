@@ -840,7 +840,7 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
             containsAny(lower, "virtio", "driver", "trình điều khiển", "cài driver", "viostor", "vioscsi", "netkvm") -> """
                 HƯỚNG DẪN CÀI TRÌNH ĐIỀU KHIỂN VIRTIO
 
-                1. Mở Chợ ứng dụng → Trình điều khiển và tải bộ ISO VirtIO phù hợp với phiên bản Windows.
+                1. Mở Chợ ứng dụng → Trình điều khiển. Windows 10/11: chọn “VirtIO-Win Stable Drivers ISO”; Windows XP/7: chọn “VirtIO-Win Legacy ISO”.
                 2. Gắn ISO đó vào máy ảo bằng chức năng gắn ISO trình điều khiển.
                 3. Trong Windows Setup, chọn “Load Driver”; hoặc mở Device Manager sau khi cài Windows.
                 4. Chọn đúng thư mục trong ổ CD VirtIO:
