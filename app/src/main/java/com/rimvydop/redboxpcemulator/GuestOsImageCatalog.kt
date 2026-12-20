@@ -188,7 +188,7 @@ internal fun ensureGuestOsIso(
             }
 
             val rangeMatch = Regex(
-                """bytes\\s+(\\d+)-(\\d+)/(\\d+|\\*)""",
+                """bytes\s+(\d+)-(\d+)/(\d+|\*)""",
                 RegexOption.IGNORE_CASE
             ).matchEntire(connection.getHeaderField("Content-Range").orEmpty().trim())
 
