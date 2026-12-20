@@ -709,37 +709,62 @@ object RedBoxMarketplaceCatalog {
             )
         ),
         MarketplaceItem(
-            id = "putty-client",
-            name = "PuTTY SSH & Telnet",
-            developer = "Simon Tatham",
+ id = "putty-client",
+ ame = "PuTTY SSH & Telnet",
+ developer = "Simon Tatham",
             category = MarketplaceCategory.APPS,
-            version = "0.81",
-            sizeLabel = "~1.8 MB",
-            targetOs = "Win XP / 7 / 10 / 11",
-            baseRating = 4.7f,
-            baseDownloads = 10420,
-            shortSummary = "Standalone portable SSH, Telnet & serial terminal client",
-            description = "Single standalone executable requiring no installation. Connect from your virtual PC to Linux servers, local network devices, or retro BBS Telnet boards through RedBox's SLIRP NAT network.",
+ version = "0.81",
+ sizeLabel = "~1.8 MB",
+ targetOs = "Win XP / 7 / 10 / 11",
+ baseRating = 4.7f,
+ baseDownloads = 10420,
+ shortSummary = "Standalone portable SSH, Telnet & serial terminal client",
+ description = "Single standalone executable requiring no installation. Connect from your virtual PC to Linux servers, local network devices, or retro BBS Telnet boards through RedBox's SLIRP NAT network.",
             highlights = listOf(
                 "Single Portable EXE",
                 "SSH, Telnet & Raw Sockets",
                 "Works over SLIRP NAT"
             ),
-            tags = listOf("Terminal", "SSH", "Networking", "Portable"),
-            fileName = "putty.exe",
-            downloadUrl = "https://the.earth.li/~sgtatham/putty/0.81/w32/putty.exe",
-            accentHex = 0xFF5C6BC0,
-            iconKey = "app_terminal",
+ tags = listOf("Terminal", "SSH", "Networking", "Portable"),
+ fileName = "putty.exe",
+ downloadUrl = "https://the.earth.li/~sgtatham/putty/0.81/w32/putty.exe",
+ accentHex = 0xFF5C6BC0,
+ iconKey = "app_terminal",
             defaultReviews = listOf(
-                MarketplaceReview("SysAdmin", 5, "Nov 2026", "Tiny standalone binary, worked on first run with RedBox networking.")
+ MarketplaceReview("SysAdmin", 5, "Nov 2026", "Tiny standalone binary, worked on first run with RedBox networking.")
             )
+        ),
+ MarketplaceItem(
+ id = "android-x86-9-r2",
+ ame = "Android-x86 9.0-r2 (x86_64)",
+ developer = "Android-x86 Project",
+            category = MarketplaceCategory.FREE_OS,
+ version = "9.0-r2",
+ sizeLabel = "~966 MB",
+ targetOs = "x86_64 VM",
+ baseRating = 4.6f,
+ baseDownloads = 0,
+ shortSummary = "Android 9 Pie x86_64 bootable ISO for QEMU virtual machines",
+ description = "Official Android-x86 9.0-r2 release ISO for 64-bit x86_64 virtual machines. This is an older Android 9 (Pie) guest build, so performance depends on the host CPU and the RAM allocated to the VM.",
+            highlights = listOf(
+                "Android 9.0 Pie x86_64",
+                "Bootable ISO for QEMU",
+                "Use with the Android-x86 VM preset"
+            ),
+ tags = listOf("Android", "x86_64", "Bootable ISO", "QEMU"),
+ fileName = "android-x86_64-9.0-r2.iso",
+ downloadUrl = "https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download",
+ isIso = true,
+ accentHex = 0xFF3DDC84,
+ iconKey = "os_android",
+            defaultReviews = emptyList()
         )
     )
 
     fun formatDownloadCount(count: Int): String {
         return when {
-            count >= 1_000_000 -> String.format(Locale.US, "%.1fM+", count / 1_000_000f)
-            count >= 1_000 -> String.format(Locale.US, "%.1fK+", count / 1_000f)
+ count >= 1_000_000 -> String.format(Locale.US, "%.1fM+", count / 1_000_000f)
+ count >= 1_000 -> String.format(Locale.US, "%.1fK+", count / 1_000f)
             else -> "$count+"
         }
     }
@@ -756,13 +781,13 @@ object RedBoxMarketplaceCatalog {
         val base = URL(currentUrl)
         val resolved = URL(base, location.trim())
         if (base.protocol.equals("https", ignoreCase = true) &&
-            resolved.protocol.equals("http", ignoreCase = true)
+ resolved.protocol.equals("http", ignoreCase = true)
         ) {
             return URL(
                 "https",
                 resolved.host,
                 if (resolved.port == 80) -1 else resolved.port,
-                resolved.file
+ resolved.file
             ).toString()
         }
         return resolved.toString()
@@ -775,7 +800,7 @@ object RedBoxMarketplaceCatalog {
     fun resolveUserAgentForUrl(url: String): String {
         return if (url.contains("sourceforge.net", ignoreCase = true)) {
             "Wget/1.21"
-        } else {
+ } else {
             "Mozilla/5.0 (Linux; Android) RedBox-PC-Emulator/1.5.0"
         }
     }
