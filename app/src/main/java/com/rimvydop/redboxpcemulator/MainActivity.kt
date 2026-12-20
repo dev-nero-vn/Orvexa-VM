@@ -2083,6 +2083,10 @@ fun RedBoxApp(
         mutableStateOf(false)
     }
 
+    var qemuRuntimeStatus by rememberSaveable {
+        mutableStateOf("")
+    }
+
     LaunchedEffect(restoredQemuVmName, savedVMs.size) {
         if (restoredQemuVmName.isNotBlank()) {
             val restoredIndex = savedVMs.indexOfFirst { it.name == restoredQemuVmName }
@@ -2286,10 +2290,6 @@ fun RedBoxApp(
                 }
             }
         }
-    }
-
-    var qemuRuntimeStatus by rememberSaveable {
-        mutableStateOf("")
     }
 
     val themePreferences = remember(context) {
