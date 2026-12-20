@@ -42,7 +42,30 @@ object RedBoxOsPresetCatalog {
     val presets: List<RedBoxOsPreset> = listOf(
         RedBoxOsPreset(
  id = "win10_11_turbo",
- title = "Windows 10 / 11 (Turbo)",
+ title = "Windows 11 (Turbo)",
+ subtitle = "Haswell • 4C • 3 GB • Q35 • XHCI • RGE v2.1",
+            osCategory = "Windows",
+            architecture = "x86_64",
+            ram = "3072 MB",
+            cpuCores = "4 cores",
+            cpuModel = "Haswell",
+            tcgCache = "256 MB",
+            multiThreadedTcg = true,
+            machineType = "q35",
+            diskInterface = "AHCI",
+            displayAdapter = "Standard VGA",
+            soundCard = "Intel HDA",
+            networkAdapter = "Intel E1000E",
+            usbController = "XHCI",
+            pointerMode = "Tablet",
+            disableHpet = false, // Stable Windows multi-core TCG clock
+            virtioIoThread = false,
+            bigCorePinning = true,
+            performancePreset = "Turbo"
+        ),,
+        RedBoxOsPreset(
+ id = "win10_turbo",
+ title = "Windows 10 (Turbo)",
  subtitle = "Haswell • 4C • 3 GB • Q35 • XHCI • RGE v2.1",
             osCategory = "Windows",
             architecture = "x86_64",
