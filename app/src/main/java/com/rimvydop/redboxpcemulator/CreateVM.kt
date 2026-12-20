@@ -1333,6 +1333,7 @@ fun CreateVMScreen(
                                     } else {
                                         prepareDiskAndCreateVm()
                                     }
+                                    }
     }
 
     Scaffold(
