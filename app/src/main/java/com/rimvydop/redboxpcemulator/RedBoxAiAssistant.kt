@@ -1497,7 +1497,7 @@ fun RedBoxAiAssistantScreen(
                             )
                         }
                         TextButton(
-sendMessage("Tối ưu máy ảo ${liveFocusedVm.name}")
+                            onClick = { sendMessage("Tối ưu máy ảo ${liveFocusedVm.name}") },
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text("Tối ưu", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RedBoxCrimson)
@@ -1539,7 +1539,7 @@ sendMessage("Tối ưu máy ảo ${liveFocusedVm.name}")
                             if (msg.id !in createdBlueprintMessageIds) createdBlueprintMessageIds.add(msg.id)
                             Toast.makeText(
                                 context,
-"Đã mở trình tạo máy cho \"${blueprint.vm.name}\". Chọn hoặc tải file ISO để hoàn tất."
+                                "Đã mở trình tạo máy cho \"${blueprint.vm.name}\". Chọn hoặc tải file ISO để hoàn tất.",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
