@@ -116,7 +116,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberLưuable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -144,7 +144,7 @@ import com.rimvydop.redboxpcemulator.ui.theme.*
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal const val REDBOX_PAYPAL_DONATE_URL = "https://paypal.me/RimvydopLTU"
+internal const val ORVEXA_PAYPAL_DONATE_URL = "https://paypal.me/RimvydopLTU"
 
 internal object RedBoxSupportLog {
     private const val MAX_ENTRIES = 250
@@ -190,7 +190,7 @@ internal object RedBoxSupportLog {
     fun buildReport(): String {
         val estimatedBody = entries.sumOf { it.length + 1 }.coerceAtMost(MAX_REPORT_CHARS)
         return buildString(estimatedBody + 320) {
-            appendLine("RedBox PC Emulator Support Log")
+            appendLine("Trình quản lý máy ảo ORVEXA Support Log")
             appendLine("App version: 1.5.1")
             appendLine("Android: ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})")
             appendLine("Device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
@@ -281,7 +281,7 @@ internal object RedBoxVmJsonCodec {
     fun toExportJson(vm: VMModel): JSONObject =
         toJson(
             vm.copy(
-                // Clear device-scoped Android SAF content:// URIs so exported presets
+                // Xóa device-scoped Android SAF content:// URIs so exported presets
                 // cleanly import on any device without SecurityExceptions.
                 diskImage = if (vm.diskImage.startsWith("content://")) "" else vm.diskImage,
                 isoImage = if (vm.isoImage.startsWith("content://")) "" else vm.isoImage,
@@ -565,13 +565,13 @@ class MainActivity : SDLActivity() {
         )
     }
 
-    override fun shouldShowSdlBrokenLibraryDialog(): Boolean = false
+    override fun shouldShowSdlBrokenThư việnDialog(): Boolean = false
 
     override fun loadLibraries() {
         val state = RedBoxNativeLoader.ensureUiLibrariesLoaded()
         if (!state.isCoreReady) {
             throw UnsatisfiedLinkError(
-                state.errorDetail ?: "Required RedBox native library lib${state.failedLibrary ?: "SDL2"}.so could not be loaded"
+                state.errorDetail ?: "Required RedBox native library lib${state.failedThư viện ?: "SDL2"}.so could not be loaded"
             )
         }
     }
@@ -587,7 +587,7 @@ class MainActivity : SDLActivity() {
          *
          * v1.5.1 Stability Fix:
          * Native libraries are loaded safely inside loadLibraries() / RedBoxNativeLoader
-         * instead of uncaught System.loadLibrary() inside companion init (<clinit>),
+         * instead of uncaught System.loadThư viện() inside companion init (<clinit>),
          * preventing unrecoverable UnsatisfiedLinkError crashes on startup while still
          * surfacing full error diagnostics in the UI and support logs.
          */
@@ -977,7 +977,7 @@ class MainActivity : SDLActivity() {
     }
 
     /*
-     * Extract all QEMU pc-bios assets into getFilesDir().
+     * Extract all QEMU pc-bios assets into getTệpDir().
      * QEMU is started with -L pointing to this directory.
      */
     fun prepareQemuFirmware(): Boolean {
@@ -1064,7 +1064,7 @@ class MainActivity : SDLActivity() {
     }
 
     /*
-     * Save the VM so it survives app restarts.
+     * Lưu the VM so it survives app restarts.
      */
     /*
      * v0.1.3 Stage 5A:
@@ -1081,7 +1081,7 @@ class MainActivity : SDLActivity() {
     private fun saveVM(vm: VMModel) {
         saveLegacyVM(vm)
 
-        val library = loadVMLibrary().toMutableList()
+        val library = loadVMThư viện().toMutableList()
 
         if (library.isEmpty()) {
             library.add(vm)
@@ -1091,7 +1091,7 @@ class MainActivity : SDLActivity() {
             library[0] = vm
         }
 
-        saveVMLibrary(library)
+        saveVMThư viện(library)
 
         Log.d(
             "RedBoxStorage",
@@ -1100,7 +1100,7 @@ class MainActivity : SDLActivity() {
     }
 
     private fun saveLegacyVM(vm: VMModel) {
-        getSharedPreferences("redbox_vm_storage", MODE_PRIVATE)
+        getChia sẻdPreferences("redbox_vm_storage", MODE_PRIVATE)
             .edit()
             .putString("name", vm.name)
             .putString("architecture", vm.architecture)
@@ -1137,7 +1137,7 @@ class MainActivity : SDLActivity() {
 
     private fun jsonToVM(json: JSONObject): VMModel = RedBoxVmJsonCodec.fromJson(json)
 
-    private fun saveVMLibrary(vms: List<VMModel>) {
+    private fun saveVMThư viện(vms: List<VMModel>) {
         try {
             val array = JSONArray()
 
@@ -1145,7 +1145,7 @@ class MainActivity : SDLActivity() {
                 array.put(vmToJson(vm))
             }
 
-            getSharedPreferences("redbox_vm_library", MODE_PRIVATE)
+            getChia sẻdPreferences("redbox_vm_library", MODE_PRIVATE)
                 .edit()
                 .putInt("storageVersion", 1)
                 .putString("vms_json", array.toString())
@@ -1161,9 +1161,9 @@ class MainActivity : SDLActivity() {
         }
     }
 
-    private fun loadVMLibrary(): List<VMModel> {
+    private fun loadVMThư viện(): List<VMModel> {
         val preferences =
-            getSharedPreferences("redbox_vm_library", MODE_PRIVATE)
+            getChia sẻdPreferences("redbox_vm_library", MODE_PRIVATE)
 
         val raw = preferences.getString("vms_json", null)
             ?: return emptyList()
@@ -1193,8 +1193,8 @@ class MainActivity : SDLActivity() {
      * First try the new v0.1.3 library. If it does not exist yet, load the
      * old v0.1.2 single-VM slot and copy that VM into the new library.
      */
-    private fun loadSavedVM(): VMModel? {
-        val library = loadVMLibrary()
+    private fun loadLưudVM(): VMModel? {
+        val library = loadVMThư viện()
 
         if (library.isNotEmpty()) {
             return library.first().also {
@@ -1207,7 +1207,7 @@ class MainActivity : SDLActivity() {
 
         val legacyVM = loadLegacyVM() ?: return null
 
-        saveVMLibrary(listOf(legacyVM))
+        saveVMThư viện(listOf(legacyVM))
 
         Log.d(
             "RedBoxStorage",
@@ -1219,7 +1219,7 @@ class MainActivity : SDLActivity() {
 
     private fun loadLegacyVM(): VMModel? {
         val preferences =
-            getSharedPreferences("redbox_vm_storage", MODE_PRIVATE)
+            getChia sẻdPreferences("redbox_vm_storage", MODE_PRIVATE)
 
         val name =
             preferences.getString("name", null)
@@ -1457,7 +1457,7 @@ class MainActivity : SDLActivity() {
         }, 50)
     }
 
-     * REDBOX Keyboard IME bridge:
+     * ORVEXA Keyboard IME bridge:
      * Android software keyboards usually commit text through InputConnection
      * instead of producing ordinary KeyEvent objects. SDLActivity forwards that
      * committed text here so it can cross the existing Messenger boundary into
@@ -1653,7 +1653,7 @@ class MainActivity : SDLActivity() {
 
     private fun openPayPalDonation() {
         try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(REDBOX_PAYPAL_DONATE_URL)).apply {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(ORVEXA_PAYPAL_DONATE_URL)).apply {
                 addCategory(Intent.CATEGORY_BROWSABLE)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
@@ -1680,18 +1680,18 @@ class MainActivity : SDLActivity() {
         if (SDLActivity.mBrokenLibraries || !nativeState.isCoreReady) {
             val diag = nativeState.diagnosticSummary()
             Log.e("RedBoxNative", diag)
-            RedBoxSupportLog.add("Native library startup failure: ${nativeState.failedLibrary ?: "unknown"} (${nativeState.errorDetail ?: "link error"})")
+            RedBoxSupportLog.add("Native library startup failure: ${nativeState.failedThư viện ?: "unknown"} (${nativeState.errorDetail ?: "link error"})")
 
             setContent {
-                RedBoxNativeLibraryErrorScreen(
+                RedBoxNativeThư việnErrorScreen(
                     state = nativeState,
-                    onCopyDiagnostics = {
+                    onSao chépDiagnostics = {
                         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("RedBox Native Diagnostics", diag))
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Chẩn đoán bộ máy ORVEXA", diag))
                         Toast.makeText(this, "Diagnostics copied to clipboard", Toast.LENGTH_SHORT).show()
                     },
                     onRetry = { recreate() },
-                    onExit = { finish() }
+                    onThoát = { finish() }
                 )
             }
             return
@@ -1708,7 +1708,7 @@ class MainActivity : SDLActivity() {
         Log.d("RedBoxNative", nativeMessage)
 
         val qemuStatus = if (!nativeState.isQemuReady) {
-            val msg = "QEMU engine error: lib${nativeState.failedLibrary ?: RedBoxNativeLoader.QEMU_ENGINE_LIBRARY}.so failed to load (${nativeState.errorDetail ?: "missing library"})"
+            val msg = "QEMU engine error: lib${nativeState.failedThư viện ?: RedBoxNativeLoader.QEMU_ENGINE_LIBRARY}.so failed to load (${nativeState.errorDetail ?: "missing library"})"
             Log.e("RedBoxQEMU", msg)
             msg
         } else {
@@ -1723,8 +1723,8 @@ class MainActivity : SDLActivity() {
         RedBoxSupportLog.add("RedBox 1.5.1 started; native QEMU status: $qemuStatus")
 
         // Stage 5B: load/migrate first, then expose the complete VM library.
-        loadSavedVM()
-        val savedVMs = loadVMLibrary()
+        loadLưudVM()
+        val savedVMs = loadVMThư viện()
 
         setContent {
             RedBoxApp(
@@ -1735,8 +1735,8 @@ class MainActivity : SDLActivity() {
                 rgeGuestHeight = liveRgeGuestHeight,
                 batteryTempTenths = liveBatteryTempTenths,
                 thermalStatus = liveThermalStatus,
-                onVMLibrarySaved = { vms ->
-                    saveVMLibrary(vms)
+                onVMThư việnLưud = { vms ->
+                    saveVMThư viện(vms)
 
                     // Keep the old single-VM slot as a development fallback.
                     vms.firstOrNull()?.let { saveLegacyVM(it) }
@@ -1933,28 +1933,28 @@ fun RedBoxApp(
     rgeGuestHeight: Int = 0,
     batteryTempTenths: Int = 0,
     thermalStatus: Int = 0,
-    onVMLibrarySaved: (List<VMModel>) -> Unit,
+    onVMThư việnLưud: (List<VMModel>) -> Unit,
     onDonate: () -> Unit,
     onStopQemu: () -> Boolean,
     onStartQemu: ((VMModel, (String) -> Unit) -> Unit)
 ) {
-    var showCreateVM by rememberSaveable { mutableStateOf(false) }
-    var showEditVM by rememberSaveable { mutableStateOf(false) }
-    var showVMDetails by rememberSaveable { mutableStateOf(false) }
-    var showVMScreen by rememberSaveable { mutableStateOf(false) }
-    var autoStartNewVM by rememberSaveable { mutableStateOf(false) }
-    var showAiAssistant by rememberSaveable { mutableStateOf(false) }
-    var aiFocusSelectedVm by rememberSaveable { mutableStateOf(false) }
-    var aiAutoAuditFocusedVm by rememberSaveable { mutableStateOf(false) }
-    var showDeleteVMConfirmation by rememberSaveable { mutableStateOf(false) }
-    var showDuplicateVMDialog by rememberSaveable { mutableStateOf(false) }
-    var duplicateVMName by rememberSaveable { mutableStateOf("") }
+    var showCreateVM by rememberLưuable { mutableStateOf(false) }
+    var showEditVM by rememberLưuable { mutableStateOf(false) }
+    var showVMDetails by rememberLưuable { mutableStateOf(false) }
+    var showVMScreen by rememberLưuable { mutableStateOf(false) }
+    var autoStartNewVM by rememberLưuable { mutableStateOf(false) }
+    var showAiAssistant by rememberLưuable { mutableStateOf(false) }
+    var aiFocusSelectedVm by rememberLưuable { mutableStateOf(false) }
+    var aiAutoAuditFocusedVm by rememberLưuable { mutableStateOf(false) }
+    var showXóaVMConfirmation by rememberLưuable { mutableStateOf(false) }
+    var showNhân bảnVMDialog by rememberLưuable { mutableStateOf(false) }
+    var duplicateVMName by rememberLưuable { mutableStateOf("") }
 
-    var selectedTab by rememberSaveable {
+    var selectedTab by rememberLưuable {
         mutableIntStateOf(0)
     }
 
-    var selectedFileFilter by rememberSaveable {
+    var selectedFileFilter by rememberLưuable {
         mutableStateOf("All")
     }
 
@@ -1970,10 +1970,10 @@ fun RedBoxApp(
      * screen. No account, sign-in, or network connection is required.
      */
     val profilePreferences = remember {
-        context.getSharedPreferences("redbox_profile", Context.MODE_PRIVATE)
+        context.getChia sẻdPreferences("redbox_profile", Context.MODE_PRIVATE)
     }
 
-    var profileName by rememberSaveable {
+    var profileName by rememberLưuable {
         mutableStateOf(
             profilePreferences
                 .getString("profile_name", "User")
@@ -1983,7 +1983,7 @@ fun RedBoxApp(
         )
     }
 
-    var profileAvatarUri by rememberSaveable {
+    var profileAvatarUri by rememberLưuable {
         mutableStateOf(
             profilePreferences
                 .getString("profile_avatar_uri", "")
@@ -1992,18 +1992,18 @@ fun RedBoxApp(
     }
 
     val setupPreferences = remember {
-        context.getSharedPreferences("redbox_v1_setup", Context.MODE_PRIVATE)
+        context.getChia sẻdPreferences("redbox_v1_setup", Context.MODE_PRIVATE)
     }
     // Existing installations keep their current setup; only new installations
     // with no profile preferences enter first-time setup.
-    var showFirstSetup by rememberSaveable {
+    var showFirstSetup by rememberLưuable {
         mutableStateOf(
             !setupPreferences.getBoolean("completed", false) &&
                 !profilePreferences.contains("profile_name") &&
                 !profilePreferences.contains("profile_avatar_uri")
         )
     }
-    var showWelcomeScreen by rememberSaveable {
+    var showWelcomeScreen by rememberLưuable {
         mutableStateOf(true)
     }
 
@@ -2017,10 +2017,10 @@ fun RedBoxApp(
     }
 
     val recentVmPreferences = remember {
-        context.getSharedPreferences("redbox_recent_vm", Context.MODE_PRIVATE)
+        context.getChia sẻdPreferences("redbox_recent_vm", Context.MODE_PRIVATE)
     }
 
-    var selectedVMIndex by rememberSaveable {
+    var selectedVMIndex by rememberLưuable {
         val storedIndex = recentVmPreferences.getInt("selected_vm_index", 0)
         mutableIntStateOf(
             if (initialVMs.isEmpty()) {
@@ -2046,11 +2046,11 @@ fun RedBoxApp(
             null
         }
 
-    var runningVMIndex by rememberSaveable {
+    var runningVMIndex by rememberLưuable {
         mutableIntStateOf(-1)
     }
 
-    var isVMRunning by rememberSaveable {
+    var isVMRunning by rememberLưuable {
         mutableStateOf(false)
     }
 
@@ -2091,10 +2091,10 @@ fun RedBoxApp(
             return
         }
 
-        val updatedLibrary = savedVMs.toMutableList()
-        updatedLibrary[selectedVMIndex] = updatedVM
-        savedVMs = updatedLibrary
-        onVMLibrarySaved(updatedLibrary)
+        val updatedThư viện = savedVMs.toMutableList()
+        updatedThư viện[selectedVMIndex] = updatedVM
+        savedVMs = updatedThư viện
+        onVMThư việnLưud(updatedThư viện)
 
         RedBoxSupportLog.add("$action for VM '${updatedVM.name}'")
         Log.d("RedBoxStorage", "$action: ${updatedVM.name}")
@@ -2222,10 +2222,10 @@ fun RedBoxApp(
                 }
                 val (importedVm, errorMessage) = outcome
                 if (importedVm != null) {
-                    val updatedLibrary = savedVMs + importedVm
-                    savedVMs = updatedLibrary
-                    onVMLibrarySaved(updatedLibrary)
-                    rememberSelectedVM(updatedLibrary.lastIndex)
+                    val updatedThư viện = savedVMs + importedVm
+                    savedVMs = updatedThư viện
+                    onVMThư việnLưud(updatedThư viện)
+                    rememberSelectedVM(updatedThư viện.lastIndex)
                     showVMDetails = true
                     RedBoxSupportLog.add("Imported VM config '${importedVm.name}' from JSON")
                     Toast.makeText(
@@ -2244,19 +2244,19 @@ fun RedBoxApp(
         }
     }
 
-    var qemuRuntimeStatus by rememberSaveable {
+    var qemuRuntimeStatus by rememberLưuable {
         mutableStateOf("")
     }
 
     val themePreferences = remember(context) {
-        context.getSharedPreferences("redbox_theme_prefs", Context.MODE_PRIVATE)
+        context.getChia sẻdPreferences("redbox_theme_prefs", Context.MODE_PRIVATE)
     }
 
-    var darkTheme by rememberSaveable {
+    var darkTheme by rememberLưuable {
         mutableStateOf(themePreferences.getBoolean("dark_theme", true))
     }
 
-    var themePackId by rememberSaveable {
+    var themePackId by rememberLưuable {
         mutableStateOf(themePreferences.getString("theme_pack", RedBoxThemePack.DEFAULT.id) ?: RedBoxThemePack.DEFAULT.id)
     }
 
@@ -2289,7 +2289,7 @@ fun RedBoxApp(
         val updated = savedVMs.toMutableList()
         updated[index] = updated[index].copy(isFavorite = !updated[index].isFavorite)
         savedVMs = updated
-        onVMLibrarySaved(updated)
+        onVMThư việnLưud(updated)
     }
 
     fun updateVmNotes(index: Int, newNotes: String) {
@@ -2297,7 +2297,7 @@ fun RedBoxApp(
         val updated = savedVMs.toMutableList()
         updated[index] = updated[index].copy(notes = newNotes)
         savedVMs = updated
-        onVMLibrarySaved(updated)
+        onVMThư việnLưud(updated)
     }
 
     // v1.5.0 / v1.5.1: Full RedBox Backup Export (.redbox-backup.json) via streaming I/O on Dispatchers.IO
@@ -2376,7 +2376,7 @@ fun RedBoxApp(
                         val merged = (savedVMs + parsed.vms.filter { it.name !in existingNames })
                             .take(RedBoxSafeIo.MAX_BACKUP_VM_COUNT)
                         savedVMs = merged
-                        onVMLibrarySaved(merged)
+                        onVMThư việnLưud(merged)
                         if (selectedVMIndex !in merged.indices) rememberSelectedVM(0)
                     }
 
@@ -2407,7 +2407,7 @@ fun RedBoxApp(
     /*
      * Stage 5B:
      * RedBox now keeps a real list of saved VMs. selectedVMIndex determines
-     * which VM is shown in Details/Edit/Files, while runningVMIndex tracks
+     * which VM is shown in Details/Edit/Tệp, while runningVMIndex tracks
      * which library entry owns the active QEMU session.
      */
     BackHandler(enabled = true) {
@@ -2416,12 +2416,12 @@ fun RedBoxApp(
                 showAiAssistant = false
             }
 
-            showDuplicateVMDialog -> {
-                showDuplicateVMDialog = false
+            showNhân bảnVMDialog -> {
+                showNhân bảnVMDialog = false
             }
 
-            showDeleteVMConfirmation -> {
-                showDeleteVMConfirmation = false
+            showXóaVMConfirmation -> {
+                showXóaVMConfirmation = false
             }
 
             showCreateVM -> {
@@ -2468,16 +2468,16 @@ fun RedBoxApp(
                         val updated = savedVMs.toMutableList()
                         updated[vmIdx] = optimizedVm
                         savedVMs = updated
-                        onVMLibrarySaved(updated)
-                        RedBoxSupportLog.add("RedBox AI v2 applied 1-tap optimizations to '${optimizedVm.name}'")
+                        onVMThư việnLưud(updated)
+                        RedBoxSupportLog.add("Trợ lý AI ORVEXA v2 applied 1-tap optimizations to '${optimizedVm.name}'")
                     }
                 },
                 onCreateVmFromAi = { newVm ->
                     val updated = savedVMs + newVm
                     savedVMs = updated
                     rememberSelectedVM(updated.lastIndex)
-                    onVMLibrarySaved(updated)
-                    RedBoxSupportLog.add("RedBox AI v2 created VM blueprint '${newVm.name}'")
+                    onVMThư việnLưud(updated)
+                    RedBoxSupportLog.add("Trợ lý AI ORVEXA v2 created VM blueprint '${newVm.name}'")
                 },
                 onBack = {
                     showAiAssistant = false
@@ -2495,10 +2495,10 @@ fun RedBoxApp(
                 },
                 onVMCreated = { vm ->
                     autoStartNewVM = true
-                    val updatedLibrary = savedVMs + vm
-                    savedVMs = updatedLibrary
-                    rememberSelectedVM(updatedLibrary.lastIndex)
-                    onVMLibrarySaved(updatedLibrary)
+                    val updatedThư viện = savedVMs + vm
+                    savedVMs = updatedThư viện
+                    rememberSelectedVM(updatedThư viện.lastIndex)
+                    onVMThư việnLưud(updatedThư viện)
 
                     isVMRunning = false
                     runningVMIndex = -1
@@ -2509,7 +2509,7 @@ fun RedBoxApp(
 
                     Log.d(
                         "RedBoxStorage",
-                        "VM added to library: ${vm.name}; total=${updatedLibrary.size}"
+                        "VM added to library: ${vm.name}; total=${updatedThư viện.size}"
                     )
                 }
             )
@@ -2525,12 +2525,12 @@ fun RedBoxApp(
                     showEditVM = false
                     showVMDetails = true
                 },
-                onSave = { updatedVM ->
+                onLưu = { updatedVM ->
                     if (selectedVMIndex in savedVMs.indices) {
-                        val updatedLibrary = savedVMs.toMutableList()
-                        updatedLibrary[selectedVMIndex] = updatedVM
-                        savedVMs = updatedLibrary
-                        onVMLibrarySaved(updatedLibrary)
+                        val updatedThư viện = savedVMs.toMutableList()
+                        updatedThư viện[selectedVMIndex] = updatedVM
+                        savedVMs = updatedThư viện
+                        onVMThư việnLưud(updatedThư viện)
                     }
 
                     isVMRunning = false
@@ -2638,7 +2638,7 @@ fun RedBoxApp(
                             val stamped = savedVMs.toMutableList()
                             stamped[launchedVmIndex] = stamped[launchedVmIndex].copy(lastRunEpochMs = launchEpoch)
                             savedVMs = stamped
-                            onVMLibrarySaved(stamped)
+                            onVMThư việnLưud(stamped)
                         }
 
                         isVMRunning = true
@@ -2667,7 +2667,7 @@ fun RedBoxApp(
                                     totalRuntimeSeconds = target.totalRuntimeSeconds + elapsedSec
                                 )
                                 savedVMs = updatedLib
-                                onVMLibrarySaved(updatedLib)
+                                onVMThư việnLưud(updatedLib)
                             }
 
                             RedBoxSupportLog.add(
@@ -2702,9 +2702,9 @@ fun RedBoxApp(
                     )
                 }
             },
-            onDuplicateVM = {
-                duplicateVMName = "${selectedVM.name} Copy"
-                showDuplicateVMDialog = true
+            onNhân bảnVM = {
+                duplicateVMName = "${selectedVM.name} Sao chép"
+                showNhân bảnVMDialog = true
             },
             onExportVM = {
                 val safeSlug = selectedVM.name
@@ -2751,9 +2751,9 @@ fun RedBoxApp(
                     )
                 }
             },
-            onDeleteVM = {
+            onXóaVM = {
                 if (!isVMRunning) {
-                    showDeleteVMConfirmation = true
+                    showXóaVMConfirmation = true
                 }
             },
             onBack = {
@@ -2763,13 +2763,13 @@ fun RedBoxApp(
             onAutoStartConsumed = { autoStartNewVM = false }
         )
 
-        if (showDuplicateVMDialog) {
+        if (showNhân bảnVMDialog) {
             AlertDialog(
                 onDismissRequest = {
-                    showDuplicateVMDialog = false
+                    showNhân bảnVMDialog = false
                 },
                 title = {
-                    Text("Duplicate virtual machine")
+                    Text("Nhân bản máy ảo")
                 },
                 text = {
                     Column {
@@ -2786,7 +2786,7 @@ fun RedBoxApp(
                                 duplicateVMName = it.take(64)
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("New VM name") },
+                            label = { Text("Tên máy ảo mới") },
                             singleLine = true
                         )
                     }
@@ -2797,49 +2797,49 @@ fun RedBoxApp(
                             val cleanName = duplicateVMName.trim()
                             if (cleanName.isNotEmpty()) {
                                 val duplicatedVM = selectedVM.copy(name = cleanName)
-                                val updatedLibrary = savedVMs + duplicatedVM
+                                val updatedThư viện = savedVMs + duplicatedVM
 
-                                savedVMs = updatedLibrary
-                                onVMLibrarySaved(updatedLibrary)
-                                rememberSelectedVM(updatedLibrary.lastIndex)
+                                savedVMs = updatedThư viện
+                                onVMThư việnLưud(updatedThư viện)
+                                rememberSelectedVM(updatedThư viện.lastIndex)
 
-                                showDuplicateVMDialog = false
+                                showNhân bảnVMDialog = false
                                 showVMDetails = true
 
                                 RedBoxSupportLog.add(
-                                    "Duplicated VM configuration '${selectedVM.name}' as '$cleanName'"
+                                    "Nhân bảnd VM configuration '${selectedVM.name}' as '$cleanName'"
                                 )
 
                                 Log.d(
                                     "RedBoxStorage",
-                                    "VM duplicated: ${selectedVM.name} -> $cleanName; total=${updatedLibrary.size}"
+                                    "VM duplicated: ${selectedVM.name} -> $cleanName; total=${updatedThư viện.size}"
                                 )
                             }
                         },
                         enabled = duplicateVMName.trim().isNotEmpty()
                     ) {
-                        Text("Duplicate")
+                        Text("Nhân bản")
                     }
                 },
                 dismissButton = {
                     TextButton(
                         onClick = {
-                            showDuplicateVMDialog = false
+                            showNhân bảnVMDialog = false
                         }
                     ) {
-                        Text("Cancel")
+                        Text("Hủy")
                     }
                 }
             )
         }
 
-        if (showDeleteVMConfirmation) {
+        if (showXóaVMConfirmation) {
             AlertDialog(
                 onDismissRequest = {
-                    showDeleteVMConfirmation = false
+                    showXóaVMConfirmation = false
                 },
                 title = {
-                    Text("Delete virtual machine?")
+                    Text("Xóa máy ảo?")
                 },
                 text = {
                     Text(
@@ -2857,19 +2857,19 @@ fun RedBoxApp(
                                 val deletedName =
                                     savedVMs[selectedVMIndex].name
 
-                                val updatedLibrary =
+                                val updatedThư viện =
                                     savedVMs.toMutableList().apply {
                                         removeAt(selectedVMIndex)
                                     }
 
-                                savedVMs = updatedLibrary
-                                onVMLibrarySaved(updatedLibrary)
+                                savedVMs = updatedThư viện
+                                onVMThư việnLưud(updatedThư viện)
 
                                 val nextSelectedIndex =
                                     when {
-                                        updatedLibrary.isEmpty() -> -1
-                                        selectedVMIndex >= updatedLibrary.size ->
-                                            updatedLibrary.lastIndex
+                                        updatedThư viện.isEmpty() -> -1
+                                        selectedVMIndex >= updatedThư viện.size ->
+                                            updatedThư viện.lastIndex
                                         else -> selectedVMIndex
                                     }
 
@@ -2887,20 +2887,20 @@ fun RedBoxApp(
                                         .apply()
                                 }
 
-                                showDeleteVMConfirmation = false
+                                showXóaVMConfirmation = false
                                 showVMDetails = false
                                 selectedTab = 1
                                 qemuRuntimeStatus = ""
 
                                 Log.d(
                                     "RedBoxStorage",
-                                    "VM removed from library only: $deletedName; remaining=${updatedLibrary.size}"
+                                    "VM removed from library only: $deletedName; remaining=${updatedThư viện.size}"
                                 )
                             }
                         }
                     ) {
                         Text(
-                            text = "Delete",
+                            text = "Xóa",
                             color = Color(0xFFEF5350)
                         )
                     }
@@ -2908,10 +2908,10 @@ fun RedBoxApp(
                 dismissButton = {
                     TextButton(
                         onClick = {
-                            showDeleteVMConfirmation = false
+                            showXóaVMConfirmation = false
                         }
                     ) {
-                        Text("Cancel")
+                        Text("Hủy")
                     }
                 }
             )
@@ -2975,13 +2975,13 @@ fun RedBoxApp(
                         icon = {
                             Icon(
                                 imageVector = Icons.Default.AutoAwesome,
-                                contentDescription = "RedBox AI Assistant",
+                                contentDescription = "Trợ lý AI ORVEXA Assistant",
                                 modifier = Modifier.size(20.dp)
                             )
                         },
                         text = {
                             Text(
-                                text = "RedBox AI",
+                                text = "Trợ lý AI ORVEXA",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp
                             )
@@ -3033,7 +3033,7 @@ fun RedBoxApp(
                     }
                 )
 
-                1 -> RedBoxPremiumLibrary(
+                1 -> RedBoxPremiumThư viện(
                     modifier = Modifier.padding(innerPadding),
                     savedVMs = savedVMs,
                     runningVMIndex = runningVMIndex,
@@ -3069,7 +3069,7 @@ fun RedBoxApp(
                                 target.copy(isoImage = isoPath, isoImageName = isoName, bootPriority = "CD/DVD ISO First")
                             }
                             savedVMs = updated
-                            onVMLibrarySaved(updated)
+                            onVMThư việnLưud(updated)
                             RedBoxSupportLog.add("Marketplace mounted '$isoName' on VM '${target.name}' (driver=$asDriverIso)")
                             Toast.makeText(
                                 context,
@@ -3172,7 +3172,7 @@ fun RedBoxApp(
                                 )
                                 val updated = savedVMs + newVm
                                 savedVMs = updated
-                                onVMLibrarySaved(updated)
+                                onVMThư việnLưud(updated)
                                 rememberSelectedVM(updated.lastIndex)
                                 autoStartNewVM = true
                                 showVMDetails = true
@@ -3187,7 +3187,7 @@ fun RedBoxApp(
                     }
                 )
 
-                3 -> RedBoxFilesMaterial(
+                3 -> RedBoxTệpMaterial(
                     modifier = Modifier.padding(innerPadding),
                     createdVM = selectedVM ?: savedVMs.firstOrNull(),
                     selectedFilter = selectedFileFilter,
@@ -3252,7 +3252,7 @@ private fun RedBoxFirstTimeSetup(
     onThemeChanged: (Boolean) -> Unit,
     onFinish: (String) -> Unit
 ) {
-    var displayName by rememberSaveable { mutableStateOf(initialName) }
+    var displayName by rememberLưuable { mutableStateOf(initialName) }
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
@@ -3271,19 +3271,19 @@ private fun RedBoxFirstTimeSetup(
                 modifier = Modifier.size(82.dp)
             )
             Text(
-                text = "WELCOME TO REDBOX",
+                text = "CHÀO MỪNG ĐẾN VỚI ORVEXA",
                 color = MaterialTheme.colorScheme.primary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "Make it yours.",
+                text = "Tùy chỉnh theo cách của bạn.",
                 color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 34.sp,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "Set up your personal PC emulator experience. No account or internet connection required.",
+                text = "Thiết lập trải nghiệm máy tính ảo của bạn. Không cần tài khoản hoặc kết nối Internet.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Surface(
@@ -3293,7 +3293,7 @@ private fun RedBoxFirstTimeSetup(
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(
-                        text = "YOUR PROFILE",
+                        text = "HỒ SƠ CỦA BẠN",
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.primary
@@ -3301,13 +3301,13 @@ private fun RedBoxFirstTimeSetup(
                     OutlinedTextField(
                         value = displayName,
                         onValueChange = { displayName = it.take(32) },
-                        label = { Text("Display name") },
+                        label = { Text("Tên hiển thị") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp)
                     )
                     Text(
-                        text = "APPEARANCE",
+                        text = "GIAO DIỆN",
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.primary
@@ -3319,12 +3319,12 @@ private fun RedBoxFirstTimeSetup(
                     ) {
                         Column {
                             Text(
-                                text = "Dark mode",
+                                text = "Chế độ tối",
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "Choose your preferred appearance",
+                                text = "Chọn giao diện bạn muốn sử dụng",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -3341,10 +3341,10 @@ private fun RedBoxFirstTimeSetup(
                     .height(54.dp),
                 shape = RoundedCornerShape(18.dp)
             ) {
-                Text("Start using RedBox", fontWeight = FontWeight.Bold)
+                Text("Bắt đầu sử dụng ORVEXA", fontWeight = FontWeight.Bold)
             }
             Text(
-                text = "Your virtual machines and local files remain on your device.",
+                text = "Máy ảo và tệp cục bộ vẫn được lưu trên thiết bị của bạn.",
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
                 fontSize = 12.sp,
@@ -3385,14 +3385,14 @@ private fun RedBoxWelcomeScreen(
                     )
                     Spacer(Modifier.height(24.dp))
                     Text(
-                        text = "REDBOX",
+                        text = "ORVEXA",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        text = "Welcome back,",
+                        text = "Chào mừng trở lại,",
                         fontSize = 19.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -3417,7 +3417,7 @@ private fun RedBoxWelcomeScreen(
                     )
                     Spacer(Modifier.height(16.dp))
                     Text(
-                        text = "Preparing your workspace",
+                        text = "Đang chuẩn bị không gian làm việc",
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -3445,7 +3445,7 @@ private fun RedBoxBottomBar(
     selectedTab: Int,
     onSelected: (Int) -> Unit
 ) {
-    val labels = listOf("Home", "VMs", "Market", "Files", "Settings")
+    val labels = listOf("Home", "VMs", "Market", "Tệp", "Settings")
     val icons = listOf(
         Icons.Filled.Home,
         Icons.Filled.List,
@@ -3555,9 +3555,9 @@ private fun RedBoxHomeMaterial(
             }
             Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
-                Text("REDBOX", fontWeight = FontWeight.Black, fontSize = 22.sp,
+                Text("ORVEXA", fontWeight = FontWeight.Black, fontSize = 22.sp,
                     letterSpacing = 2.sp)
-                Text("YOUR VIRTUAL WORKSPACE", fontSize = 9.sp,
+                Text("KHÔNG GIAN MÁY ẢO CỦA BẠN", fontSize = 9.sp,
                     letterSpacing = 1.4.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
@@ -3568,7 +3568,7 @@ private fun RedBoxHomeMaterial(
         Spacer(Modifier.height(30.dp))
         AnimatedVisibility(visible = revealed, enter = fadeIn(tween(500)) + slideInVertically(tween(500)) { it / 5 }) {
             Column {
-                Text("YOUR COMMAND", fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                Text("TRUNG TÂM ĐIỀU KHIỂN", fontSize = 12.sp, fontWeight = FontWeight.Bold,
                     letterSpacing = 3.sp, color = red)
                 Text("Your PC.\nYour rules.", fontSize = 38.sp, lineHeight = 42.sp, fontWeight = FontWeight.Black,
                     letterSpacing = (-1).sp)
@@ -3586,7 +3586,7 @@ private fun RedBoxHomeMaterial(
                             Text("Ã¢â€ â€”", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 23.sp)
                         }
                         Spacer(Modifier.height(30.dp))
-                        Text("FEATURED MACHINE", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp,
+                        Text("MÁY ẢO NỔI BẬT", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp,
                             letterSpacing = 2.sp)
                         Spacer(Modifier.height(7.dp))
                         Text(createdVM?.name ?: "Your first PC awaits", color = MaterialTheme.colorScheme.onSurface,
@@ -3609,7 +3609,7 @@ private fun RedBoxHomeMaterial(
         }
         Spacer(Modifier.height(24.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("QUICK ACTIONS", fontSize = 13.sp, letterSpacing = 1.7.sp,
+            Text("THAO TÁC NHANH", fontSize = 13.sp, letterSpacing = 1.7.sp,
                 fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
             Text("EXPLORE  Ã¢â€ â€™", modifier = Modifier.clickable(onClick = onVmsClick),
                 fontSize = 11.sp, color = red, fontWeight = FontWeight.Bold)
@@ -3617,10 +3617,10 @@ private fun RedBoxHomeMaterial(
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             NextActionTile("Ã¯Â¼â€¹", "New PC", "Create a VM", Modifier.weight(1f), onCreateVM)
-            NextActionTile("Ã¢â€“Â£", "My VMs", "Manage library", Modifier.weight(1f), onVmsClick)
+            NextActionTile("Ã¢â€“Â£", "Máy ảo của tôi", "Manage library", Modifier.weight(1f), onVmsClick)
         }
         Spacer(Modifier.height(28.dp))
-        Text("EXPLORE SYSTEMS", fontSize = 13.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Black)
+        Text("KHÁM PHÁ HỆ ĐIỀU HÀNH", fontSize = 13.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Black)
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf("Windows", "Linux", "Android").forEach { name ->
@@ -3638,7 +3638,7 @@ private fun RedBoxHomeMaterial(
             }
         }
         Spacer(Modifier.height(26.dp))
-        Text("ENGINE STATUS", fontSize = 13.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Black)
+        Text("TRẠNG THÁI BỘ MÁY", fontSize = 13.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Black)
         Spacer(Modifier.height(12.dp))
         Surface(color = MaterialTheme.colorScheme.surfaceVariant,
             shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
@@ -3646,7 +3646,7 @@ private fun RedBoxHomeMaterial(
                 Text("Ã¢â€”â€°", fontSize = 25.sp, color = red)
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("RedBox Engine", fontWeight = FontWeight.Bold)
+                    Text("Bộ máy ORVEXA", fontWeight = FontWeight.Bold)
                     Text(qemuStatus.ifBlank { "Emulation core standing by" }, fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                 }
@@ -3695,7 +3695,7 @@ private fun RedBoxHeroCard(
                 color = MaterialTheme.colorScheme.primary
             ) {
                 Text(
-                    text = "REDBOX",
+                    text = "ORVEXA",
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontSize = 10.sp,
@@ -3755,7 +3755,7 @@ private fun RedBoxHeroCard(
                         shape = RoundedCornerShape(15.dp)
                     ) {
                         Text(
-                            text = "My VMs",
+                            text = "Máy ảo của tôi",
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -3826,7 +3826,7 @@ private fun EmptyVMCard(onCreateVM: () -> Unit) {
             Spacer(modifier = Modifier.height(13.dp))
 
             Text(
-                text = "No virtual machines yet",
+                text = "Chưa có máy ảo nào",
                 fontWeight = FontWeight.Bold,
                 fontSize = 17.sp
             )
@@ -3834,7 +3834,7 @@ private fun EmptyVMCard(onCreateVM: () -> Unit) {
             Spacer(modifier = Modifier.height(5.dp))
 
             Text(
-                text = "Your saved machines will appear here.",
+                text = "Các máy ảo đã lưu sẽ xuất hiện tại đây.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp
             )
@@ -3845,7 +3845,7 @@ private fun EmptyVMCard(onCreateVM: () -> Unit) {
                 onClick = onCreateVM,
                 shape = RoundedCornerShape(14.dp)
             ) {
-                Text("Create your first VM")
+                Text("Tạo máy ảo đầu tiên")
             }
         }
     }
@@ -4093,7 +4093,7 @@ private fun EngineCard(qemuStatus: String) {
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "QEMU Engine",
+                    text = "Bộ máy QEMU",
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
@@ -4168,7 +4168,7 @@ private fun RedBoxVMsMaterial(
     onCreateVM: () -> Unit,
     onVMClick: (Int) -> Unit
 ) {
-    var selectedFilter by rememberSaveable { mutableStateOf("All") }
+    var selectedFilter by rememberLưuable { mutableStateOf("All") }
 
     val visibleVMs = savedVMs.mapIndexed { index, vm -> index to vm }
         .filter { (index, _) ->
@@ -4191,7 +4191,7 @@ private fun RedBoxVMsMaterial(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Virtual machines",
+                    text = "Máy ảo",
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -4212,7 +4212,7 @@ private fun RedBoxVMsMaterial(
                 shape = RoundedCornerShape(14.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
             ) {
-                Text("+  New VM", fontWeight = FontWeight.Bold)
+                Text("＋  Máy ảo mới", fontWeight = FontWeight.Bold)
             }
         }
 
@@ -4233,13 +4233,13 @@ private fun RedBoxVMsMaterial(
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "Library",
+                    text = "Thư viện",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Choose a machine to view its hardware, storage and controls.",
+                    text = "Chọn máy ảo để xem phần cứng, lưu trữ và các nút điều khiển.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp
                 )
@@ -4423,13 +4423,13 @@ private fun RedBoxVmsShopScreen(
         ) {
             Column {
                 Text(
-                    text = "VMs Shop",
+                    text = "Chợ máy ảo",
                     fontSize = 26.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "OS Templates & Virtual Appliances",
+                    text = "Mẫu hệ điều hành và máy ảo dựng sẵn",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -4451,7 +4451,7 @@ private fun RedBoxVmsShopScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "COMING SOON",
+                        text = "SẮP RA MẮT",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFFF4D64)
@@ -4494,7 +4494,7 @@ private fun RedBoxVmsShopScreen(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "RedBox VMs Marketplace",
+                    text = "Chợ máy ảo ORVEXA",
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
@@ -4518,7 +4518,7 @@ private fun RedBoxVmsShopScreen(
                     border = BorderStroke(1.dp, Color(0x66FF2A42))
                 ) {
                     Text(
-                        text = "🚀 In Active Development for Upcoming Release",
+                        text = "🚀 Đang được phát triển cho phiên bản tiếp theo",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFFFF6B7E),
@@ -4531,13 +4531,13 @@ private fun RedBoxVmsShopScreen(
         Spacer(modifier = Modifier.height(20.dp))
 
         Text(
-            text = "Upcoming VM Catalogs",
+            text = "Danh mục máy ảo sắp có",
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground
         )
         Text(
-            text = "Here is a sneak peek of what will be available in the VMs Shop:",
+            text = "Here is a sneak peek of what will be available in the Chợ máy ảo:",
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -4594,13 +4594,13 @@ private fun RedBoxVmsShopScreen(
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "Request a Virtual Machine OS",
+                    text = "Yêu cầu hệ điều hành cho máy ảo",
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Have a favorite OS or appliance you want added to the VMs Shop? Join our Discord or YouTube channel to request and vote!",
+                    text = "Have a favorite OS or appliance you want added to the Chợ máy ảo? Join our Discord or YouTube channel to request and vote!",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -4685,7 +4685,7 @@ private fun ShopPreviewCard(
     }
 }
 
-private fun formatSharedFileSize(bytes: Long): String {
+private fun formatChia sẻdFileSize(bytes: Long): String {
     return when {
         bytes < 1024L -> "$bytes B"
         bytes < 1024L * 1024L -> String.format(Locale.US, "%.1f KB", bytes / 1024.0)
@@ -4694,13 +4694,13 @@ private fun formatSharedFileSize(bytes: Long): String {
     }
 }
 
-private fun exportSharedFileToDownloads(context: Context, sourceFile: File): Boolean {
+private fun exportChia sẻdFileToDownloads(context: Context, sourceFile: File): Boolean {
     return try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, sourceFile.name)
                 put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
-                put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/RedBox Shared")
+                put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/RedBox Chia sẻd")
                 put(MediaStore.Downloads.IS_PENDING, 1)
             }
             val resolver = context.contentResolver
@@ -4716,7 +4716,7 @@ private fun exportSharedFileToDownloads(context: Context, sourceFile: File): Boo
             @Suppress("DEPRECATION")
             val downloadsDir = File(
                 Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                "RedBox Shared"
+                "RedBox Chia sẻd"
             )
             downloadsDir.mkdirs()
             val target = File(downloadsDir, sourceFile.name)
@@ -4724,13 +4724,13 @@ private fun exportSharedFileToDownloads(context: Context, sourceFile: File): Boo
             true
         }
     } catch (error: Exception) {
-        Log.e("RedBoxSharedFolder", "Failed to export shared file: ${sourceFile.name}", error)
+        Log.e("RedBoxChia sẻdFolder", "Failed to export shared file: ${sourceFile.name}", error)
         false
     }
 }
 
 @Composable
-private fun RedBoxFilesMaterial(
+private fun RedBoxTệpMaterial(
     modifier: Modifier,
     createdVM: VMModel?,
     selectedFilter: String,
@@ -4742,24 +4742,24 @@ private fun RedBoxFilesMaterial(
         File(context.filesDir, "redbox_shared").apply { mkdirs() }
     }
     var sharedRefreshTick by remember { mutableIntStateOf(0) }
-    var sharedFiles by remember { mutableStateOf<List<File>>(emptyList()) }
-    var isCopyingSharedFile by remember { mutableStateOf(false) }
+    var sharedTệp by remember { mutableStateOf<List<File>>(emptyList()) }
+    var isSao chépingChia sẻdFile by remember { mutableStateOf(false) }
 
     LaunchedEffect(sharedRefreshTick) {
-        sharedFiles = withContext(Dispatchers.IO) {
+        sharedTệp = withContext(Dispatchers.IO) {
             sharedDir.mkdirs()
-            sharedDir.listFiles()
+            sharedDir.listTệp()
                 ?.filter { it.isFile }
                 ?.sortedByDescending { it.lastModified() }
                 ?: emptyList()
         }
     }
 
-    val addSharedFileLauncher = rememberLauncherForActivityResult(
+    val addChia sẻdFileLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
-            isCopyingSharedFile = true
+            isSao chépingChia sẻdFile = true
             scope.launch {
                 val copiedName = withContext(Dispatchers.IO) {
                     try {
@@ -4783,17 +4783,17 @@ private fun RedBoxFilesMaterial(
                         } ?: return@withContext null
                         cleanName
                     } catch (error: Exception) {
-                        Log.e("RedBoxSharedFolder", "Failed to import file into redbox_shared", error)
+                        Log.e("RedBoxChia sẻdFolder", "Failed to import file into redbox_shared", error)
                         null
                     }
                 }
-                isCopyingSharedFile = false
+                isSao chépingChia sẻdFile = false
                 if (copiedName != null) {
                     sharedRefreshTick++
-                    RedBoxSupportLog.add("Added '$copiedName' to RedBox Shared Folder")
-                    Toast.makeText(context, "Added '$copiedName' to Shared Folder", Toast.LENGTH_SHORT).show()
+                    RedBoxSupportLog.add("Added '$copiedName' to Thư mục chia sẻ ORVEXA")
+                    Toast.makeText(context, "Added '$copiedName' to Chia sẻd Folder", Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(context, "Could not add file to Shared Folder", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Could not add file to Chia sẻd Folder", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -4809,7 +4809,7 @@ private fun RedBoxFilesMaterial(
             )
     ) {
         Text(
-            text = "Files",
+            text = "Tệp",
             fontSize = 30.sp,
             fontWeight = FontWeight.Bold
         )
@@ -4817,7 +4817,7 @@ private fun RedBoxFilesMaterial(
         Spacer(modifier = Modifier.height(5.dp))
 
         Text(
-            text = "Disk images, ISOs & Two-Way Shared Folder",
+            text = "Ảnh ổ đĩa, ISO và thư mục chia sẻ hai chiều",
             color =
                 MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 14.sp
@@ -4881,7 +4881,7 @@ private fun RedBoxFilesMaterial(
         // ====================================================================
         // v1.4.0: TWO-WAY SHARED FOLDER MANAGER (redbox_shared)
         // ====================================================================
-        val totalSharedBytes = sharedFiles.sumOf { it.length() }
+        val totalChia sẻdBytes = sharedTệp.sumOf { it.length() }
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
@@ -4905,7 +4905,7 @@ private fun RedBoxFilesMaterial(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Default.FolderShared,
+                                    imageVector = Icons.Default.FolderChia sẻd,
                                     contentDescription = null,
                                     tint = RedBoxCyan,
                                     modifier = Modifier.size(22.dp)
@@ -4915,12 +4915,12 @@ private fun RedBoxFilesMaterial(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "RedBox Shared Folder",
+                                text = "Thư mục chia sẻ ORVEXA",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp
                             )
                             Text(
-                                text = "${sharedFiles.size} file${if (sharedFiles.size == 1) "" else "s"} \u2022 ${formatSharedFileSize(totalSharedBytes)}",
+                                text = "${sharedTệp.size} file${if (sharedTệp.size == 1) "" else "s"} \u2022 ${formatChia sẻdFileSize(totalChia sẻdBytes)}",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -4930,7 +4930,7 @@ private fun RedBoxFilesMaterial(
                     IconButton(onClick = { sharedRefreshTick++ }) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
-                            contentDescription = "Refresh Shared Folder",
+                            contentDescription = "Refresh Chia sẻd Folder",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -4939,7 +4939,7 @@ private fun RedBoxFilesMaterial(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Files placed here appear as a virtual drive inside VMs with Shared Folder enabled. Export files saved by your VM directly to Android Downloads.",
+                    text = "Tệp placed here appear as a virtual drive inside VMs with Chia sẻd Folder enabled. Export files saved by your VM directly to Android Downloads.",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 16.sp
@@ -4948,8 +4948,8 @@ private fun RedBoxFilesMaterial(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Button(
-                    onClick = { addSharedFileLauncher.launch(arrayOf("*/*")) },
-                    enabled = !isCopyingSharedFile,
+                    onClick = { addChia sẻdFileLauncher.launch(arrayOf("*/*")) },
+                    enabled = !isSao chépingChia sẻdFile,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 ) {
@@ -4959,19 +4959,19 @@ private fun RedBoxFilesMaterial(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(if (isCopyingSharedFile) "Copying file..." else "Add File from Android")
+                    Text(if (isSao chépingChia sẻdFile) "Sao chéping file..." else "Add File from Android")
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                if (sharedFiles.isEmpty()) {
+                if (sharedTệp.isEmpty()) {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                     ) {
                         Text(
-                            text = "Shared Folder is empty. Tap \"Add File from Android\" or download drivers/apps from the VMs Marketplace.",
+                            text = "Chia sẻd Folder is empty. Tap \"Add File from Android\" or download drivers/apps from the VMs Marketplace.",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(12.dp)
@@ -4979,7 +4979,7 @@ private fun RedBoxFilesMaterial(
                     }
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        sharedFiles.forEach { file ->
+                        sharedTệp.forEach { file ->
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
@@ -5008,7 +5008,7 @@ private fun RedBoxFilesMaterial(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = formatSharedFileSize(file.length()),
+                                            text = formatChia sẻdFileSize(file.length()),
                                             fontSize = 11.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -5017,11 +5017,11 @@ private fun RedBoxFilesMaterial(
                                         onClick = {
                                             scope.launch {
                                                 val ok = withContext(Dispatchers.IO) {
-                                                    exportSharedFileToDownloads(context, file)
+                                                    exportChia sẻdFileToDownloads(context, file)
                                                 }
                                                 Toast.makeText(
                                                     context,
-                                                    if (ok) "Exported '${file.name}' to Downloads/RedBox Shared"
+                                                    if (ok) "Exported '${file.name}' to Downloads/RedBox Chia sẻd"
                                                     else "Could not export '${file.name}'",
                                                     Toast.LENGTH_SHORT
                                                 ).show()
@@ -5041,14 +5041,14 @@ private fun RedBoxFilesMaterial(
                                                 val deleted = withContext(Dispatchers.IO) { file.delete() }
                                                 if (deleted) {
                                                     sharedRefreshTick++
-                                                    Toast.makeText(context, "Deleted '${file.name}'", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, "Xóad '${file.name}'", Toast.LENGTH_SHORT).show()
                                                 }
                                             }
                                         }
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.DeleteOutline,
-                                            contentDescription = "Delete file",
+                                            imageVector = Icons.Default.XóaOutline,
+                                            contentDescription = "Xóa file",
                                             tint = Color(0xFFEF5350),
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -5073,7 +5073,7 @@ private fun RedBoxFilesMaterial(
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
                 Text(
-                    text = "Supported formats",
+                    text = "Định dạng được hỗ trợ",
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
@@ -5233,7 +5233,7 @@ private fun RedBoxSettingsMaterial(
     var showWhatsNewDialog by remember { mutableStateOf(false) }
     var showUpdateDialog by remember { mutableStateOf(false) }
     var updateChecking by remember { mutableStateOf(false) }
-    var updateMessage by remember { mutableStateOf("Tap Check Now to look for GitHub releases.") }
+    var updateMessage by remember { mutableStateOf("Tap Kiểm tra ngay to look for GitHub releases.") }
     val githubReleasesUrl = "https://github.com/RedBoxEmu/RedBox-PC-Emulator/releases"
     val playStoreUrl = "https://play.google.com/store/apps/details?id=${context.packageName}"
     fun openUpdateLink(url: String) {
@@ -5300,7 +5300,7 @@ private fun RedBoxSettingsMaterial(
     }
 
     var showStorageDialog by remember { mutableStateOf(false) }
-    var showClearCacheDialog by remember { mutableStateOf(false) }
+    var showXóaCacheDialog by remember { mutableStateOf(false) }
     var showSupportLogDialog by remember { mutableStateOf(false) }
     var showProfileDialog by remember { mutableStateOf(false) }
     var profileNameDraft by remember(profileName) {
@@ -5329,11 +5329,11 @@ private fun RedBoxSettingsMaterial(
                 profileNameDraft = profileName
                 showProfileDialog = false
             },
-            title = { Text("RedBox Profile") },
+            title = { Text("Hồ sơ ORVEXA") },
             text = {
                 Column {
                     Text(
-                        text = "Choose the name shown on the RedBox welcome screen. This is stored only on this device.",
+                        text = "Chọn tên hiển thị ở màn hình chào mừng ORVEXA. Tên chỉ được lưu trên thiết bị này.",
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -5372,7 +5372,7 @@ private fun RedBoxSettingsMaterial(
                                         onProfileAvatarChanged("")
                                     }
                                 ) {
-                                    Text("Remove picture")
+                                    Text("Xóa ảnh")
                                 }
                             }
                         }
@@ -5387,7 +5387,7 @@ private fun RedBoxSettingsMaterial(
                                 profileNameDraft = it
                             }
                         },
-                        label = { Text("Profile name") },
+                        label = { Text("Tên hồ sơ") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -5400,7 +5400,7 @@ private fun RedBoxSettingsMaterial(
                         showProfileDialog = false
                     }
                 ) {
-                    Text("Save")
+                    Text("Lưu")
                 }
             },
             dismissButton = {
@@ -5410,7 +5410,7 @@ private fun RedBoxSettingsMaterial(
                         showProfileDialog = false
                     }
                 ) {
-                    Text("Cancel")
+                    Text("Hủy")
                 }
             }
         )
@@ -5419,17 +5419,17 @@ private fun RedBoxSettingsMaterial(
     if (showAboutDialog) {
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
-            title = { Text("About RedBox") },
+            title = { Text("Giới thiệu ORVEXA") },
             text = {
                 Text(
-                    "RedBox PC Emulator\nVersion 1.5.1\n\n" +
-                            "A QEMU-based PC emulator for Android with RGE v2.2 Adaptive Turbo Engine, RedBox AI v2, and Marketplace 2.0.\n\n" +
-                            "Run. Explore. Create."
+                    "Trình quản lý máy ảo ORVEXA\nVersion 1.5.1\n\n" +
+                            "A QEMU-based PC emulator for Android with RGE v2.2 Adaptive Turbo Engine, Trợ lý AI ORVEXA v2, and Marketplace 2.0.\n\n" +
+                            "Khởi chạy. Khám phá. Sáng tạo."
                 )
             },
             confirmButton = {
                 TextButton(onClick = { showAboutDialog = false }) {
-                    Text("OK")
+                    Text("Đồng ý")
                 }
             }
         )
@@ -5438,7 +5438,7 @@ private fun RedBoxSettingsMaterial(
     if (showWhatsNewDialog) {
         AlertDialog(
             onDismissRequest = { showWhatsNewDialog = false },
-            title = { Text("What's New in v1.5.1") },
+            title = { Text("Có gì mới trong phiên bản 1.5.1") },
             text = {
                 Column(
                     modifier = Modifier
@@ -5449,7 +5449,7 @@ private fun RedBoxSettingsMaterial(
                     Text("Targeted fixes for confirmed Google Play Console crashes, memory limits, and CreateVM responsiveness while preserving all v1.5.0 features.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    Text("\uD83D\uDEE1\uFE0F Native Library & ABI Reliability (UnsatisfiedLinkError Fix)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("\uD83D\uDEE1\uFE0F Native Thư viện & ABI Reliability (UnsatisfiedLinkError Fix)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Text("Replaced static native loading in startup initializers with RedBoxNativeLoader, locked APK/AAB packaging to complete 16 KB-aligned arm64-v8a libraries, and added a clear diagnostic recovery screen if any native library fails to initialize.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                     Spacer(modifier = Modifier.height(14.dp))
 
@@ -5458,16 +5458,16 @@ private fun RedBoxSettingsMaterial(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text("\u26A1 CreateVM & Storage ANR Fixes", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("Moved blank disk creation (ftruncate), Shared Folder file copying, SAF document metadata queries, JSON import/export, and cache cleanup off the main thread onto Dispatchers.IO with live progress indicators.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                    Text("Moved blank disk creation (ftruncate), Chia sẻd Folder file copying, SAF document metadata queries, JSON import/export, and cache cleanup off the main thread onto Dispatchers.IO with live progress indicators.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text("\uD83D\uDE80 Includes All v1.5.0 Features", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("RGE v2.2 Adaptive Engine & BQL-safe XHCI/USB input dispatch, RedBox AI Assistant v2, Marketplace 2.0, CRT Retro Filters, Custom Macros, Device Readiness Lab, and Full Backup & Restore.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                    Text("RGE v2.2 Adaptive Engine & BQL-safe XHCI/USB input dispatch, Trợ lý AI ORVEXA Assistant v2, Marketplace 2.0, CRT Retro Filters, Custom Macros, Device Readiness Lab, and Full Backup & Restore.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                 }
             },
             confirmButton = {
                 TextButton(onClick = { showWhatsNewDialog = false }) {
-                    Text("Done")
+                    Text("Xong")
                 }
             }
         )
@@ -5476,26 +5476,26 @@ private fun RedBoxSettingsMaterial(
     if (showUpdateDialog) {
         AlertDialog(
             onDismissRequest = { showUpdateDialog = false },
-            title = { Text("Check for Update") },
+            title = { Text("Kiểm tra cập nhật") },
             text = {
                 Column {
                     Text(updateMessage)
                     Spacer(modifier = Modifier.height(12.dp))
                     if (updateChecking) CircularProgressIndicator()
                     TextButton(onClick = { checkGitHubRelease() }, enabled = !updateChecking) {
-                        Text("Check Now")
+                        Text("Kiểm tra ngay")
                     }
                     TextButton(onClick = { openUpdateLink(githubReleasesUrl) }) {
-                        Text("Open GitHub Releases")
+                        Text("Mở trang phát hành GitHub")
                     }
                     TextButton(onClick = { openUpdateLink(playStoreUrl) }) {
-                        Text("Open Google Play")
+                        Text("Mở Google Play")
                     }
                     Text("Google Play opens your app listing so users can check for updates there. Availability depends on publication in the Play Store.", fontSize = 12.sp)
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showUpdateDialog = false }) { Text("Close") }
+                TextButton(onClick = { showUpdateDialog = false }) { Text("Đóng") }
             }
         )
     }
@@ -5503,7 +5503,7 @@ private fun RedBoxSettingsMaterial(
     if (showStorageDialog) {
         AlertDialog(
             onDismissRequest = { showStorageDialog = false },
-            title = { Text("Storage Location") },
+            title = { Text("Vị trí lưu trữ") },
             text = {
                 Text(
                     "RedBox internal storage:\n${context.filesDir.absolutePath}\n\n" +
@@ -5512,7 +5512,7 @@ private fun RedBoxSettingsMaterial(
             },
             confirmButton = {
                 TextButton(onClick = { showStorageDialog = false }) {
-                    Text("OK")
+                    Text("Đồng ý")
                 }
             }
         )
@@ -5523,7 +5523,7 @@ private fun RedBoxSettingsMaterial(
 
         AlertDialog(
             onDismissRequest = { showSupportLogDialog = false },
-            title = { Text("Support Diagnostic Log") },
+            title = { Text("Nhật ký chẩn đoán hỗ trợ") },
             text = {
                 Column(
                     modifier = Modifier
@@ -5531,7 +5531,7 @@ private fun RedBoxSettingsMaterial(
                         .verticalScroll(rememberScrollState())
                 ) {
                     Text(
-                        text = "Copy or share this log when reporting a RedBox problem. It contains app/device details and recent RedBox events, but is designed not to include full disk or ISO content URIs.",
+                        text = "Sao chép or share this log when reporting a RedBox problem. It contains app/device details and recent RedBox events, but is designed not to include full disk or ISO content URIs.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -5548,11 +5548,11 @@ private fun RedBoxSettingsMaterial(
                             putExtra(Intent.EXTRA_TEXT, report)
                         }
                         context.startActivity(
-                            Intent.createChooser(shareIntent, "Share RedBox Support Log")
+                            Intent.createChooser(shareIntent, "Chia sẻ Nhật ký hỗ trợ ORVEXA")
                         )
                     }
                 ) {
-                    Text("Share")
+                    Text("Chia sẻ")
                 }
             },
             dismissButton = {
@@ -5563,7 +5563,7 @@ private fun RedBoxSettingsMaterial(
                                 context.getSystemService(Context.CLIPBOARD_SERVICE)
                                     as ClipboardManager
                             clipboard.setPrimaryClip(
-                                ClipData.newPlainText("RedBox Support Log", report)
+                                ClipData.newPlainText("Nhật ký hỗ trợ ORVEXA", report)
                             )
                             Toast.makeText(
                                 context,
@@ -5572,7 +5572,7 @@ private fun RedBoxSettingsMaterial(
                             ).show()
                         }
                     ) {
-                        Text("Copy")
+                        Text("Sao chép")
                     }
 
                     TextButton(
@@ -5586,7 +5586,7 @@ private fun RedBoxSettingsMaterial(
                             showSupportLogDialog = false
                         }
                     ) {
-                        Text("Clear")
+                        Text("Xóa")
                     }
                 }
             }
@@ -5594,19 +5594,19 @@ private fun RedBoxSettingsMaterial(
     }
 
     val settingsScope = rememberCoroutineScope()
-    if (showClearCacheDialog) {
+    if (showXóaCacheDialog) {
         AlertDialog(
-            onDismissRequest = { showClearCacheDialog = false },
-            title = { Text("Clear Cache") },
-            text = { Text("Delete RedBox temporary cache files?") },
+            onDismissRequest = { showXóaCacheDialog = false },
+            title = { Text("Xóa Cache") },
+            text = { Text("Xóa RedBox temporary cache files?") },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        showClearCacheDialog = false
+                        showXóaCacheDialog = false
                         settingsScope.launch {
                             val cleared = withContext(Dispatchers.IO) {
                                 try {
-                                    context.cacheDir.listFiles()?.forEach { file ->
+                                    context.cacheDir.listTệp()?.forEach { file ->
                                         file.deleteRecursively()
                                     }
                                     true
@@ -5623,12 +5623,12 @@ private fun RedBoxSettingsMaterial(
                         }
                     }
                 ) {
-                    Text("Clear")
+                    Text("Xóa")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showClearCacheDialog = false }) {
-                    Text("Cancel")
+                TextButton(onClick = { showXóaCacheDialog = false }) {
+                    Text("Hủy")
                 }
             }
         )
@@ -5638,7 +5638,7 @@ private fun RedBoxSettingsMaterial(
         try { context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.5.1" }
         catch (_: Exception) { "1.5.1" }
     }
-    var selectedCategory by rememberSaveable { mutableStateOf("Personal") }
+    var selectedCategory by rememberLưuable { mutableStateOf("Personal") }
     val categories = listOf("Personal", "App & tools", "Community")
 
     Column(
@@ -5647,11 +5647,11 @@ private fun RedBoxSettingsMaterial(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("REDBOX / CONTROL CENTER", color = MaterialTheme.colorScheme.primary,
+                Text("ORVEXA / CONTROL CENTER", color = MaterialTheme.colorScheme.primary,
                     fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(5.dp))
-                Text("Your settings.", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                Text("Your PC. Your rules.", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Text("Cài đặt của bạn.", fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Text("Máy tính của bạn. Quy tắc của bạn.", color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp)
             }
             Image(painter = painterResource(id = R.drawable.redbox_logo),
@@ -5668,23 +5668,23 @@ private fun RedBoxSettingsMaterial(
                         fallbackLetter = profileName.firstOrNull()?.uppercaseChar()?.toString() ?: "R")
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("WELCOME BACK", fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                        Text("CHÀO MỪNG TRỞ LẠI", fontSize = 10.sp, fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .7f))
                         Text(profileName, fontSize = 21.sp, fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Text("RedBox member", fontSize = 12.sp,
+                        Text("Thành viên ORVEXA", fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .75f))
                     }
                 }
                 Spacer(Modifier.height(15.dp))
                 Button(onClick = { profileNameDraft = profileName; showProfileDialog = true },
                     modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-                    Text("Edit profile & avatar")
+                    Text("Sửa hồ sơ và ảnh đại diện")
                 }
             }
         }
         Spacer(Modifier.height(20.dp))
-        Text("PREFERENCES", fontSize = 11.sp, fontWeight = FontWeight.Bold,
+        Text("TÙY CHỈNH", fontSize = 11.sp, fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
@@ -5711,8 +5711,8 @@ private fun RedBoxSettingsMaterial(
                         SettingsCard {
                             SettingsRow(
                                 icon = Icons.Default.DarkMode,
-                                title = "Dark mode",
-                                subtitle = if (darkTheme) "Dark mode active across RedBox" else "Light mode active across RedBox",
+                                title = "Chế độ tối",
+                                subtitle = if (darkTheme) "Chế độ tối active across RedBox" else "Light mode active across RedBox",
                                 trailing = { Switch(checked = darkTheme, onCheckedChange = onDarkThemeChanged) },
                                 onClick = { onDarkThemeChanged(!darkTheme) }
                             )
@@ -5747,13 +5747,13 @@ private fun RedBoxSettingsMaterial(
                                     Spacer(Modifier.width(12.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text(
-                                            text = "UI Theme — Theme Pack 1",
+                                            text = "Giao diện — Bộ chủ đề 1",
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 15.sp,
                                             color = RedBoxTextPrimary
                                         )
                                         Text(
-                                            text = "Winter, Halloween, Autumn & Summer (Dark & Light)",
+                                            text = "Mùa đông, Halloween, mùa thu và mùa hè (sáng và tối)",
                                             fontSize = 11.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -5858,7 +5858,7 @@ private fun RedBoxSettingsMaterial(
                             SettingsRow(
                                 icon = Icons.Default.AutoAwesome,
                                 iconTint = RedBoxCyan,
-                                title = "RedBox AI Assistant v2",
+                                title = "Trợ lý AI ORVEXA Assistant v2",
                                 subtitle = "1-tap Auto-Optimize, AI VM Builder & Crash Doctor",
                                 onClick = onOpenAiAssistant
                             )
@@ -5875,7 +5875,7 @@ private fun RedBoxSettingsMaterial(
                                 icon = Icons.Default.FileUpload,
                                 iconTint = RedBoxCyan,
                                 title = "Export Full RedBox Backup",
-                                subtitle = "Save all VMs, profile, theme & toolbar (.redbox-backup.json)",
+                                subtitle = "Lưu all VMs, profile, theme & toolbar (.redbox-backup.json)",
                                 onClick = onExportFullBackup
                             )
                             SettingsDivider()
@@ -5919,20 +5919,20 @@ private fun RedBoxSettingsMaterial(
                             SettingsRow(
                                 icon = Icons.Default.Terminal,
                                 title = "Diagnostic log",
-                                subtitle = "Copy or share emulator events",
+                                subtitle = "Sao chép or share emulator events",
                                 onClick = { showSupportLogDialog = true }
                             )
                             SettingsDivider()
                             SettingsRow(
-                                icon = Icons.Default.DeleteSweep,
-                                title = "Clear cache",
+                                icon = Icons.Default.XóaSweep,
+                                title = "Xóa cache",
                                 subtitle = "Remove temporary files safely",
-                                onClick = { showClearCacheDialog = true }
+                                onClick = { showXóaCacheDialog = true }
                             )
                             SettingsDivider()
                             SettingsRow(
                                 icon = Icons.Default.Info,
-                                title = "About RedBox",
+                                title = "Giới thiệu ORVEXA",
                                 subtitle = "App information and credits",
                                 onClick = { showAboutDialog = true }
                             )
@@ -5964,13 +5964,13 @@ private fun RedBoxSettingsMaterial(
                                     Spacer(Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Support RedBox Development",
+                                            text = "Ủng hộ phát triển ORVEXA",
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 16.sp,
                                             color = RedBoxTextPrimary
                                         )
                                         Text(
-                                            text = "Voluntary contribution • Choose any amount",
+                                            text = "Đóng góp tự nguyện • Tùy chọn số tiền",
                                             fontSize = 11.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -6000,13 +6000,13 @@ private fun RedBoxSettingsMaterial(
                                     )
                                     Spacer(Modifier.width(8.dp))
                                     Text(
-                                        text = "Donate with PayPal",
+                                        text = "Ủng hộ qua PayPal",
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    text = "Opens paypal.me/RimvydopLTU in your external browser",
+                                    text = "Mở paypal.me/RimvydopLTU trong trình duyệt bên ngoài",
                                     fontSize = 10.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center,
@@ -6060,10 +6060,10 @@ private fun RedBoxSettingsMaterial(
                     contentDescription = null, modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)))
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("RedBox PC Emulator", fontWeight = FontWeight.Bold)
+                    Text("Trình quản lý máy ảo ORVEXA", fontWeight = FontWeight.Bold)
                     Text("Version $installedVersion  \u2022  Powered by QEMU",
                         fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Run. Explore. Create.", fontSize = 11.sp,
+                    Text("Khởi chạy. Khám phá. Sáng tạo.", fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -6177,7 +6177,7 @@ private fun RedBoxLogo(
         painter = painterResource(
             id = R.drawable.redbox_logo
         ),
-        contentDescription = "RedBox PC Emulator",
+        contentDescription = "Trình quản lý máy ảo ORVEXA",
         modifier = modifier
     )
 }
@@ -6201,11 +6201,11 @@ private fun validateVMForStart(vm: VMModel): String? {
 }
 
 @Composable
-private fun RedBoxNativeLibraryErrorScreen(
+private fun RedBoxNativeThư việnErrorScreen(
     state: RedBoxNativeLoadState,
-    onCopyDiagnostics: () -> Unit,
+    onSao chépDiagnostics: () -> Unit,
     onRetry: () -> Unit,
-    onExit: () -> Unit
+    onThoát: () -> Unit
 ) {
     MaterialTheme(colorScheme = darkColorScheme()) {
         Surface(
@@ -6228,7 +6228,7 @@ private fun RedBoxNativeLibraryErrorScreen(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Native Engine Failed to Initialize",
+                    text = "Không thể khởi tạo bộ máy mô phỏng",
                     color = Color.White,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
@@ -6267,7 +6267,7 @@ private fun RedBoxNativeLibraryErrorScreen(
                         contentColor = Color.White
                     )
                 ) {
-                    Text("Retry Initialization", fontWeight = FontWeight.Bold)
+                    Text("Thử khởi tạo lại", fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(
@@ -6275,22 +6275,22 @@ private fun RedBoxNativeLibraryErrorScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     OutlinedButton(
-                        onClick = onCopyDiagnostics,
+                        onClick = onSao chépDiagnostics,
                         modifier = Modifier
                             .weight(1f)
                             .height(46.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Copy Details", color = Color.White)
+                        Text("Sao chép Details", color = Color.White)
                     }
                     OutlinedButton(
-                        onClick = onExit,
+                        onClick = onThoát,
                         modifier = Modifier
                             .weight(1f)
                             .height(46.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Exit", color = Color(0xFFFF8A80))
+                        Text("Thoát", color = Color(0xFFFF8A80))
                     }
                 }
             }
