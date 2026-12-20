@@ -2025,6 +2025,7 @@ fun RedBoxApp(
     var showVMDetails by rememberSaveable { mutableStateOf(false) }
     var showVMScreen by rememberSaveable { mutableStateOf(false) }
     var autoStartNewVM by rememberSaveable { mutableStateOf(false) }
+    var pendingAiVmDraft by remember { mutableStateOf<VMModel?>(null) }
     var showAiAssistant by rememberSaveable { mutableStateOf(false) }
     var aiFocusSelectedVm by rememberSaveable { mutableStateOf(false) }
     var aiAutoAuditFocusedVm by rememberSaveable { mutableStateOf(false) }
@@ -2725,11 +2726,13 @@ fun RedBoxApp(
                     }
                 },
                 onCreateVmFromAi = { newVm ->
-                    val updated = savedVMs + newVm
-                    savedVMs = updated
-                    rememberSelectedVM(updated.lastIndex)
-                    onVMLibrarySaved(updated)
-                    RedBoxSupportLog.add("RedBox AI v2 created VM blueprint '${newVm.name}'")
+                    // An AI blueprint is a draft, not a created VM. Route it through
+                    // the real media/disk creation flow before saving or starting QEMU.
+                    pendingAiVmDraft = newVm
+                    showAiAssistant = false
+                    showCreateVM = true
+                    showVMDetails = false
+                    RedBoxSupportLog.add("ORVEXA AI prepared VM draft '${newVm.name}'; opening real creation flow")
                 },
                 onBack = {
                     showAiAssistant = false
@@ -2742,10 +2745,13 @@ fun RedBoxApp(
     if (showCreateVM) {
         RedBoxMaterialTheme(darkTheme = darkTheme, themePack = activeThemePack) {
             CreateVMScreen(
+                initialVmDraft = pendingAiVmDraft,
                 onBack = {
                     showCreateVM = false
+                    pendingAiVmDraft = null
                 },
                 onVMCreated = { vm ->
+                    pendingAiVmDraft = null
                     autoStartNewVM = true
                     val updatedLibrary = savedVMs + vm
                     savedVMs = updatedLibrary
@@ -2811,6 +2817,7 @@ fun RedBoxApp(
             rgeGuestHeight = rgeGuestHeight,
             batteryTempTenths = batteryTempTenths,
             thermalStatus = thermalStatus,
+            qemuRuntimeStatus = qemuRuntimeStatus,
             onChangePrimaryIso = {
                 primaryIsoPicker.launch(arrayOf("application/x-iso9660-image", "application/octet-stream", "*/*"))
             },
@@ -2897,7 +2904,7 @@ fun RedBoxApp(
                         runningVMIndex = launchedVmIndex
                         showVMDetails = false
                         showVMScreen = true
-                        qemuRuntimeStatus = "Starting QEMU..."
+                        qemuRuntimeStatus = "Đang khởi động máy ảo..."
 
                         RedBoxSupportLog.add(
                             "Starting VM '${selectedVM.name}': arch=${selectedVM.architecture}, RAM=${selectedVM.ram}, cores=${selectedVM.cpuCores}, machine=${selectedVM.machineType}, diskInterface=${selectedVM.diskInterface}, cache=${selectedVM.diskCacheMode}, display=${selectedVM.displayAdapter} (${selectedVM.displayResolution} ${selectedVM.vramMb}MB), disk=${selectedVM.diskImageName.ifBlank { "none" }}, ISO=${selectedVM.isoImageName.ifBlank { "none" }}, customQemu=${selectedVM.qemuParams.isNotBlank()}"
