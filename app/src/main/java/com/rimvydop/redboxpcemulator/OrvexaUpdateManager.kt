@@ -126,7 +126,7 @@ internal object OrvexaUpdateManager {
                 val append = code == HttpURLConnection.HTTP_PARTIAL
                 if (append) {
                     val header = connection.getHeaderField("Content-Range").orEmpty()
-                    val match = Regex("""bytes\\s+(\\d+)-\\d+/(\\d+|\\*)""").matchEntire(header.trim())
+                    val match = Regex("""bytes\s+(\d+)-\d+/(\d+|\*)""").matchEntire(header.trim())
                     val start = match?.groupValues?.getOrNull(1)?.toLongOrNull()
                         ?: throw IOException("Máy chủ trả về dải tải cập nhật không hợp lệ.")
                     if (start != offset) throw IOException("Vị trí tải tiếp APK không khớp.")
@@ -213,8 +213,12 @@ internal object OrvexaUpdateManager {
 
     private fun currentVersionCode(context: Context): Int {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode.toInt()
-        else @Suppress("DEPRECATION") info.versionCode
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.longVersionCode.toInt()
+        } else {
+            @Suppress("DEPRECATION")
+            info.versionCode
+        }
     }
 
     private fun getJson(url: String): JSONObject {
