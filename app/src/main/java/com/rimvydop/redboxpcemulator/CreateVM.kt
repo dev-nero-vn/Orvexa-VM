@@ -346,6 +346,7 @@ private fun ensureAndroidGuestIso(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateVMScreen(
+    initialVmDraft: VMModel? = null,
     onBack: () -> Unit,
     onVMCreated: (VMModel) -> Unit
 ) {
@@ -436,6 +437,67 @@ fun CreateVMScreen(
     var storageBusyMessage by remember { mutableStateOf<String?>(null) }
     var creationProgressPercent by remember { mutableStateOf<Int?>(null) }
     var showIosInfoDialog by remember { mutableStateOf(false) }
+
+    // AI output is only a draft. Hydrate the real creation form; do not persist
+    // or claim the VM exists until media and a real virtual disk are prepared.
+    LaunchedEffect(initialVmDraft?.name) {
+        val draft = initialVmDraft ?: return@LaunchedEffect
+        val draftName = draft.name.lowercase(java.util.Locale.ROOT)
+        selectedOs = when {
+            "android" in draftName -> "Android"
+            "linux" in draftName || "ubuntu" in draftName || "debian" in draftName -> "Linux"
+            else -> "Windows"
+        }
+        vmName = draft.name
+        architecture = draft.architecture
+        ram = draft.ram
+        cpuCores = draft.cpuCores
+        performancePreset = draft.performancePreset
+        cpuModel = draft.cpuModel
+        cpuFlags = draft.cpuFlags
+        tcgCache = draft.tcgCache
+        multiThreadedTcg = draft.multiThreadedTcg
+        machineType = draft.machineType
+        diskInterface = draft.diskInterface
+        displayAdapter = draft.displayAdapter
+        threeDAcceleration = draft.threeDAcceleration
+        graphicsEngine = draft.graphicsEngine
+        displayResolution = draft.displayResolution
+        vramMb = draft.vramMb
+        diskCacheMode = draft.diskCacheMode
+        bootMenu = draft.bootMenu
+        virtioBalloon = draft.virtioBalloon
+        usbDriveImage = draft.usbDriveImage
+        usbDriveImageName = draft.usbDriveImageName
+        networkEnabled = draft.networkEnabled
+        networkAdapter = draft.networkAdapter
+        networkMode = draft.networkMode
+        qemuParams = draft.qemuParams
+        biosDate = draft.biosDate
+        soundCard = draft.soundCard
+        audioBackend = draft.audioBackend
+        bootPriority = draft.bootPriority
+        firmwareMode = draft.firmwareMode
+        highPriority = draft.highPriority
+        usbController = draft.usbController
+        pointerMode = draft.pointerMode
+        disableHpet = draft.disableHpet
+        virtioIoThread = draft.virtioIoThread
+        bigCorePinning = draft.bigCorePinning
+        portForwards = draft.portForwards
+        newDiskSizeGb = draft.diskCapacityGb.coerceIn(8, 128)
+        selectedPresetId = if (selectedOs == "Android") "android_x86_64_9" else null
+        diskImage = ""
+        diskImageName = ""
+        isoImage = draft.isoImage
+        isoImageName = draft.isoImageName
+        driverIsoImage = draft.driverIsoImage
+        driverIsoImageName = draft.driverIsoImageName
+        sharedDiskImage = draft.sharedDiskImage
+        sharedDiskImageName = draft.sharedDiskImageName
+        sharedFolderEnabled = draft.sharedFolderEnabled
+        sharedFolderLastFileName = draft.sharedFolderLastFileName
+    }
 
     fun applyPreset(preset: RedBoxOsPreset) {
         selectedPresetId = preset.id
@@ -1049,13 +1111,15 @@ fun CreateVMScreen(
 
 
     val createVMAction: () -> Unit = {
-        if ((selectedOs.equals("Windows", ignoreCase = true) || selectedOs.equals("Linux", ignoreCase = true)) && isoImage.isBlank()) {
+        if (!selectedOs.equals("Android", ignoreCase = true) && isoImage.isBlank()) {
                                         Toast.makeText(
                                             context,
                                             if (selectedOs.equals("Windows", ignoreCase = true))
-                                                "Chưa có bộ cài Windows. ORVEXA không tạo ổ đĩa trống để tránh lỗi No bootable device."
+                                                "Chưa có file ISO Windows. Hãy chọn bộ cài trước khi tạo máy."
+                                            else if (selectedOs.equals("Linux", ignoreCase = true))
+                                                "Chưa có file ISO Linux. Hãy chọn bộ cài trước khi tạo máy."
                                             else
-                                                "Chưa có bộ cài Linux. ORVEXA không tạo ổ đĩa trống để tránh lỗi No bootable device.",
+                                                "Hệ điều hành này cần file ISO khởi động hợp lệ. Hãy chọn ISO trước khi tạo máy.",
                                             Toast.LENGTH_LONG
                                         ).show()
                                     } else {
@@ -1117,7 +1181,7 @@ fun CreateVMScreen(
                                         if (diskImage.isNotBlank()) {
                                             createVmWithDisk(diskImage, diskImageName)
                                         } else {
-                                            storageBusyMessage = "Đang chuẩn bị ổ đĩa thưa ${newDiskSizeGb} GB..."
+                                            storageBusyMessage = if (creationProgressPercent == 100) "Bộ cài đã tải 100% • Đang tạo ổ đĩa ảo ${newDiskSizeGb} GB..." else "Đang tạo ổ đĩa ảo ${newDiskSizeGb} GB..."
                                             ioScope.launch {
                                                 val diskResult: Pair<File?, String?> = withContext(Dispatchers.IO) {
                                                     try {
@@ -1192,7 +1256,7 @@ fun CreateVMScreen(
                                                 creationProgressPercent = null
                                                 Toast.makeText(
                                                     context,
-                                                    "Android download failed: " + isoResult.second,
+                                                    "Không thể tải bộ cài Android: " + isoResult.second,
                                                     Toast.LENGTH_LONG
                                                 ).show()
                                             } else {
@@ -1201,7 +1265,7 @@ fun CreateVMScreen(
                                                 bootPriority = "CD/DVD ISO First"
                                                 Toast.makeText(
                                                     context,
-                                                    "Android-x86 ready. Preparing your VM...",
+                                                    "Bộ cài Android đã xác minh 100%. Đang tạo ổ đĩa và chuẩn bị khởi động máy...",
                                                     Toast.LENGTH_SHORT
                                                 ).show()
                                                 prepareDiskAndCreateVm()
@@ -1645,12 +1709,14 @@ fun CreateVMScreen(
                             Spacer(Modifier.width(9.dp))
                             Text(storageBusyMessage ?: "Đang chuẩn bị máy…", color = RedBoxTextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         }
-                        LinearProgressIndicator(
-                            progress = { (creationProgressPercent ?: 0) / 100f },
-                            modifier = Modifier.fillMaxWidth(),
-                            color = red,
-                            trackColor = RedBoxDivider
-                        )
+                        if (creationProgressPercent != null) {
+                            LinearProgressIndicator(
+                                progress = { (creationProgressPercent ?: 0) / 100f },
+                                modifier = Modifier.fillMaxWidth(),
+                                color = red,
+                                trackColor = RedBoxDivider
+                            )
+                        }
                     }
                 }
             }
