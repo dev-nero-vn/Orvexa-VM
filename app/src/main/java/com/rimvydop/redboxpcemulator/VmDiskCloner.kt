@@ -63,7 +63,8 @@ internal object VmDiskCloner {
             val diskExtension = sourceExtension.takeIf {
                 it in setOf("img", "raw", "qcow", "qcow2", "vdi", "vhd", "vpc")
             } ?: "img"
-            destination = File(folder, "$safeName.$diskExtension")
+            val destinationFile = File(folder, "$safeName.$diskExtension")
+            destination = destinationFile
 
             val freeBytes = StatFs(root.absolutePath).availableBytes
             val requiredByAllocation = allocatedBytes + SAFETY_MARGIN_BYTES
@@ -74,9 +75,10 @@ internal object VmDiskCloner {
                 )
             }
 
-            duplicateFd = Os.dup(sourcePfd.fileDescriptor)
-            FileInputStream(duplicateFd).channel.use { input ->
-                RandomAccessFile(destination, "rw").use { outputFile ->
+            val readFileDescriptor = Os.dup(sourcePfd.fileDescriptor)
+            duplicateFd = readFileDescriptor
+            FileInputStream(readFileDescriptor).channel.use { input ->
+                RandomAccessFile(destinationFile, "rw").use { outputFile ->
                     outputFile.setLength(logicalBytes)
                     val output = outputFile.channel
                     val expectedProgressBytes = allocatedBytes.coerceAtMost(logicalBytes)
@@ -86,7 +88,7 @@ internal object VmDiskCloner {
 
                     while (cursor < logicalBytes) {
                         val dataStart = try {
-                            Os.lseek(duplicateFd, cursor, SEEK_DATA)
+                            Os.lseek(readFileDescriptor, cursor, SEEK_DATA)
                         } catch (error: ErrnoException) {
                             if (error.errno == OsConstants.ENXIO) break
                             if (error.errno == OsConstants.EINVAL || error.errno == OsConstants.ENOSYS) {
@@ -97,7 +99,7 @@ internal object VmDiskCloner {
                         }
 
                         val dataEnd = try {
-                            Os.lseek(duplicateFd, dataStart, SEEK_HOLE).coerceAtMost(logicalBytes)
+                            Os.lseek(readFileDescriptor, dataStart, SEEK_HOLE).coerceAtMost(logicalBytes)
                         } catch (error: ErrnoException) {
                             if (error.errno == OsConstants.EINVAL || error.errno == OsConstants.ENOSYS) {
                                 sparseSeekSupported = false
@@ -138,11 +140,11 @@ internal object VmDiskCloner {
 
                     output.force(true)
                     outputFile.fd.sync()
-                    if (destination.length() != logicalBytes) {
+                    if (destinationFile.length() != logicalBytes) {
                         throw IOException("Ổ đĩa nhân bản không đủ kích thước; bản sao đã bị loại bỏ.")
                     }
                     onProgress(100)
-                    return Result(destination, logicalBytes, copiedBytes)
+                    return Result(destinationFile, logicalBytes, copiedBytes)
                 }
             }
         } catch (error: Exception) {
