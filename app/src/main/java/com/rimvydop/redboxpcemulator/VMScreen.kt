@@ -993,6 +993,12 @@ fun VMScreen(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .pointerInteropFilter { event ->
+                                    // Pass real USB/Bluetooth mouse and stylus events through to SDL/QEMU.
+                                    if (event.isFromSource(InputDevice.SOURCE_MOUSE) ||
+                                        event.isFromSource(InputDevice.SOURCE_STYLUS)
+                                    ) {
+                                        return@pointerInteropFilter false
+                                    }
                                     if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN && event.pointerCount == 2) {
                                         if (touchTracker.directTouchButtonHeld) {
                                             redBoxActivity?.sendRedBoxMouseButton(0, false)
@@ -1171,7 +1177,7 @@ fun VMScreen(
 
                                         VmToolbarAction.MOUSE -> RedBoxToolbarButton(
                                             icon = if (mouseModeEnabled) "●" else "○",
-                                            label = if (mouseModeEnabled) "Mouse" else "Chuột tắt",
+                                            label = if (mouseModeEnabled) "Chuột" else "Chuột tắt",
                                             active = mouseModeEnabled,
                                             onClick = { mouseModeEnabled = !mouseModeEnabled }
                                         )
