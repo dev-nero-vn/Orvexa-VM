@@ -767,7 +767,7 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
         val blueprint = buildVmFromPrompt(q)
         if (blueprint != null) {
             return RedBoxAiRichReply(
-                text = "I designed a tuned RedBox v1.5.0 blueprint for **${blueprint.title}**!\n\n${blueprint.summary}\n\nTap \"Create This VM\" below to add it directly to your Library (you can attach an ISO/disk or mount one in 1 tap from Market).",
+                text = "Mình đã chuẩn bị cấu hình cho **${blueprint.title}**.\n\n${blueprint.summary}\n\nNhấn \"Tiếp tục tạo máy thật\" bên dưới để mở trình tạo máy. ORVEXA sẽ chuẩn bị bộ cài và ổ đĩa trước khi lưu máy rồi khởi động QEMU.",
                 sourceLabel = "ORVEXA AI • Tạo máy",
                 vmBlueprint = blueprint
             )
@@ -800,7 +800,7 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
                 val auditText = auditVm(targetVm)
                 val proposal = if (targetIdx >= 0) buildOptimizationProposal(targetVm, targetIdx) else null
                 val suffix = if (proposal != null) {
-                    "\n\nI prepared ${proposal.changes.size} safe 1-tap fix${if (proposal.changes.size == 1) "" else "es"} below (your disk bus is left untouched so existing Windows installs stay bootable)."
+                    "\n\nMình đã chuẩn bị ${proposal.changes.size} đề xuất tối ưu an toàn bên dưới. Bộ điều khiển ổ đĩa được giữ nguyên để tránh làm Windows đã cài không khởi động được."
                 } else ""
                 return RedBoxAiRichReply(
                     text = auditText + suffix,
@@ -1216,7 +1216,7 @@ fun RedBoxAiAssistantScreen(
             RedBoxChatMessage(
                 id = 1L,
                 isUser = false,
-                text = "Xin chào! Mình đang hỗ trợ máy ảo \\"${liveFocusedVm.name}\\".\n\nBạn có thể yêu cầu tối ưu cấu hình, chẩn đoán nhật ký lỗi hoặc tạo một máy ảo mới.",
+                text = "Xin chào! Mình đang hỗ trợ máy ảo \"${liveFocusedVm.name}\".\n\nBạn có thể yêu cầu tối ưu cấu hình, chẩn đoán nhật ký lỗi hoặc tạo một máy ảo mới.",
                 sourceLabel = "ORVEXA AI v2"
             )
         } else {
@@ -1320,7 +1320,7 @@ fun RedBoxAiAssistantScreen(
                         )
                     } catch (error: Exception) {
                         localHelper.copy(
-                            text = "(Không kết nối được ${activeSettings.provider.displayName}: ${error.message ?: \"hãy kiểm tra khóa API hoặc Internet\"}. Đang dùng câu trả lời ngoại tuyến.)\\n\\n${localHelper.text}",
+                            text = "(Không kết nối được ${activeSettings.provider.displayName}: ${error.message ?: \"hãy kiểm tra khóa API hoặc Internet\"}. Đang dùng câu trả lời ngoại tuyến.)\n\n${localHelper.text}",
                             sourceLabel = "ORVEXA AI • Dự phòng ngoại tuyến"
                         )
                     }
@@ -1497,7 +1497,7 @@ fun RedBoxAiAssistantScreen(
                             )
                         }
                         TextButton(
-                            onClick = { sendMessage("Auto-optimize ${liveFocusedVm.name}") },
+sendMessage("Tối ưu máy ảo ${liveFocusedVm.name}")
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text("Tối ưu", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RedBoxCrimson)
@@ -1539,7 +1539,7 @@ fun RedBoxAiAssistantScreen(
                             if (msg.id !in createdBlueprintMessageIds) createdBlueprintMessageIds.add(msg.id)
                             Toast.makeText(
                                 context,
-                                "Created \"${blueprint.vm.name}\" in your Library!",
+"Đã mở trình tạo máy cho \"${blueprint.vm.name}\". Chọn hoặc tải file ISO để hoàn tất."
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
