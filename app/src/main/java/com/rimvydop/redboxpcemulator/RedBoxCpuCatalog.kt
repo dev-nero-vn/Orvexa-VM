@@ -39,11 +39,11 @@ data class RedBoxOsPreset(
 )
 
 object RedBoxOsPresetCatalog {
-    val presets: List&lt;RedBoxOsPreset&gt; = listOf(
+    val presets: List<RedBoxOsPreset> = listOf(
         RedBoxOsPreset(
-            id = "win10_11_turbo",
-            title = "Windows 10 / 11 (Turbo)",
-            subtitle = "Haswell • 4C • 3 GB • Q35 • XHCI • RGE v2.1",
+ id = "win10_11_turbo",
+ title = "Windows 10 / 11 (Turbo)",
+ subtitle = "Haswell • 4C • 3 GB • Q35 • XHCI • RGE v2.1",
             osCategory = "Windows",
             architecture = "x86_64",
             ram = "3072 MB",
@@ -223,30 +223,30 @@ object RedBoxMemoryGuard {
     ): SafeVmMemoryBudget {
         val safeReqRam = requestedRamMb.coerceAtLeast(128)
         val validReqTcg = when (requestedTcgCacheMb) {
-            128, 256, 512, 1024, 2048 -&gt; requestedTcgCacheMb
-            else -&gt; 256
+            128, 256, 512, 1024, 2048 -> requestedTcgCacheMb
+            else -> 256
         }
-        if (hostTotalRamMb &lt;= 0) {
+        if (hostTotalRamMb <= 0) {
             val cappedTcg = minOf(validReqTcg, 256)
             return SafeVmMemoryBudget(safeReqRam, cappedTcg, cappedTcg != validReqTcg)
         }
 
         val maxTcgMb = when {
-            hostTotalRamMb &lt;= 4600 -&gt; 128
-            hostTotalRamMb &lt;= 9000 -&gt; 256
-            else -&gt; 512
+            hostTotalRamMb <= 4600 -> 128
+            hostTotalRamMb <= 9000 -> 256
+            else -> 512
         }
         val effectiveTcg = minOf(validReqTcg, maxTcgMb)
 
         val maxProcessMb = maxOf(512, (hostTotalRamMb * 62) / 100)
-        val availCeilingMb = if (hostAvailRamMb &gt; 0) {
+        val availCeilingMb = if (hostAvailRamMb > 0) {
             maxOf(512, hostAvailRamMb + 768)
         } else {
             maxProcessMb
         }
         val safeTotalForVm = minOf(maxProcessMb, availCeilingMb)
         val maxGuestRamMb = maxOf(256, safeTotalForVm - effectiveTcg - 256)
-        val effectiveRam = if (safeReqRam &gt; maxGuestRamMb) {
+        val effectiveRam = if (safeReqRam > maxGuestRamMb) {
             maxOf(256, (maxGuestRamMb / 128) * 128)
         } else {
             safeReqRam
@@ -261,16 +261,16 @@ object RedBoxPortForwardValidator {
      * Parses and validates comma-separated SLIRP port forwarding rules in the format:
      * "tcp:2222-22,udp:19132-19132" (host port must be 1024..65535 on Android non-root).
      */
-    fun parseValidRules(raw: String): List&lt;String&gt; {
+    fun parseValidRules(raw: String): List<String> {
         if (raw.isBlank()) return emptyList()
-        return raw.split(",").mapNotNull { entry -&gt;
+        return raw.split(",").mapNotNull { entry ->
             val clean = entry.trim().lowercase()
             val match = Regex("""^(tcp|udp):(\d{4,5})-(\d{1,5})$""").matchEntire(clean)
                 ?: return@mapNotNull null
             val proto = match.groupValues[1]
             val hostPort = match.groupValues[2].toIntOrNull() ?: return@mapNotNull null
             val guestPort = match.groupValues[3].toIntOrNull() ?: return@mapNotNull null
-            if (hostPort in 1024..65535 &amp;&amp; guestPort in 1..65535) {
+            if (hostPort in 1024..65535 && guestPort in 1..65535) {
                 "$proto:$hostPort-$guestPort"
             } else {
                 null
@@ -280,7 +280,7 @@ object RedBoxPortForwardValidator {
 }
 
 object RedBoxCpuCatalog {
-    val models: List&lt;RedBoxCpuModelSpec&gt; = listOf(
+    val models: List<RedBoxCpuModelSpec> = listOf(
         RedBoxCpuModelSpec("Default", "Default", "Auto", "QEMU automatic selection"),
         RedBoxCpuModelSpec("n270", "Atom N270", "Legacy / Netbook", "Intel Atom N270 (x86 32-bit, SSE3/SSSE3)"),
         RedBoxCpuModelSpec("coreduo", "Core Duo", "Classic", "Intel Core Duo Yonah (x86 32-bit)"),
@@ -305,7 +305,7 @@ object RedBoxCpuCatalog {
         RedBoxCpuModelSpec("max", "max", "Generic", "All TCG-supported x86_64 instructions")
     )
 
-    val supportedIds: Set&lt;String&gt; = models.map { it.id }.toSet()
+    val supportedIds: Set<String> = models.map { it.id }.toSet()
 
     fun isSupported(modelId: String): Boolean = modelId in supportedIds
 
@@ -314,13 +314,13 @@ object RedBoxCpuCatalog {
 
     fun recommendedTcgCacheMb(cores: Int, requestedCacheMb: Int): Int {
         val validRequested = when (requestedCacheMb) {
-            128, 256, 512, 1024, 2048 -&gt; requestedCacheMb
-            else -&gt; 256
+            128, 256, 512, 1024, 2048 -> requestedCacheMb
+            else -> 256
         }
         return when {
-            cores &gt;= 8 &amp;&amp; validRequested &lt; 512 -&gt; 512
-            cores &gt;= 6 &amp;&amp; validRequested &lt; 512 -&gt; 512
-            else -&gt; validRequested
+            cores >= 8 && validRequested < 512 -> 512
+            cores >= 6 && validRequested < 512 -> 512
+            else -> validRequested
         }
     }
 }
