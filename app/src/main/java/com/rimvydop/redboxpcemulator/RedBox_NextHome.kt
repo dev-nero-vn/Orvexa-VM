@@ -97,7 +97,7 @@ fun RedBoxNextHome(
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.redbox_logo),
-                    contentDescription = "RedBox logo",
+                    contentDescription = "Logo ORVEXA",
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Fit
                 )
@@ -438,9 +438,9 @@ fun RedBoxNextHome(
         if (readinessReport != null) {
             Spacer(Modifier.height(14.dp))
             val readinessColor = when (readinessReport.rating) {
-                "Sẵn sàng cao cấp" -> Color(0xFF00C875)
-                "Tốt" -> RedBoxCyan
-                "Cân bằng" -> RedBoxAmber
+                "Flagship Ready" -> Color(0xFF00C875)
+                "Great" -> RedBoxCyan
+                "Balanced" -> RedBoxAmber
                 else -> RedBoxCrimson
             }
             Surface(
