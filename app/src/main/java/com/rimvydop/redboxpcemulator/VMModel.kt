@@ -59,7 +59,8 @@ data class VMModel(
     val portForwards: String = "",               // SLIRP hostfwd rules e.g. "tcp:2222-22,tcp:8080-80"
 
     // v1.5.0 Hardware, Optimization & Workspace Upgrades (backward-compatible defaults)
-    val displayResolution: String = "Auto",      // "Auto", "800x600", "1024x768", "1280x720", "1366x768", "1920x1080"
+    val displayResolution: String = "Auto",
+    val diskCapacityGb: Int = 32, // Logical capacity of the main guest disk; backing file is sparse.      // "Auto", "800x600", "1024x768", "1280x720", "1366x768", "1920x1080"
     val vramMb: Int = 32,                        // 16, 32, or 64 MB guest display VRAM
     val diskCacheMode: String = "Writeback",     // "Writeback" (Safe) or "Turbo (No-Flush)" (2x-4x faster SAF I/O)
     val bootMenu: Boolean = false,               // -boot menu=on (interactive Esc/F12 BIOS boot menu)
