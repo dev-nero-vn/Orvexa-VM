@@ -140,7 +140,7 @@ fun RedBoxPremiumLibrary(
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "MACHINE",
+                            text = "MÁY",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 2.sp,
@@ -148,7 +148,7 @@ fun RedBoxPremiumLibrary(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "LIBRARY",
+                            text = "THƯ VIỆN",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 2.sp,
@@ -244,7 +244,7 @@ fun RedBoxPremiumLibrary(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "VIRTUAL FLEET STATUS",
+                                    text = "TRẠNG THÁI MÁY ẢO",
                                     fontSize = 10.sp,
                                     letterSpacing = 2.sp,
                                     fontWeight = FontWeight.Bold,
@@ -268,7 +268,7 @@ fun RedBoxPremiumLibrary(
                                             )
                                             Spacer(Modifier.width(5.dp))
                                             Text(
-                                                text = "ACTIVE",
+                                                text = "ĐANG CHẠY",
                                                 fontSize = 9.sp,
                                                 fontWeight = FontWeight.Black,
                                                 color = RedBoxStatusOnline
@@ -291,7 +291,7 @@ fun RedBoxPremiumLibrary(
                             Spacer(Modifier.height(4.dp))
 
                             Text(
-                                text = if (isRunning) "Active session running in isolated :qemu process."
+                                text = if (isRunning) "Phiên máy ảo đang chạy trong tiến trình :qemu riêng."
                                 else "All machines idle. Select a virtual machine to launch or edit.",
                                 color = RedBoxTextSecondary,
                                 fontSize = 12.sp
@@ -313,7 +313,7 @@ fun RedBoxPremiumLibrary(
                 singleLine = true,
                 placeholder = {
                     Text(
-                        text = "Search by name, architecture, disk...",
+                        text = "Tìm theo tên, kiến trúc, ổ đĩa...",
                         color = RedBoxTextMuted,
                         fontSize = 13.sp
                     )
@@ -406,7 +406,7 @@ fun RedBoxPremiumLibrary(
                         Spacer(Modifier.height(16.dp))
 
                         Text(
-                            text = if (savedVMs.isEmpty()) "No Virtual PCs Found" else "No Matching Profiles",
+                            text = if (savedVMs.isEmpty()) "Chưa có máy ảo" else "Không tìm thấy cấu hình phù hợp",
                             fontWeight = FontWeight.Black,
                             fontSize = 17.sp,
                             color = RedBoxTextPrimary
@@ -433,7 +433,7 @@ fun RedBoxPremiumLibrary(
                                 Icon(Icons.Filled.Add, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = "CREATE YOUR FIRST VM",
+                                    text = "TẠO MÁY ẢO ĐẦU TIÊN",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -531,7 +531,7 @@ fun RedBoxPremiumLibrary(
                             ) {
                                 Icon(
                                     imageVector = if (vm.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
-                                    contentDescription = if (vm.isFavorite) "Unpin Favorite" else "Pin Favorite",
+                                    contentDescription = if (vm.isFavorite) "Bỏ ghim yêu thích" else "Ghim yêu thích",
                                     tint = if (vm.isFavorite) RedBoxAmber else RedBoxTextMuted,
                                     modifier = Modifier.size(19.dp)
                                 )

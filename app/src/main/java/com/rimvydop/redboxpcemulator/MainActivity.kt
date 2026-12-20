@@ -3552,7 +3552,7 @@ private fun RedBoxBottomBar(
     selectedTab: Int,
     onSelected: (Int) -> Unit
 ) {
-    val labels = listOf("Home", "VMs", "Market", "Files", "Settings")
+    val labels = listOf("Trang chủ", "Máy ảo", "Kho ứng dụng", "Tệp", "Cài đặt")
     val icons = listOf(
         Icons.Filled.Home,
         Icons.Filled.List,
@@ -4916,7 +4916,7 @@ private fun RedBoxFilesMaterial(
             )
     ) {
         Text(
-            text = "Files",
+            text = "Tệp",
             fontSize = 30.sp,
             fontWeight = FontWeight.Bold
         )
@@ -5553,7 +5553,7 @@ private fun RedBoxSettingsMaterial(
                         .verticalScroll(rememberScrollState())
                 ) {
                     Text("Version 1.5.1 \u2014 Stability & Crash Fix Release", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text("Targeted fixes for confirmed Google Play Console crashes, memory limits, and CreateVM responsiveness while preserving all v1.5.0 features.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                    Text("Bản cập nhật tập trung sửa lỗi khởi động, giới hạn bộ nhớ và cải thiện độ phản hồi khi tạo máy; các tính năng hiện có vẫn được giữ lại.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text("\uD83D\uDEE1\uFE0F Native Library & ABI Reliability (UnsatisfiedLinkError Fix)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -5598,7 +5598,7 @@ private fun RedBoxSettingsMaterial(
                     TextButton(onClick = { openUpdateLink(playStoreUrl) }) {
                         Text("Mở Google Play")
                     }
-                    Text("Google Play opens your app listing so users can check for updates there. Availability depends on publication in the Play Store.", fontSize = 12.sp)
+                    Text("Google Play mở trang ứng dụng để kiểm tra cập nhật. Tùy chọn này chỉ khả dụng khi ứng dụng đã được phát hành trên cửa hàng.", fontSize = 12.sp)
                 }
             },
             confirmButton = {

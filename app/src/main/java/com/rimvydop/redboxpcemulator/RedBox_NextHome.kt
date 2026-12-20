@@ -485,7 +485,7 @@ fun RedBoxNextHome(
                                 color = readinessColor.copy(alpha = 0.16f)
                             ) {
                                 Text(
-                                    text = readinessReport.rating.uppercase(),
+                                    text = when (readinessReport.rating) { "Flagship Ready" -> "SẴN SÀNG CAO CẤP"; "Great" -> "TỐT"; "Balanced" -> "CÂN BẰNG"; else -> readinessReport.rating.uppercase() },
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.ExtraBold,
