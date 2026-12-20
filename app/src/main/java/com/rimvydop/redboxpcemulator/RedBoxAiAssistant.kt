@@ -990,7 +990,7 @@ object RedBoxAiEngine {
 
                 What I can do offline right now:
                 • 1-Tap Auto-Optimize your VM ("Auto-optimize my VM")
-                • AI VM Builder ("Build a Windows XP VM" / "Build a Linux VM" / "Build a Windows 10 VM")
+                • AI VM Builder ("Build a Windows XP VM" / "Tạo máy ảo Linux" / "Build a Windows 10 VM")
                 • Crash & Log Doctor ("Diagnose last run")
                 • VirtIO Drivers, Best OS Settings, BSOD/lag fixes & RedBox v1.5.0 guides
 
@@ -1008,7 +1008,7 @@ object RedBoxAiEngine {
 
                 Try asking:
                 • "Auto-optimize my VM" — audit & apply safe 1-tap fixes
-                • "Build a Windows XP VM" or "Build a Linux VM" — create a tuned VM in 1 tap
+                • "Build a Windows XP VM" or "Tạo máy ảo Linux" — create a tuned VM in 1 tap
                 • "Diagnose last run" — scan your Diagnostic Log for errors
                 • "How to install VirtIO drivers"
                 • "Best Windows 10 / 7 / XP / Linux settings"
@@ -1255,7 +1255,7 @@ fun RedBoxAiAssistantScreen(
                 add("Auto-optimize my VM")
             }
             add("Diagnose last run")
-            add("Build a Linux VM")
+            add("Tạo máy ảo Linux")
             add("Build a Windows XP VM")
             add("Install VirtIO drivers")
             add("Best Windows 10 settings")
@@ -1392,7 +1392,7 @@ fun RedBoxAiAssistantScreen(
                         Spacer(Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "RedBox AI Assistant v2",
+                                text = "Trợ lý AI ORVEXA v2",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = RedBoxTextPrimary,
@@ -1509,7 +1509,7 @@ fun RedBoxAiAssistantScreen(
                             onClick = { sendMessage("Auto-optimize ${liveFocusedVm.name}") },
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                         ) {
-                            Text("Optimize", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RedBoxCrimson)
+                            Text("Tối ưu", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RedBoxCrimson)
                         }
                     }
                 }
@@ -1532,7 +1532,7 @@ fun RedBoxAiAssistantScreen(
                         onCopy = {
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             clipboard.setPrimaryClip(ClipData.newPlainText("RedBox AI", msg.text))
-                            Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Đã sao chép", Toast.LENGTH_SHORT).show()
                         },
                         onApplyFix = { proposal ->
                             onApplyVmFix(proposal.targetVmIndex, proposal.optimizedVm)
@@ -1568,7 +1568,7 @@ fun RedBoxAiAssistantScreen(
                             )
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                text = "RedBox AI is thinking...",
+                                text = "AI ORVEXA đang xử lý...",
                                 fontSize = 12.sp,
                                 color = RedBoxTextSecondary
                             )
@@ -1622,7 +1622,7 @@ fun RedBoxAiAssistantScreen(
                         modifier = Modifier.weight(1f),
                         placeholder = {
                             Text(
-                                text = "Ask about VMs, VirtIO, speed, errors...",
+                                text = "Hỏi về máy ảo, VirtIO, tốc độ hoặc lỗi...",
                                 fontSize = 13.sp,
                                 color = RedBoxTextSecondary
                             )
@@ -1771,7 +1771,7 @@ private fun ChatMessageBubble(
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = if (fixAlreadyApplied) "Applied to ${proposal.optimizedVm.name}" else "Apply Recommended Fixes",
+                                    text = if (fixAlreadyApplied) "Applied to ${proposal.optimizedVm.name}" else "Áp dụng đề xuất sửa lỗi",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1836,7 +1836,7 @@ private fun ChatMessageBubble(
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = if (blueprintAlreadyCreated) "Added to Library" else "Create This VM",
+                                    text = if (blueprintAlreadyCreated) "Đã thêm vào thư viện" else "Tạo máy ảo này",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1878,7 +1878,7 @@ private fun RedBoxAiSettingsDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = RedBoxCrimson)
                 Spacer(Modifier.width(8.dp))
-                Text("RedBox AI Provider")
+                Text("Nhà cung cấp AI ORVEXA")
             }
         },
         text = {
@@ -1889,7 +1889,7 @@ private fun RedBoxAiSettingsDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Built-in RedBox AI works completely offline for free. Optionally connect your own cloud API key for general AI chat.",
+                    text = "AI ORVEXA tích hợp hoạt động ngoại tuyến miễn phí. Bạn có thể kết nối khóa API đám mây riêng để trò chuyện.",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1940,7 +1940,7 @@ private fun RedBoxAiSettingsDialog(
                     OutlinedTextField(
                         value = geminiKey,
                         onValueChange = { geminiKey = it },
-                        label = { Text("Gemini API Key") },
+                        label = { Text("Khóa API Gemini") },
                         singleLine = true,
                         visualTransformation = if (showKeys) VisualTransformation.None else PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
@@ -1948,7 +1948,7 @@ private fun RedBoxAiSettingsDialog(
                     OutlinedTextField(
                         value = geminiModel,
                         onValueChange = { geminiModel = it },
-                        label = { Text("Gemini Model") },
+                        label = { Text("Mô hình Gemini") },
                         placeholder = { Text("gemini-2.5-flash") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -1959,7 +1959,7 @@ private fun RedBoxAiSettingsDialog(
                     OutlinedTextField(
                         value = openAiUrl,
                         onValueChange = { openAiUrl = it },
-                        label = { Text("API Base URL") },
+                        label = { Text("URL API gốc") },
                         placeholder = { Text("https://api.openai.com/v1") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -1967,7 +1967,7 @@ private fun RedBoxAiSettingsDialog(
                     OutlinedTextField(
                         value = openAiKey,
                         onValueChange = { openAiKey = it },
-                        label = { Text("API Key") },
+                        label = { Text("Khóa API") },
                         singleLine = true,
                         visualTransformation = if (showKeys) VisualTransformation.None else PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
@@ -1975,7 +1975,7 @@ private fun RedBoxAiSettingsDialog(
                     OutlinedTextField(
                         value = openAiModel,
                         onValueChange = { openAiModel = it },
-                        label = { Text("Model ID") },
+                        label = { Text("Mã mô hình") },
                         placeholder = { Text("gpt-4o-mini") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -1985,10 +1985,10 @@ private fun RedBoxAiSettingsDialog(
                 if (provider != RedBoxAiProvider.OFFLINE) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = showKeys, onCheckedChange = { showKeys = it })
-                        Text("Show API key", fontSize = 12.sp)
+                        Text("Hiện khóa API", fontSize = 12.sp)
                     }
                     Text(
-                        text = "Your API key is stored only on this device and sent directly to your chosen provider.",
+                        text = "Khóa API chỉ được lưu trên thiết bị này và gửi trực tiếp đến nhà cung cấp bạn chọn.",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -2010,12 +2010,12 @@ private fun RedBoxAiSettingsDialog(
                     )
                 }
             ) {
-                Text("Save")
+                Text("Lưu")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("Hủy")
             }
         }
     )

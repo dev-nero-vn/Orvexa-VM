@@ -405,14 +405,14 @@ fun EditVMScreen(
             shape = RoundedCornerShape(22.dp),
             containerColor = RedBoxSurfaceElevated,
             title = {
-                Text("Create Virtual Disk", fontWeight = FontWeight.Black, color = RedBoxTextPrimary, fontSize = 18.sp)
+                Text("Tạo ổ đĩa ảo", fontWeight = FontWeight.Black, color = RedBoxTextPrimary, fontSize = 18.sp)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     OutlinedTextField(
                         value = newDiskName,
                         onValueChange = { newDiskName = it },
-                        label = { Text("Disk Name (.img / .vhd / .qcow2)") },
+                        label = { Text("Tên ổ đĩa (.img / .vhd / .qcow2)") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
@@ -424,7 +424,7 @@ fun EditVMScreen(
                         )
                     )
 
-                    Text("Storage Capacity", fontWeight = FontWeight.Bold, color = RedBoxTextSecondary, fontSize = 12.sp)
+                    Text("Dung lượng lưu trữ", fontWeight = FontWeight.Bold, color = RedBoxTextSecondary, fontSize = 12.sp)
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         listOf(16, 32, 64, 128).forEach { size ->
@@ -468,12 +468,12 @@ fun EditVMScreen(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = RedBoxCrimson)
                 ) {
-                    Text("CREATE DISK", fontWeight = FontWeight.Black, fontSize = 11.sp)
+                    Text("TẠO Ổ ĐĨA", fontWeight = FontWeight.Black, fontSize = 11.sp)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showCreateDiskDialog = false }) {
-                    Text("CANCEL", color = RedBoxTextSecondary, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text("HỦY", color = RedBoxTextSecondary, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 }
             }
         )
@@ -486,7 +486,7 @@ fun EditVMScreen(
             shape = RoundedCornerShape(22.dp),
             containerColor = RedBoxSurfaceElevated,
             title = {
-                Text("Select System Memory", fontWeight = FontWeight.Black, color = RedBoxTextPrimary, fontSize = 18.sp)
+                Text("Chọn bộ nhớ hệ thống", fontWeight = FontWeight.Black, color = RedBoxTextPrimary, fontSize = 18.sp)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -526,7 +526,7 @@ fun EditVMScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showCustomRamDialog = false }) {
-                    Text("CLOSE", color = RedBoxTextSecondary, fontWeight = FontWeight.Bold)
+                    Text("ĐÓNG", color = RedBoxTextSecondary, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -549,7 +549,7 @@ fun EditVMScreen(
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "EDIT",
+                                text = "SỬA",
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Black,
                                 letterSpacing = 2.sp,
@@ -594,7 +594,7 @@ fun EditVMScreen(
                     ) {
                         Icon(Icons.Filled.Check, null, modifier = Modifier.size(16.dp), tint = Color.White)
                         Spacer(Modifier.width(6.dp))
-                        Text("SAVE", fontWeight = FontWeight.Black, fontSize = 11.sp, letterSpacing = 1.sp)
+                        Text("LƯU", fontWeight = FontWeight.Black, fontSize = 11.sp, letterSpacing = 1.sp)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -625,7 +625,7 @@ fun EditVMScreen(
                         shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(1.dp, RedBoxCardBorder)
                     ) {
-                        Text("CANCEL", color = RedBoxTextSecondary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("HỦY", color = RedBoxTextSecondary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
 
                     Button(
@@ -729,7 +729,7 @@ fun EditVMScreen(
 
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    text = "VIRTUAL MACHINE PROFILE",
+                                    text = "CẤU HÌNH MÁY ẢO",
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 2.sp,
@@ -751,7 +751,7 @@ fun EditVMScreen(
                         OutlinedTextField(
                             value = name,
                             onValueChange = { name = it },
-                            label = { Text("Machine Name") },
+                            label = { Text("Tên máy") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
@@ -768,7 +768,7 @@ fun EditVMScreen(
                         Spacer(Modifier.height(14.dp))
 
                         // Target Architecture Selector
-                        Text("Guest Architecture", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = RedBoxTextSecondary)
+                        Text("Kiến trúc hệ điều hành khách", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = RedBoxTextSecondary)
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             listOf("x86_64", "x86").forEach { arch ->
@@ -900,7 +900,7 @@ fun EditVMScreen(
 
                         // Memory Allocation Card
                         EditSectionCard(title = "RAM (Guest Memory)", icon = Icons.Filled.Memory, accent = RedBoxPurple) {
-                            Text("Allocated memory: $ram", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("RAM được cấp: $ram", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 listOf("512 MB", "1024 MB", "2048 MB", "4096 MB").forEach { size ->
@@ -914,7 +914,7 @@ fun EditVMScreen(
                                     }
                                 }
                                 SelectChip(
-                                    label = "More...",
+                                    label = "Thêm...",
                                     selected = ram !in listOf("512 MB", "1024 MB", "2048 MB", "4096 MB"),
                                     modifier = Modifier.weight(1f),
                                     accent = RedBoxPurple
@@ -992,7 +992,7 @@ fun EditVMScreen(
                         EditSectionCard(title = "Emulated CPU Model (N270 & Above)", icon = Icons.Filled.Memory, accent = RedBoxCyan) {
                             val selectedCpuSpec = RedBoxCpuCatalog.models.firstOrNull { it.id == cpuModel }
                             Text(
-                                text = selectedCpuSpec?.summary ?: "Selected model: $cpuModel",
+                                text = selectedCpuSpec?.summary ?: "Mẫu đã chọn: $cpuModel",
                                 fontSize = 11.sp,
                                 color = RedBoxTextSecondary
                             )
@@ -1068,7 +1068,7 @@ fun EditVMScreen(
                         EditSectionCard(title = "TCG Engine Tuning", icon = Icons.Filled.Terminal, accent = RedBoxStatusOnline) {
                             ToggleRow(
                                 title = "Multi-threaded TCG",
-                                subtitle = "Distribute emulation across Android CPU threads",
+                                subtitle = "Phân phối tác vụ giả lập trên các luồng CPU Android",
                                 checked = multiThreadedTcg,
                                 onCheckedChange = {
                                     multiThreadedTcg = it
@@ -1078,7 +1078,7 @@ fun EditVMScreen(
 
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 8.dp))
 
-                            Text("TCG Translation Cache Size:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Dung lượng bộ đệm dịch TCG:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                                 listOf("128 MB", "256 MB", "512 MB", "1024 MB", "2048 MB").forEach { cache ->
@@ -1097,8 +1097,8 @@ fun EditVMScreen(
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 8.dp))
 
                             ToggleRow(
-                                title = "Urgent Thread Priority",
-                                subtitle = "Prioritize QEMU CPU thread over background Android tasks",
+                                title = "Ưu tiên luồng xử lý",
+                                subtitle = "Ưu tiên luồng CPU QEMU hơn các tác vụ nền Android",
                                 checked = highPriority,
                                 onCheckedChange = { highPriority = it }
                             )
@@ -1106,8 +1106,8 @@ fun EditVMScreen(
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 8.dp))
 
                             ToggleRow(
-                                title = "Disable HPET Timer (Faster TCG)",
-                                subtitle = "Removes costly HPET MMIO exits on Windows guests (-machine ...,hpet=off)",
+                                title = "Tắt bộ định thời HPET (TCG nhanh hơn)",
+                                subtitle = "Giảm các lần thoát MMIO HPET tốn tài nguyên trên Windows (-machine ...,hpet=off)",
                                 checked = disableHpet,
                                 onCheckedChange = { disableHpet = it; performancePreset = "Custom" }
                             )
@@ -1115,8 +1115,8 @@ fun EditVMScreen(
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 8.dp))
 
                             ToggleRow(
-                                title = "Big.LITTLE Core Pinning + ADPF",
-                                subtitle = "Pins QEMU onto Snapdragon/ARM64 performance cores & keeps clocks boosted",
+                                title = "Ghim luồng vào lõi mạnh + ADPF",
+                                subtitle = "Ưu tiên lõi hiệu năng Snapdragon/ARM64 cho QEMU và duy trì xung nhịp",
                                 checked = bigCorePinning,
                                 onCheckedChange = { bigCorePinning = it; performancePreset = "Custom" }
                             )
@@ -1124,8 +1124,8 @@ fun EditVMScreen(
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 8.dp))
 
                             ToggleRow(
-                                title = "Dedicated VirtIO Disk IOThread",
-                                subtitle = "Offloads VirtIO Block & VirtIO SCSI disk I/O off the main QEMU loop",
+                                title = "Luồng I/O riêng cho ổ đĩa VirtIO",
+                                subtitle = "Tách I/O của VirtIO Block và VirtIO SCSI khỏi vòng lặp QEMU chính",
                                 checked = virtioIoThread,
                                 onCheckedChange = { virtioIoThread = it; performancePreset = "Custom" }
                             )
@@ -1153,7 +1153,7 @@ fun EditVMScreen(
                                         Spacer(Modifier.width(12.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(diskImageName, color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                            Text("Attached Hard Drive", color = RedBoxTextSecondary, fontSize = 11.sp)
+                                            Text("Ổ cứng đã gắn", color = RedBoxTextSecondary, fontSize = 11.sp)
                                         }
                                         IconButton(onClick = {
                                             diskImage = ""
@@ -1175,7 +1175,7 @@ fun EditVMScreen(
                                 ) {
                                     Icon(Icons.Filled.Folder, null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("SELECT DISK", fontSize = 11.sp, fontWeight = FontWeight.Black)
+                                    Text("CHỌN Ổ ĐĨA", fontSize = 11.sp, fontWeight = FontWeight.Black)
                                 }
 
                                 OutlinedButton(
@@ -1186,7 +1186,7 @@ fun EditVMScreen(
                                 ) {
                                     Icon(Icons.Filled.Add, null, modifier = Modifier.size(16.dp), tint = RedBoxTextPrimary)
                                     Spacer(Modifier.width(6.dp))
-                                    Text("NEW DISK", fontSize = 11.sp, fontWeight = FontWeight.Black, color = RedBoxTextPrimary)
+                                    Text("Ổ ĐĨA MỚI", fontSize = 11.sp, fontWeight = FontWeight.Black, color = RedBoxTextPrimary)
                                 }
                             }
                         }
@@ -1242,7 +1242,7 @@ fun EditVMScreen(
 
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
 
-                            Text("Disk Cache Mode (v1.5):", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Chế độ bộ đệm ổ đĩa:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 SelectChip(
@@ -1286,7 +1286,7 @@ fun EditVMScreen(
                                         Spacer(Modifier.width(12.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(isoImageName, color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                            Text("Mounted Optical Disc", color = RedBoxTextSecondary, fontSize = 11.sp)
+                                            Text("Đĩa quang đã gắn", color = RedBoxTextSecondary, fontSize = 11.sp)
                                         }
                                         IconButton(onClick = {
                                             isoImage = ""
@@ -1307,7 +1307,7 @@ fun EditVMScreen(
                             ) {
                                 Icon(Icons.Filled.Folder, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text(if (isoImageName.isNotBlank()) "CHANGE ISO IMAGE" else "MOUNT ISO IMAGE", fontSize = 11.sp, fontWeight = FontWeight.Black)
+                                Text(if (isoImageName.isNotBlank()) "ĐỔI ẢNH ISO" else "GẮN ẢNH ISO", fontSize = 11.sp, fontWeight = FontWeight.Black)
                             }
                         }
 
@@ -1328,7 +1328,7 @@ fun EditVMScreen(
                                         Spacer(Modifier.width(12.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(driverIsoImageName, color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                            Text("VirtIO Driver Disc", color = RedBoxTextSecondary, fontSize = 11.sp)
+                                            Text("Đĩa trình điều khiển VirtIO", color = RedBoxTextSecondary, fontSize = 11.sp)
                                         }
                                         IconButton(onClick = {
                                             driverIsoImage = ""
@@ -1349,15 +1349,15 @@ fun EditVMScreen(
                             ) {
                                 Icon(Icons.Filled.Folder, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text(if (driverIsoImageName.isNotBlank()) "CHANGE DRIVER ISO" else "SELECT VIRTIO DRIVERS ISO", fontSize = 11.sp, fontWeight = FontWeight.Black)
+                                Text(if (driverIsoImageName.isNotBlank()) "ĐỔI ISO TRÌNH ĐIỀU KHIỂN" else "CHỌN ISO TRÌNH ĐIỀU KHIỂN VIRTIO", fontSize = 11.sp, fontWeight = FontWeight.Black)
                             }
                         }
 
                         // Shared Storage Options
                         EditSectionCard(title = "Host File Sharing & Second Drive", icon = Icons.Filled.Share, accent = RedBoxStatusOnline) {
                             ToggleRow(
-                                title = "RedBox Shared Folder (FAT)",
-                                subtitle = "Exports files from Android to a virtual FAT drive inside Windows",
+                                title = "Thư mục chia sẻ ORVEXA (FAT)",
+                                subtitle = "Xuất tệp từ Android sang ổ FAT ảo trong Windows",
                                 checked = sharedFolderEnabled,
                                 onCheckedChange = { sharedFolderEnabled = it }
                             )
@@ -1372,13 +1372,13 @@ fun EditVMScreen(
                                 ) {
                                     Icon(Icons.Filled.Add, null, modifier = Modifier.size(15.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("IMPORT FILE TO SHARED FOLDER", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Text("NHẬP TỆP VÀO THƯ MỤC CHIA SẺ", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
 
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
 
-                            Text("Secondary Hard Disk Image:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Ảnh ổ cứng phụ:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             if (sharedDiskImageName.isNotBlank()) {
                                 Text(sharedDiskImageName, color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -1392,12 +1392,12 @@ fun EditVMScreen(
                             ) {
                                 Icon(Icons.Filled.Storage, null, modifier = Modifier.size(15.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(if (sharedDiskImageName.isNotBlank()) "CHANGE SECONDARY DRIVE" else "ATTACH SECONDARY DRIVE", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(if (sharedDiskImageName.isNotBlank()) "ĐỔI Ổ ĐĨA PHỤ" else "GẮN Ổ ĐĨA PHỤ", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
 
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
 
-                            Text("Virtual USB Flash Drive (v1.5):", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Ổ USB ảo:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             if (usbDriveImageName.isNotBlank()) {
                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -1415,7 +1415,7 @@ fun EditVMScreen(
                             ) {
                                 Icon(Icons.Filled.Usb, null, modifier = Modifier.size(15.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(if (usbDriveImageName.isNotBlank()) "CHANGE USB FLASH DRIVE" else "ATTACH VIRTUAL USB DRIVE", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(if (usbDriveImageName.isNotBlank()) "ĐỔI Ổ USB" else "GẮN Ổ USB ẢO", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -1463,7 +1463,7 @@ fun EditVMScreen(
 
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
 
-                            Text("EDID Display Resolution (v1.5):", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Độ phân giải hiển thị EDID:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 listOf(
@@ -1484,7 +1484,7 @@ fun EditVMScreen(
                             }
 
                             Spacer(Modifier.height(10.dp))
-                            Text("Video RAM (VRAM):", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Bộ nhớ đồ họa (VRAM):", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 listOf(16, 32, 64).forEach { mb ->
@@ -1597,7 +1597,7 @@ fun EditVMScreen(
                     3 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         // Boot & Firmware
                         EditSectionCard(title = "Firmware & Boot Priority", icon = Icons.Filled.SettingsSuggest, accent = RedBoxAmber) {
-                            Text("Boot Priority Order:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Thứ tự khởi động:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 SelectChip(
@@ -1617,7 +1617,7 @@ fun EditVMScreen(
 
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
 
-                            Text("Firmware Mode:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Chế độ firmware:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 SelectChip(
@@ -1638,8 +1638,8 @@ fun EditVMScreen(
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
 
                             ToggleRow(
-                                title = "BIOS Boot Menu (v1.5)",
-                                subtitle = "Shows SeaBIOS Esc boot picker (-boot menu=on) to choose Disk, CD-ROM, or USB",
+                                title = "Menu khởi động BIOS:",
+                                subtitle = "Hiển thị menu SeaBIOS (Esc) để chọn ổ đĩa, CD-ROM hoặc USB",
                                 checked = bootMenu,
                                 onCheckedChange = { bootMenu = it }
                             )
@@ -1647,8 +1647,8 @@ fun EditVMScreen(
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 8.dp))
 
                             ToggleRow(
-                                title = "VirtIO Memory Balloon (v1.5)",
-                                subtitle = "Allows Linux/VirtIO guests to return unused RAM pages back to Android",
+                                title = "Bóng bộ nhớ VirtIO:",
+                                subtitle = "Cho phép hệ điều hành khách Linux/VirtIO trả lại RAM chưa dùng cho Android",
                                 checked = virtioBalloon,
                                 onCheckedChange = { virtioBalloon = it }
                             )
@@ -1657,15 +1657,15 @@ fun EditVMScreen(
                         // Network Interface Card
                         EditSectionCard(title = "Virtual Networking (NAT)", icon = Icons.Filled.Wifi, accent = RedBoxStatusOnline) {
                             ToggleRow(
-                                title = "Enable Network Adapter",
-                                subtitle = "User-mode SLIRP NAT connection sharing your device internet",
+                                title = "Bật bộ điều hợp mạng",
+                                subtitle = "Chia sẻ kết nối Internet của thiết bị qua SLIRP NAT",
                                 checked = networkEnabled,
                                 onCheckedChange = { networkEnabled = it }
                             )
 
                             if (networkEnabled) {
                                 Spacer(Modifier.height(10.dp))
-                                Text("Virtual NIC Device:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                                Text("Thiết bị mạng ảo:", fontSize = 11.sp, color = RedBoxTextSecondary)
                                 Spacer(Modifier.height(6.dp))
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
@@ -1695,7 +1695,7 @@ fun EditVMScreen(
                                 }
 
                                 HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
-                                Text("SLIRP Port Forwarding (hostfwd):", fontSize = 11.sp, color = RedBoxTextSecondary)
+                                Text("Chuyển tiếp cổng SLIRP (hostfwd):", fontSize = 11.sp, color = RedBoxTextSecondary)
                                 Spacer(Modifier.height(6.dp))
                                 OutlinedTextField(
                                     value = portForwards,
@@ -1712,13 +1712,13 @@ fun EditVMScreen(
                                     )
                                 )
                                 Spacer(Modifier.height(4.dp))
-                                Text("Format: proto:hostPort-guestPort (hostPort ≥ 1024). Comma-separated.", fontSize = 10.sp, color = RedBoxTextMuted)
+                                Text("Định dạng: giao_thức:cổng_máy_chủ-cổng_máy_khách (cổng máy chủ ≥ 1024), phân cách bằng dấu phẩy.", fontSize = 10.sp, color = RedBoxTextMuted)
                             }
                         }
 
                         // USB Controller & Touch Input
                         EditSectionCard(title = "USB Controller & Touch Input", icon = Icons.Filled.TouchApp, accent = RedBoxPurple) {
-                            Text("USB Host Controller:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Bộ điều khiển USB:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 SelectChip(
@@ -1746,17 +1746,17 @@ fun EditVMScreen(
 
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
 
-                            Text("Pointer Device:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Thiết bị con trỏ:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 SelectChip(
-                                    label = "Direct Touch + Trackpad",
+                                    label = "Cảm ứng trực tiếp + bàn di chuột",
                                     selected = pointerMode == "Tablet",
                                     modifier = Modifier.weight(1f),
                                     accent = RedBoxPurple
                                 ) { pointerMode = "Tablet" }
                                 SelectChip(
-                                    label = "Trackpad Only",
+                                    label = "Chỉ bàn di chuột",
                                     selected = pointerMode == "Mouse",
                                     modifier = Modifier.weight(1f),
                                     accent = RedBoxPurple
@@ -1769,7 +1769,7 @@ fun EditVMScreen(
                             OutlinedTextField(
                                 value = biosDate,
                                 onValueChange = { biosDate = it },
-                                label = { Text("Date (e.g. 2005-01-01 or Default)") },
+                                label = { Text("Ngày (ví dụ: 2005-01-01 hoặc Mặc định)") },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
@@ -1781,7 +1781,7 @@ fun EditVMScreen(
                                 )
                             )
                             Spacer(Modifier.height(4.dp))
-                            Text("Overrides the virtual clock. Helpful for installing legacy Windows versions.", fontSize = 10.sp, color = RedBoxTextMuted)
+                            Text("Ghi đè đồng hồ ảo, hữu ích khi cài các phiên bản Windows cũ.", fontSize = 10.sp, color = RedBoxTextMuted)
                         }
 
                         // Advanced QEMU Parameters
@@ -1789,7 +1789,7 @@ fun EditVMScreen(
                             OutlinedTextField(
                                 value = qemuParams,
                                 onValueChange = { qemuParams = it },
-                                label = { Text("Extra command line arguments (e.g. -usb -device ...)") },
+                                label = { Text("Tham số dòng lệnh bổ sung (ví dụ: -usb -device ...)") },
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -1802,7 +1802,7 @@ fun EditVMScreen(
                             if (qemuParams.isNotBlank()) {
                                 Spacer(Modifier.height(8.dp))
                                 TextButton(onClick = { qemuParams = "" }) {
-                                    Text("CLEAR ARGUMENTS", color = RedBoxCrimson, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                    Text("XÓA THAM SỐ", color = RedBoxCrimson, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                                 }
                             }
                         }

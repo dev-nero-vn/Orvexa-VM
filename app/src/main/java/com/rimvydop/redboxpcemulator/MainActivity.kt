@@ -352,7 +352,7 @@ internal object RedBoxVmJsonCodec {
 }
 
 
-private fun deleteOrvexaPrivateVmDisk(context: Context, vm: VMModel): Pair<Boolean, String> {
+private fun deleteOrvexaPrivateVmDisk(context: Context, vm: VMModel, otherVmDiskPaths: List<String>): Pair<Boolean, String> {
     val path = vm.diskImage.trim()
     if (path.isBlank()) {
         return true to "Đã xóa cấu hình máy ảo. Máy không có ổ đĩa riêng do ORVEXA tạo."
@@ -365,8 +365,14 @@ private fun deleteOrvexaPrivateVmDisk(context: Context, vm: VMModel): Pair<Boole
         val ownedRoot = java.io.File(context.filesDir, "vm-disks").canonicalFile
         val diskFile = java.io.File(path).canonicalFile
         val ownedPrefix = ownedRoot.path + java.io.File.separator
+        val isSharedByAnotherVm = otherVmDiskPaths.any { otherPath ->
+            try { otherPath.isNotBlank() && java.io.File(otherPath).canonicalFile == diskFile }
+            catch (_: Exception) { false }
+        }
 
-        if (!diskFile.path.startsWith(ownedPrefix)) {
+        if (isSharedByAnotherVm) {
+            true to "Đã xóa cấu hình máy ảo. Ổ đĩa được máy ảo khác dùng chung nên được giữ nguyên."
+        } else if (!diskFile.path.startsWith(ownedPrefix)) {
             true to "Đã xóa cấu hình máy ảo. Tệp ổ đĩa nằm ngoài vùng riêng của ORVEXA nên được giữ nguyên."
         } else if (diskFile.parentFile?.parentFile?.canonicalFile != ownedRoot) {
             false to "Không xóa được: đường dẫn ổ đĩa không nằm trong thư mục máy ảo riêng hợp lệ."
@@ -2947,7 +2953,7 @@ fun RedBoxApp(
                             ) {
                                 val vmBeingDeleted = savedVMs[selectedVMIndex]
                                 val deletedName = vmBeingDeleted.name
-                                val diskDeletion = deleteOrvexaPrivateVmDisk(context, vmBeingDeleted)
+                                val diskDeletion = deleteOrvexaPrivateVmDisk(context, vmBeingDeleted, savedVMs.filterIndexed { index, _ -> index != selectedVMIndex }.map { it.diskImage })
 
                                 if (!diskDeletion.first) {
                                     Toast.makeText(context, diskDeletion.second, Toast.LENGTH_LONG).show()
