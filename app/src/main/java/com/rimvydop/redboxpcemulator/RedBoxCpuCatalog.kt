@@ -397,6 +397,54 @@ object RedBoxOsPresetCatalog {
     )
 }
 
+/**
+ * Official bootable Android guest images that ORVEXA can download by itself.
+ * Checksums are pinned to the upstream download metadata; firmware is downloaded
+ * into app-private storage and is never copied into the APK or Git repository.
+ */
+data class AndroidGuestImageSpec(
+    val id: String,
+    val title: String,
+    val fileName: String,
+    val downloadUrl: String,
+    val sha256: String,
+    val minimumBytes: Long,
+    val estimatedBytes: Long,
+    val experimental: Boolean
+)
+
+object AndroidGuestImageCatalog {
+    private val images = listOf(
+        AndroidGuestImageSpec(
+            id = "android_x86_64_9",
+            title = "Android-x86 9.0-r2",
+            fileName = "android-x86_64-9.0-r2.iso",
+            downloadUrl = "https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download",
+            sha256 = "91cedb534ba095a0c9b3eceede4147967fd27beea9bba640776f787dc3555021",
+            minimumBytes = 900_000_000L,
+            estimatedBytes = 1_150_000_000L,
+            experimental = false
+        ),
+        AndroidGuestImageSpec(
+            id = "bliss_16_9_7",
+            title = "Bliss OS 16.9.7 (Android 13)",
+            fileName = "Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso",
+            downloadUrl = "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/FOSS/Generic/Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso/download",
+            sha256 = "735cb962ec6bd92b62eb82a812831a38d79a0dfdf12b7973d2d0f7ab001ba68e",
+            minimumBytes = 2_000_000_000L,
+            estimatedBytes = 2_600_000_000L,
+            experimental = true
+        )
+    )
+
+    val all: List<AndroidGuestImageSpec> = images.toList()
+
+    fun find(id: String): AndroidGuestImageSpec? = images.firstOrNull { it.id == id }
+
+    fun require(id: String): AndroidGuestImageSpec =
+        find(id) ?: throw IllegalArgumentException("Bộ cài Android chưa được tích hợp: $id")
+}
+
 data class SafeVmMemoryBudget(
     val effectiveRamMb: Int,
     val effectiveTcgCacheMb: Int,
