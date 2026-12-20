@@ -3087,7 +3087,7 @@ fun RedBoxApp(
                                 duplicateError = "Máy nguồn chưa có ổ đĩa hệ thống để sao chép."
                                 return@TextButton
                             }
-                            if (isVMRunning || (runningVMIndex == selectedVMIndex && qemuRuntimeStatus.contains("running", true))) {
+                            if (isVMRunning || runningVMIndex == selectedVMIndex) {
                                 duplicateError = "Hãy tắt máy nguồn trước khi nhân bản để tránh lỗi dữ liệu."
                                 return@TextButton
                             }
@@ -3147,7 +3147,7 @@ fun RedBoxApp(
                                     showDuplicateVMDialog = false
                                     showVMDetails = true
                                     RedBoxSupportLog.add(
-                                        "Cloned VM disk '\${sourceVm.name}' to '\$cleanName'; copied=\${copyResult.copiedBytes} bytes"
+                                        "Cloned VM disk '${sourceVm.name}' to '$cleanName'; copied=${copyResult.copiedBytes} bytes"
                                     )
                                     Toast.makeText(
                                         context,
