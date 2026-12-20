@@ -1,6 +1,9 @@
 name: Release build
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
 
 permissions:
