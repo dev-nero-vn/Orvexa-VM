@@ -28,7 +28,19 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run unit tests and build debug APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if ./gradlew --no-configuration-cache :app:testDebugUnitTest :app:assembleDebug; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle dependency/build retry $attempt/3 after transient network or Maven throttling."
+              sleep $((attempt * 15))
+            fi
+          done
+          echo "::error::Gradle tests/build failed after three attempts."
+          exit 1
 
       - name: Upload debug APK to artifacts
         uses: actions/upload-artifact@v4
