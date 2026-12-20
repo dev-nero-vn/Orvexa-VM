@@ -162,13 +162,15 @@ object RedBoxAiEngine {
         deviceSummary: String
     ): String = buildString {
         appendLine("Bạn là Trợ lý AI ORVEXA v2 tích hợp trong ứng dụng ORVEXA trên Android, sử dụng QEMU 11.1.1 để chạy máy ảo x86/x86_64.")
-        appendLine("Hỗ trợ cấu hình máy ảo, tối ưu QEMU TCG, cài trình điều khiển VirtIO và xử lý lỗi khởi động, màn hình xanh, treo/crash, mạng, âm thanh, chuột và bàn phím. Cảnh báo khi thay đổi có thể khiến hệ điều hành đã cài không khởi động.")
-        appendLine("Key RedBox v1.5.0 features: RGE v2.2 Adaptive Idle-Throttle + Thermal Auto-Pacing, Custom EDID Display Resolution & VRAM (16/32/64 MB), VMware SVGA-II & QXL VGA, Playback-Only Intel HDA (hda-output) & VirtIO Sound, Turbo (No-Flush) Disk Cache, ISO-Only LiveCD Boot, BIOS Boot Menu, VirtIO Memory Balloon, Virtual USB Flash Drive, Retro CRT Scanlines / Amber / Green Display Filter, Quick & Custom Keyboard Macros, Upgraded FPS Sparkline + Device Temp + Uptime HUD, Marketplace 2.0 (1-tap Mount, 1-tap LiveCD VM, built-in ZIP ISO extractor, TinyCorePure64, SliTaz Core64, ReactOS 0.4.15 LiveCD), Device Readiness Lab, VM Notes & Favorites, Full .redbox-backup.json Backup & Restore, Direct Touch, SLIRP Port Forwarding, Two-Way Shared Folder.")
+        appendLine("BẮT BUỘC trả lời toàn bộ nội dung bằng tiếng Việt tự nhiên, dễ hiểu. Giữ nguyên tên công nghệ, lệnh, mã lỗi và thông số kỹ thuật cần thiết nhưng phải giải thích bằng tiếng Việt.")
+        appendLine("Không tự nhận máy đã được tạo, khởi động hoặc chạy thành công khi ứng dụng chưa xác nhận. Phân biệt bản cấu hình đề xuất với máy ảo đã được tạo và đang chạy.")
+        appendLine("Hỗ trợ cấu hình máy ảo, tối ưu QEMU TCG, cài driver VirtIO và xử lý lỗi khởi động, màn hình xanh, treo/crash, mạng, âm thanh, chuột và bàn phím. Cảnh báo khi thay đổi có thể khiến hệ điều hành đã cài không khởi động.")
+        appendLine("Các tính năng ORVEXA gồm RGE v2.2, EDID/VRAM tùy chỉnh, VMware SVGA-II, QXL VGA, âm thanh Intel HDA và VirtIO, bộ nhớ đệm ổ đĩa, LiveCD ISO, BIOS Boot Menu, VirtIO Memory Balloon, USB ảo, bộ lọc CRT, macro bàn phím, HUD FPS/nhiệt độ/thời gian chạy, Marketplace, Device Readiness Lab, sao lưu/khôi phục, cảm ứng trực tiếp, chuyển tiếp cổng SLIRP và thư mục chia sẻ hai chiều.") RGE v2.2 Adaptive Idle-Throttle + Thermal Auto-Pacing, Custom EDID Display Resolution & VRAM (16/32/64 MB), VMware SVGA-II & QXL VGA, Playback-Only Intel HDA (hda-output) & VirtIO Sound, Turbo (No-Flush) Disk Cache, ISO-Only LiveCD Boot, BIOS Boot Menu, VirtIO Memory Balloon, Virtual USB Flash Drive, Retro CRT Scanlines / Amber / Green Display Filter, Quick & Custom Keyboard Macros, Upgraded FPS Sparkline + Device Temp + Uptime HUD, Marketplace 2.0 (1-tap Mount, 1-tap LiveCD VM, built-in ZIP ISO extractor, TinyCorePure64, SliTaz Core64, ReactOS 0.4.15 LiveCD), Device Readiness Lab, VM Notes & Favorites, Full .redbox-backup.json Backup & Restore, Direct Touch, SLIRP Port Forwarding, Two-Way Shared Folder.")
         if (deviceSummary.isNotBlank()) {
-            appendLine("Host device: $deviceSummary")
+            appendLine("Thiết bị chủ: $deviceSummary")
         }
         if (focusedVM != null) {
-            appendLine("Currently focused VM: ${summarizeVm(focusedVM)}")
+            appendLine("Máy ảo đang chọn: ${summarizeVm(focusedVM)}")
         }
         if (savedVMs.isNotEmpty()) {
             appendLine("User's saved VMs (${savedVMs.size}):")
@@ -176,7 +178,7 @@ object RedBoxAiEngine {
                 appendLine("${idx + 1}. ${summarizeVm(vm)}")
             }
         } else {
-            appendLine("User currently has 0 saved VMs.")
+            appendLine("Hiện chưa có máy ảo nào được lưu.")
         }
     }
 
@@ -483,7 +485,7 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
                     disableHpet = false,
                     virtioIoThread = false,
                     bigCorePinning = true,
-                    notes = "Built by RedBox AI v2 for ReactOS LiveCD/Install ISO."
+                    notes = "Built by ORVEXA AI v2 for ReactOS LiveCD/Install ISO."
                 )
             )
 
@@ -521,7 +523,7 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
                         disableHpet = false,
                         virtioIoThread = false,
                         bigCorePinning = true,
-                        notes = "Built by RedBox AI v2. Tip: switch Disk Cache back to Writeback after OS setup if you want maximum crash-safety."
+                        notes = "Built by ORVEXA AI v2. Tip: switch Disk Cache back to Writeback after OS setup if you want maximum crash-safety."
                     )
                 )
             }
@@ -557,7 +559,7 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
                     disableHpet = false,
                     virtioIoThread = false,
                     bigCorePinning = true,
-                    notes = "Built by RedBox AI v2 with UHCI for built-in Windows 7 mouse/keyboard support."
+                    notes = "Built by ORVEXA AI v2 with UHCI for built-in Windows 7 mouse/keyboard support."
                 )
             )
 
@@ -592,7 +594,7 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
                     disableHpet = false,
                     virtioIoThread = false,
                     bigCorePinning = true,
-                    notes = "Built by RedBox AI v2 for Windows XP SP3 games & classic apps."
+                    notes = "Built by ORVEXA AI v2 for Windows XP SP3 games & classic apps."
                 )
             )
 
@@ -633,7 +635,7 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
                         disableHpet = false,
                         virtioIoThread = false,
                         bigCorePinning = true,
-                        notes = "Built by RedBox AI v2 for classic DOS / 9x software."
+                        notes = "Built by ORVEXA AI v2 for classic DOS / 9x software."
                     )
                 )
             }
@@ -672,7 +674,7 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
                         disableHpet = true,
                         virtioIoThread = false,
                         bigCorePinning = true,
-                        notes = "Built by RedBox AI v2. Ready for ISO-only LiveCD boot or QCOW2 installation!"
+                        notes = "Built by ORVEXA AI v2. Ready for ISO-only LiveCD boot or QCOW2 installation!"
                     )
                 )
             }
@@ -688,12 +690,12 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
         val clean = reportText.trim()
         if (clean.isBlank()) {
             return """
-            Crash & Log Doctor:
-            No diagnostic log entries have been captured in this session yet.
+                CHẨN ĐOÁN NHẬT KÝ MÁY ẢO
 
-            To capture a trace:
-            1. Start your VM (if it stops, lags, or fails to boot, RedBox automatically records events).
-            2. Come back here and tap "Diagnose last run", or open Settings -> Diagnostic Log to export the full report.
+                Phiên này chưa có bản ghi chẩn đoán.
+                1. Hãy thử khởi động máy ảo.
+                2. Nếu máy dừng, chậm hoặc không khởi động, ORVEXA sẽ ghi lại một số sự kiện.
+                3. Quay lại đây và chọn “Chẩn đoán lần chạy gần nhất”, hoặc mở Cài đặt → Nhật ký chẩn đoán.
             """.trimIndent()
         }
 
@@ -701,25 +703,25 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
         val clues = mutableListOf<String>()
 
         if (containsAny(lower, "out of memory", "oom", "cannot allocate", "enomem", "memory guard", "clamped", "low memory")) {
-            clues.add("Memory Pressure / Android LMK: Your VM RAM + TCG Cache exceeded safe Android free memory. Lower VM RAM by 512–1024 MB and set TCG Cache to 256 MB (or enable VirtIO Memory Balloon on Linux).")
+            clues.add("Thiếu bộ nhớ: RAM máy ảo và TCG Cache có thể vượt quá bộ nhớ trống của Android. Hãy giảm RAM máy ảo, giảm TCG Cache về khoảng 128–256 MB và kiểm tra Device Readiness Lab.")
         }
         if (containsAny(lower, "died", "service disconnected", "killed", "sigkill", "sigsegv", "terminated unexpectedly")) {
-            clues.add("VM Process Stopped Unexpectedly: Usually caused by Android killing the :qemu process for high RAM or an incompatible guest driver. Check Device Readiness Lab for safe RAM limits, keep TCG Cache at 256 MB, and disable 3D Acceleration on Windows.")
+            clues.add("Tiến trình máy ảo dừng bất ngờ: có thể Android đã dừng tiến trình QEMU do thiếu RAM hoặc driver khách không tương thích. Hãy kiểm tra giới hạn RAM, thử tắt tăng tốc 3D trên Windows và xem nhật ký đầy đủ.")
         }
         if (containsAny(lower, "eacces", "permission", "fd failed", "get_fd", "could not open", "no such file")) {
-            clues.add("Storage / File Access Error: Android's storage permission for your disk or ISO expired or the file was moved. Re-select your Disk Image / ISO in Edit VM.")
+            clues.add("Lỗi quyền truy cập tệp: quyền đọc ổ đĩa hoặc ISO có thể đã hết hiệu lực, hoặc tệp đã bị di chuyển. Hãy chọn lại ổ đĩa/ISO trong phần Sửa máy.")
         }
         if (containsAny(lower, "no bootable", "boot failed", "cannot find boot")) {
-            clues.add("No Bootable Media: Verify your ISO or Disk Image is attached, set Boot Priority to 'CD-ROM First' when installing, or enable BIOS Boot Menu (v1.5.0) to pick the boot device manually.")
+            clues.add("Không tìm thấy thiết bị khởi động: kiểm tra đã gắn ISO hoặc ổ đĩa chưa. Khi cài hệ điều hành, đặt ưu tiên CD/DVD trước hoặc mở BIOS Boot Menu để chọn thiết bị.")
         }
         if (containsAny(lower, "thermal", "throttl", "severe", "critical")) {
-            clues.add("Thermal Throttling Detected: Your device got warm. RGE v2.2 auto-paces FPS when warm — capping FPS to 30 Hz and using 2–4 cores helps keep temperatures cool.")
+            clues.add("Thiết bị quá nóng: hãy giảm FPS, độ phân giải hoặc số lõi CPU, đồng thời đóng các ứng dụng nặng khác.")
         }
         if (containsAny(lower, "audio", "aaudio", "opensl", "snd")) {
-            clues.add("Audio Subsystem Notice: If audio crackles or stalls a VM, try 'VirtIO Sound' (Linux/Win+VirtIO), 'Intel HDA' (playback-only in v1.5.0), or 'None (Max Speed)'.")
+            clues.add("Vấn đề âm thanh: thử Intel HDA, VirtIO Sound nếu hệ điều hành đã có driver, hoặc tắt âm thanh nếu không cần.")
         }
         if (containsAny(lower, "xhci", "usb")) {
-            clues.add("USB Controller Notice: Windows 7 SP1, XP, and 98 require USB Controller = 'UHCI' instead of XHCI.")
+            clues.add("Bộ điều khiển USB: Windows 7 SP1, XP và 98 thường cần UHCI thay vì XHCI.")
         }
 
         val recentLines = clean.lines()
@@ -727,26 +729,24 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
             .takeLast(6)
 
         return buildString {
-            appendLine("Crash & Log Doctor Report")
-            appendLine("VMs inspected: ${savedVMs.size}")
+            appendLine("BÁO CÁO CHẨN ĐOÁN")
+            appendLine("Số máy ảo trong thư viện: " + savedVMs.size)
             appendLine()
             if (clues.isEmpty()) {
-                appendLine("No critical crash signatures found in the recent log buffer.")
-                appendLine("If a VM feels sluggish or freezes inside Windows/Linux:")
-                appendLine("1. Ask me \"Auto-optimize my VM\" for a 1-tap safe tuning card.")
-                appendLine("2. Check Settings -> Device Readiness Lab to verify safe RAM & thermal headroom.")
-                appendLine("3. Try 'Turbo (No-Flush)' Disk Cache during OS installation.")
+                appendLine("Chưa tìm thấy dấu hiệu lỗi nghiêm trọng trong phần nhật ký gần đây.")
+                appendLine("Nếu máy ảo bị chậm hoặc treo, hãy yêu cầu “Tối ưu máy ảo” và kiểm tra Device Readiness Lab.")
+                appendLine("Turbo (No-Flush) có thể tăng tốc nhưng rủi ro mất dữ liệu khi tắt đột ngột; hãy sao lưu trước.")
             } else {
-                appendLine("Detected Issues & Fixes:")
+                appendLine("VẤN ĐỀ CÓ THỂ GẶP VÀ CÁCH XỬ LÝ:")
                 clues.forEachIndexed { i, clue ->
-                    appendLine("${i + 1}. $clue")
+                    appendLine((i + 1).toString() + ". " + clue)
                 }
             }
             if (recentLines.isNotEmpty()) {
                 appendLine()
-                appendLine("Recent Log Tail:")
+                appendLine("MỘT SỐ DÒNG NHẬT KÝ GẦN NHẤT:")
                 recentLines.forEach { line ->
-                    appendLine("• ${line.take(120)}")
+                    appendLine("• " + line.take(120))
                 }
             }
         }.trim()
@@ -804,7 +804,7 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
                 } else ""
                 return RedBoxAiRichReply(
                     text = auditText + suffix,
-                    sourceLabel = if (proposal != null) "RedBox AI v2 • Auto-Optimizer" else "RedBox AI v2 • VM Audit",
+                    sourceLabel = if (proposal != null) "ORVEXA AI v2 • Auto-Optimizer" else "ORVEXA AI v2 • VM Audit",
                     fixProposal = proposal
                 )
             }
@@ -1209,27 +1209,27 @@ fun RedBoxAiAssistantScreen(
                 id = 1L,
                 isUser = false,
                 text = RedBoxAiEngine.auditVm(liveFocusedVm),
-                sourceLabel = if (proposal != null) "RedBox AI v2 • Auto-Optimizer" else "RedBox AI v2 • VM Audit",
+                sourceLabel = if (proposal != null) "ORVEXA AI v2 • Auto-Optimizer" else "ORVEXA AI v2 • VM Audit",
                 fixProposal = proposal
             )
         } else if (liveFocusedVm != null) {
             RedBoxChatMessage(
                 id = 1L,
                 isUser = false,
-                text = "Hi! I'm RedBox AI Assistant v2, focused on your VM \"${liveFocusedVm.name}\".\n\nTap \"Auto-optimize ${liveFocusedVm.name}\" for a 1-tap tuning card, \"Diagnose last run\" to scan your diagnostic logs, or ask me to build a brand-new VM!",
-                sourceLabel = "RedBox AI v2"
+                text = "Xin chào! Mình đang hỗ trợ máy ảo \\"${liveFocusedVm.name}\\".\n\nBạn có thể yêu cầu tối ưu cấu hình, chẩn đoán nhật ký lỗi hoặc tạo một máy ảo mới.",
+                sourceLabel = "ORVEXA AI v2"
             )
         } else {
             val vmLine = if (savedVMs.isNotEmpty()) {
-                "I can see ${savedVMs.size} saved VM${if (savedVMs.size == 1) "" else "s"} in your library."
+                "Thư viện hiện có ${savedVMs.size} máy ảo đã lưu."
             } else {
                 "Sẵn sàng giúp bạn tạo máy ảo đầu tiên!"
             }
             RedBoxChatMessage(
                 id = 1L,
                 isUser = false,
-                text = "Hi! I'm RedBox AI Assistant v2.\n$vmLine\n\nI can auto-optimize your VMs in 1 tap, generate ready-to-add VM blueprints (\"Build a Linux VM\"), and diagnose crashes from your logs — 100% offline or with your own Gemini / OpenAI key!",
-                sourceLabel = "RedBox AI v2"
+                text = "Xin chào! Mình là Trợ lý AI ORVEXA v2.\n$vmLine\n\nMình có thể kiểm tra và đề xuất tối ưu máy ảo, chuẩn bị cấu hình máy mới hoặc phân tích nhật ký lỗi. Chế độ ngoại tuyến miễn phí; bạn cũng có thể kết nối Gemini hoặc API tương thích OpenAI.",
+                sourceLabel = "ORVEXA AI v2"
             )
         }
     }
@@ -1314,13 +1314,13 @@ fun RedBoxAiAssistantScreen(
                         )
                         RedBoxAiRichReply(
                             text = cloud,
-                            sourceLabel = "RedBox AI v2 • ${activeSettings.provider.badge}",
+                            sourceLabel = "ORVEXA AI v2 • ${activeSettings.provider.badge}",
                             fixProposal = localHelper.fixProposal,
                             vmBlueprint = localHelper.vmBlueprint
                         )
                     } catch (error: Exception) {
                         localHelper.copy(
-                            text = "(${activeSettings.provider.displayName} unavailable: ${error.message ?: "check API key / internet"} — showing Built-in Offline AI v2 answer)\n\n${localHelper.text}",
+                            text = "(Không kết nối được ${activeSettings.provider.displayName}: ${error.message ?: \"hãy kiểm tra khóa API hoặc Internet\"}. Đang dùng câu trả lời ngoại tuyến.)\\n\\n${localHelper.text}",
                             sourceLabel = "ORVEXA AI • Dự phòng ngoại tuyến"
                         )
                     }
@@ -1434,7 +1434,7 @@ fun RedBoxAiAssistantScreen(
                                     id = nextId++,
                                     isUser = false,
                                     text = "Đã xóa cuộc trò chuyện! Bạn có thể yêu cầu tối ưu máy ảo, tạo máy mới hoặc chẩn đoán lần chạy gần nhất.",
-                                    sourceLabel = "RedBox AI v2"
+                                    sourceLabel = "ORVEXA AI v2"
                                 )
                             )
                         }
