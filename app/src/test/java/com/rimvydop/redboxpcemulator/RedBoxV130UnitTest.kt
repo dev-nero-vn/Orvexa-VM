@@ -56,8 +56,14 @@ class RedBoxV130UnitTest {
 
         items.forEach { item ->
             assertTrue("Expected HTTPS URL for ${item.id}", item.downloadUrl.startsWith("https://"))
-            assertTrue("Expected default reviews for ${item.id}", item.defaultReviews.isNotEmpty())
-            assertTrue("Expected positive download count for ${item.id}", item.baseDownloads > 0)
+            if (item.id == "android-x86-9-r2") {
+                // New official OS listing must not invent user reviews or download counts.
+                assertTrue("New Android ISO listing must start without reviews", item.defaultReviews.isEmpty())
+                assertEquals("New Android ISO listing must start at zero downloads", 0, item.baseDownloads)
+            } else {
+                assertTrue("Expected default reviews for ${item.id}", item.defaultReviews.isNotEmpty())
+                assertTrue("Expected positive download count for ${item.id}", item.baseDownloads > 0)
+            }
         }
 
         assertEquals("18.4K+", RedBoxMarketplaceCatalog.formatDownloadCount(18420))
