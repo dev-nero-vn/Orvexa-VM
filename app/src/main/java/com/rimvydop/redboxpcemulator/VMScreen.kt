@@ -114,6 +114,7 @@ fun VMScreen(
     rgeGuestHeight: Int = 0,
     batteryTempTenths: Int = 0,
     thermalStatus: Int = 0,
+    qemuRuntimeStatus: String = "",
     onChangePrimaryIso: () -> Unit = {},
     onEjectPrimaryIso: () -> Unit = {},
     onChangeDriverIso: () -> Unit = {},
@@ -1399,7 +1400,7 @@ fun VMScreen(
                                 )
 
                                 Text(
-                                    text = "${vm.name} • ĐANG CHẠY",
+                                    text = "${vm.name} • ${if (qemuRuntimeStatus.contains("khởi động", ignoreCase = true) || qemuRuntimeStatus.contains("starting", ignoreCase = true)) "ĐANG KHỞI ĐỘNG" else "ĐANG CHẠY"}",
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 11.sp,
