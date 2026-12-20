@@ -40,7 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rimvydop.redboxpcemulator.ui.theme.*
-import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.HủylationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -198,7 +198,7 @@ object RedBoxMarketplaceCatalog {
             baseRating = 4.8f,
             baseDownloads = 19540,
             shortSummary = "Classic open-source DOS operating system for retro games & apps",
-            description = "Official FreeDOS 1.3 LiveCD archive packed with classic DOS utilities, compilers, and retro games. Use RedBox Marketplace 2.0's built-in 1-tap Extract ISO button and boot instantly with Sound Blaster 16 audio!",
+            description = "Official FreeDOS 1.3 LiveCD archive packed with classic DOS utilities, compilers, and retro games. Use Chợ ứng dụng ORVEXA 2.0's built-in 1-tap Extract ISO button and boot instantly with Sound Blaster 16 audio!",
             highlights = listOf(
                 "Authentic DOS Environment",
                 "1-Tap Built-in ZIP Extractor",
@@ -225,7 +225,7 @@ object RedBoxMarketplaceCatalog {
             baseRating = 4.9f,
             baseDownloads = 14820,
             shortSummary = "Pure 64-bit 32 MB graphical Linux desktop that boots straight from ISO",
-            description = "The 64-bit x86_64 edition of TinyCore Linux with a fast FLTK desktop and modern 64-bit kernel. Download and tap 'Create Instant Live VM' to boot in seconds with zero hard disk image required!",
+            description = "The 64-bit x86_64 edition of TinyCore Linux with a fast FLTK desktop and modern 64-bit kernel. Download and tap 'Tạo máy ảo chạy trực tiếp' to boot in seconds with zero hard disk image required!",
             highlights = listOf(
                 "Pure x86_64 64-bit Desktop",
                 "Instant LiveCD Boot (No Disk)",
@@ -279,7 +279,7 @@ object RedBoxMarketplaceCatalog {
             baseRating = 4.7f,
             baseDownloads = 26410,
             shortSummary = "Open-source Windows-compatible OS — runs classic Win32 apps & EXE",
-            description = "ReactOS is a free, open-source operating system engineered for binary compatibility with Windows XP/2003 applications and drivers. Download, tap 'Extract Bootable ISO', and launch directly via 'Create Instant Live VM'!",
+            description = "ReactOS is a free, open-source operating system engineered for binary compatibility with Windows XP/2003 applications and drivers. Download, tap 'Extract Bootable ISO', and launch directly via 'Tạo máy ảo chạy trực tiếp'!",
             highlights = listOf(
                 "Free Windows-Compatible OS",
                 "1-Tap Built-in ZIP Extractor",
@@ -1106,7 +1106,7 @@ fun RedBoxVmsMarketplaceScreen(
                                         }
                                     }
                                 }
-                                if (!isActive) throw CancellationException()
+                                if (!isActive) throw HủylationException()
                             }
                         }
                     } finally {
@@ -1127,7 +1127,7 @@ fun RedBoxVmsMarketplaceScreen(
                 downloadedFilesVersion.intValue++
                 RedBoxSupportLog.add("Marketplace downloaded '${item.name}' (${item.fileName})")
                 Toast.makeText(context, "Downloaded ${item.name}", Toast.LENGTH_SHORT).show()
-            } catch (_: CancellationException) {
+            } catch (_: HủylationException) {
                 tempFile.delete()
                 downloadProgress.remove(item.id)
                 downloadStatusText.remove(item.id)
@@ -1255,7 +1255,7 @@ fun RedBoxVmsMarketplaceScreen(
                 statusText = downloadStatusText[activeItem.id],
                 onBack = { selectedItem = null },
                 onDownload = { startDownload(activeItem) },
-                onCancel = { cancelDownload(activeItem) },
+                onHủy = { cancelDownload(activeItem) },
                 onExtractIso = { extractIsoForItem(activeItem) },
                 onMountIsoOnVm = { vmIdx, asDriver ->
                     val f = isoFile
@@ -1320,7 +1320,7 @@ private fun MarketplaceDownloadsCleanerDialog(
                 Icon(Icons.Filled.CleaningServices, contentDescription = null, tint = RedBoxCyan)
                 Spacer(Modifier.width(8.dp))
                 Column {
-                    Text("Marketplace Storage", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary, fontSize = 17.sp)
+                    Text("Bộ nhớ tải xuống", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary, fontSize = 17.sp)
                     Text(
                         text = String.format(Locale.US, "%d file(s) • %.1f MB cached", allFiles.size, totalMb),
                         fontSize = 11.sp,
@@ -1332,7 +1332,7 @@ private fun MarketplaceDownloadsCleanerDialog(
         text = {
             if (allFiles.isEmpty()) {
                 Text(
-                    text = "No cached Marketplace downloads on this device.",
+                    text = "Thiết bị chưa lưu nội dung tải xuống nào.",
                     fontSize = 13.sp,
                     color = RedBoxTextSecondary
                 )
@@ -1404,13 +1404,13 @@ private fun MarketplaceDownloadsCleanerDialog(
                         Toast.makeText(context, "Cleared Marketplace cache", Toast.LENGTH_SHORT).show()
                     }
                 ) {
-                    Text("Clear All", color = RedBoxCrimson, fontWeight = FontWeight.Bold)
+                    Text("Xóa tất cả", color = RedBoxCrimson, fontWeight = FontWeight.Bold)
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = RedBoxTextSecondary)
+                Text("Đóng", color = RedBoxTextSecondary)
             }
         }
     )
@@ -1482,13 +1482,13 @@ private fun MarketplaceBrowseScreen(
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = "RedBox Marketplace 2.0",
+                            text = "Chợ ứng dụng ORVEXA 2.0",
                             fontSize = 19.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = RedBoxTextPrimary
                         )
                         Text(
-                            text = "Free OS • Drivers • Retro Games • Old Firefox • Apps",
+                            text = "Hệ điều hành miễn phí • Trình điều khiển • Trò chơi cổ điển • Trình duyệt • Ứng dụng",
                             fontSize = 11.sp,
                             color = RedBoxTextSecondary
                         )
@@ -1507,7 +1507,7 @@ private fun MarketplaceBrowseScreen(
                         border = BorderStroke(1.dp, playGreen.copy(alpha = 0.35f))
                     ) {
                         Text(
-                            text = "LIVE",
+                            text = "TRỰC TIẾP",
                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -1526,7 +1526,7 @@ private fun MarketplaceBrowseScreen(
                     singleLine = true,
                     placeholder = {
                         Text(
-                            text = "Search drivers, retro games, Firefox, apps...",
+                            text = "Tìm trình điều khiển, trò chơi, trình duyệt, ứng dụng...",
                             color = RedBoxTextMuted,
                             fontSize = 13.sp
                         )
@@ -1543,7 +1543,7 @@ private fun MarketplaceBrowseScreen(
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { onSearchChanged("") }) {
                                 Icon(
-                                    imageVector = Icons.Filled.Close,
+                                    imageVector = Icons.Filled.Đóng,
                                     contentDescription = "Clear",
                                     tint = RedBoxTextSecondary,
                                     modifier = Modifier.size(18.dp)
@@ -1639,7 +1639,7 @@ private fun MarketplaceBrowseScreen(
                                 color = playGreen.copy(alpha = 0.18f)
                             ) {
                                 Text(
-                                    text = "EDITOR'S CHOICE • RETRO ESSENTIAL",
+                                    text = "ĐỀ XUẤT • ỨNG DỤNG TIÊU BIỂU",
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.ExtraBold,
@@ -1707,7 +1707,7 @@ private fun MarketplaceBrowseScreen(
                             )
                             TextButton(onClick = { onCategorySelected(cat) }) {
                                 Text(
-                                    text = "See all →",
+                                    text = "Xem tất cả →",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = playGreen
@@ -1749,13 +1749,13 @@ private fun MarketplaceBrowseScreen(
                         )
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            text = "No matching programs found",
+                            text = "Không tìm thấy chương trình phù hợp",
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp,
                             color = RedBoxTextPrimary
                         )
                         Text(
-                            text = "Try searching for VirtIO, Freedoom, Firefox, or 7-Zip.",
+                            text = "Thử tìm VirtIO, Freedoom, Firefox hoặc 7-Zip.",
                             fontSize = 12.sp,
                             color = RedBoxTextSecondary
                         )
@@ -1969,7 +1969,7 @@ private fun MarketplaceDetailScreen(
     statusText: String?,
     onBack: () -> Unit,
     onDownload: () -> Unit,
-    onCancel: () -> Unit,
+    onHủy: () -> Unit,
     onExtractIso: () -> Unit,
     onMountIsoOnVm: (Int, Boolean) -> Unit,
     onCreateLiveVm: () -> Unit,
@@ -1991,7 +1991,7 @@ private fun MarketplaceDetailScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Album, contentDescription = null, tint = RedBoxCyan)
                     Spacer(Modifier.width(8.dp))
-                    Text("Mount ISO on VM", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary)
+                    Text("Gắn ISO vào máy ảo", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary)
                 }
             },
             text = {
@@ -2006,17 +2006,17 @@ private fun MarketplaceDetailScreen(
                         FilterChip(
                             selected = !mountAsDriverIso,
                             onClick = { mountAsDriverIso = false },
-                            label = { Text("Primary ISO (CD 1)", fontSize = 11.sp) }
+                            label = { Text("ISO chính (CD 1)", fontSize = 11.sp) }
                         )
                         FilterChip(
                             selected = mountAsDriverIso,
                             onClick = { mountAsDriverIso = true },
-                            label = { Text("Driver ISO (CD 2)", fontSize = 11.sp) }
+                            label = { Text("ISO trình điều khiển (CD 2)", fontSize = 11.sp) }
                         )
                     }
                     if (savedVMs.isEmpty()) {
                         Text(
-                            text = "No saved VMs yet. Use 'Create Instant Live VM' or create a VM first!",
+                            text = "Chưa có máy ảo nào. Hãy tạo máy ảo trước!",
                             fontSize = 12.sp,
                             color = RedBoxTextSecondary
                         )
@@ -2060,7 +2060,7 @@ private fun MarketplaceDetailScreen(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { showMountDialog = false }) {
-                    Text("Close", color = RedBoxTextSecondary)
+                    Text("Đóng", color = RedBoxTextSecondary)
                 }
             }
         )
@@ -2089,12 +2089,12 @@ private fun MarketplaceDetailScreen(
             onDismissRequest = { showWriteReviewDialog = false },
             containerColor = RedBoxSurface,
             title = {
-                Text("Rate ${item.name}", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary)
+                Text("Đánh giá ${item.name}", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        text = "Tap a star to rate your experience inside RedBox:",
+                        text = "Chạm vào số sao để đánh giá trải nghiệm ORVEXA:",
                         fontSize = 12.sp,
                         color = RedBoxTextSecondary
                     )
@@ -2116,7 +2116,7 @@ private fun MarketplaceDetailScreen(
                     OutlinedTextField(
                         value = draftComment,
                         onValueChange = { draftComment = it.take(300) },
-                        label = { Text("Describe your experience (optional)") },
+                        label = { Text("Mô tả trải nghiệm của bạn (không bắt buộc)") },
                         minLines = 3,
                         maxLines = 5,
                         modifier = Modifier.fillMaxWidth(),
@@ -2141,12 +2141,12 @@ private fun MarketplaceDetailScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = playGreen)
                 ) {
-                    Text("Post", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Đăng", color = Color.White, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showWriteReviewDialog = false }) {
-                    Text("Cancel", color = RedBoxTextSecondary)
+                    Text("Hủy", color = RedBoxTextSecondary)
                 }
             }
         )
@@ -2234,7 +2234,7 @@ private fun MarketplaceDetailScreen(
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = "Free  •  Verified for RedBox PC Emulator",
+                        text = "Miễn phí • Đã kiểm tra cho ORVEXA",
                         fontSize = 11.sp,
                         color = RedBoxTextMuted
                     )
@@ -2252,7 +2252,7 @@ private fun MarketplaceDetailScreen(
             ) {
                 PlayStatColumn(
                     top = String.format(Locale.US, "%.1f ★", computedRating),
-                    bottom = "${allReviews.size} reviews",
+                    bottom = "${allReviews.size} nhận xét",
                     modifier = Modifier.weight(1f)
                 )
                 PlayVerticalDivider()
@@ -2296,8 +2296,8 @@ private fun MarketplaceDetailScreen(
                                 color = RedBoxTextPrimary,
                                 modifier = Modifier.weight(1f)
                             )
-                            TextButton(onClick = onCancel) {
-                                Text("Cancel", color = RedBoxCrimson, fontWeight = FontWeight.Bold)
+                            TextButton(onClick = onHủy) {
+                                Text("Hủy", color = RedBoxCrimson, fontWeight = FontWeight.Bold)
                             }
                         }
                         if (progress >= 0f) {
@@ -2344,11 +2344,11 @@ private fun MarketplaceDetailScreen(
                                 color = Color.Black
                             )
                             Spacer(Modifier.width(10.dp))
-                            Text("Extracting Bootable ISO...", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("Đang giải nén ISO khởi động...", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         } else {
                             Icon(Icons.Filled.FolderZip, null, tint = Color.Black, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Extract Bootable ISO (1-Tap)", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("Giải nén ISO khởi động (một chạm)", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                     }
                     Spacer(Modifier.height(10.dp))
@@ -2367,7 +2367,7 @@ private fun MarketplaceDetailScreen(
                         ) {
                             Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Create Instant Live VM", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                            Text("Tạo máy ảo chạy trực tiếp", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                         }
                         Spacer(Modifier.height(8.dp))
                     }
@@ -2410,7 +2410,7 @@ private fun MarketplaceDetailScreen(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "Send to VM Shared Folder",
+                                text = "Gửi vào thư mục chia sẻ của máy ảo",
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp
@@ -2548,7 +2548,7 @@ private fun MarketplaceDetailScreen(
             // ABOUT THIS PROGRAM
             // ================================================================
             Text(
-                text = "About this program",
+                text = "Thông tin chương trình",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = RedBoxTextPrimary
@@ -2599,7 +2599,7 @@ private fun MarketplaceDetailScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Ratings and reviews",
+                    text = "Đánh giá và nhận xét",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = RedBoxTextPrimary,
@@ -2613,7 +2613,7 @@ private fun MarketplaceDetailScreen(
                 ) {
                     Icon(Icons.Filled.RateReview, null, tint = playGreen, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Write a review", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = playGreen)
+                    Text("Viết nhận xét", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = playGreen)
                 }
             }
 
@@ -2643,7 +2643,7 @@ private fun MarketplaceDetailScreen(
                     }
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        text = "${allReviews.size} reviews",
+                        text = "${allReviews.size} nhận xét",
                         fontSize = 11.sp,
                         color = RedBoxTextMuted
                     )
