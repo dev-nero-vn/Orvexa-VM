@@ -37,6 +37,7 @@ internal object VmDiskCloner {
         context: Context,
         sourcePath: String,
         destinationVmName: String,
+        sourceFileName: String = File(sourcePath).name,
         onProgress: (Int) -> Unit = {}
     ): Result {
         require(sourcePath.isNotBlank()) { "Máy nguồn chưa có ổ đĩa hệ thống để nhân bản." }
@@ -58,7 +59,11 @@ internal object VmDiskCloner {
                 .replace(Regex("[^A-Za-z0-9._-]"), "_")
                 .trim('_')
                 .ifBlank { "OrvexaClone" }
-            destination = File(folder, "$safeName.img")
+            val sourceExtension = File(sourceFileName).extension.lowercase()
+            val diskExtension = sourceExtension.takeIf {
+                it in setOf("img", "raw", "qcow", "qcow2", "vdi", "vhd", "vpc")
+            } ?: "img"
+            destination = File(folder, "$safeName.$diskExtension")
 
             val freeBytes = StatFs(root.absolutePath).availableBytes
             val requiredByAllocation = allocatedBytes + SAFETY_MARGIN_BYTES
