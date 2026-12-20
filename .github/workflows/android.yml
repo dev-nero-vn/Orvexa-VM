@@ -192,9 +192,11 @@ jobs:
                   print(client.recv(8192).decode(errors="replace"))
               except socket.timeout:
                   pass
-              # The second submenu item is "Live - No Hardware Acceleration".
-              client.sendall(b"sendkey down\n")
-              time.sleep(0.2)
+              # Submenu order: Vulkan (experimental), No Setup Wizard,
+              # then No Hardware Acceleration. Select the third row explicitly.
+              for _ in range(2):
+                  client.sendall(b"sendkey down\n")
+                  time.sleep(0.2)
               client.sendall(b"sendkey ret\n")
               time.sleep(90)
               client.sendall(f"screendump {vesa_screenshot}\n".encode())
