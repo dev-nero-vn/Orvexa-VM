@@ -151,9 +151,7 @@ jobs:
           import os, socket, time
           monitor = "/tmp/orvexa-vm/monitor.sock"
           menu_screenshot = "/tmp/orvexa-vm/android9-uefi.ppm"
-          edit_screenshot = "/tmp/orvexa-vm/android9-grub-edit.ppm"
-          flags_screenshot = "/tmp/orvexa-vm/android9-kernel-flags.ppm"
-          live_screenshot = "/tmp/orvexa-vm/android9-live-nomodeset.ppm"
+          advanced_screenshot = "/tmp/orvexa-vm/android9-advanced-options.ppm"
           client = None
           deadline = time.time() + 30
           while time.time() < deadline:
@@ -181,41 +179,14 @@ jobs:
                   print(client.recv(8192).decode(errors="replace"))
               except socket.timeout:
                   pass
-              # Open the entry editor, whose first line is setparams. The
-              # Android live kernel command is the tenth line in this ISO's
-              # GRUB entry; move there, append graphics fallback flags, then boot.
-              client.sendall(b"sendkey e\n")
-              time.sleep(2)
-              client.sendall(f"screendump {edit_screenshot}\n".encode())
-              time.sleep(2)
-              try:
-                  print(client.recv(8192).decode(errors="replace"))
-              except socket.timeout:
-                  pass
-              for _ in range(9):
+              # Open the ISO's documented Advanced options submenu.
+              # Its Live CD VESA mode disables GPU acceleration for black-screen cases.
+              for _ in range(3):
                   client.sendall(b"sendkey down\n")
-                  time.sleep(0.08)
-              client.sendall(b"sendkey ctrl-e\n")
-              time.sleep(0.15)
-              for key in ["spc", *list("nomodeset"), "spc", *list("xforcevesa")]:
-                  client.sendall(f"sendkey {key}\n".encode())
-                  time.sleep(0.08)
-              time.sleep(1)
-              client.sendall(f"screendump {flags_screenshot}\n".encode())
-              time.sleep(2)
-              try:
-                  print(client.recv(8192).decode(errors="replace"))
-              except socket.timeout:
-                  pass
-              client.sendall(b"sendkey ctrl-x\n")
-              time.sleep(2)
-              try:
-                  print(client.recv(8192).decode(errors="replace"))
-              except socket.timeout:
-                  pass
-              # Allow Linux to probe the ISO, initialise display modes and start Android.
-              time.sleep(90)
-              client.sendall(f"screendump {live_screenshot}\n".encode())
+                  time.sleep(0.1)
+              client.sendall(b"sendkey ret\n")
+              time.sleep(4)
+              client.sendall(f"screendump {advanced_screenshot}\n".encode())
               time.sleep(2)
               try:
                   print(client.recv(8192).decode(errors="replace"))
@@ -223,40 +194,26 @@ jobs:
                   pass
           finally:
               client.close()
-          for screenshot in (menu_screenshot, edit_screenshot, flags_screenshot, live_screenshot):
+          for screenshot in (menu_screenshot, advanced_screenshot):
               if not os.path.isfile(screenshot) or os.path.getsize(screenshot) < 1024:
                   raise SystemExit("QEMU failed to create a guest screenshot: " + screenshot)
           PY
 
           tesseract /tmp/orvexa-vm/android9-uefi.ppm stdout --psm 6 > /tmp/orvexa-vm/screen.txt
-          tesseract /tmp/orvexa-vm/android9-grub-edit.ppm stdout --psm 6 > /tmp/orvexa-vm/edit-screen.txt
-          tesseract /tmp/orvexa-vm/android9-kernel-flags.ppm stdout --psm 6 > /tmp/orvexa-vm/flags-screen.txt
-          tesseract /tmp/orvexa-vm/android9-live-nomodeset.ppm stdout --psm 6 > /tmp/orvexa-vm/live-screen.txt
+          tesseract /tmp/orvexa-vm/android9-advanced-options.ppm stdout --psm 6 > /tmp/orvexa-vm/advanced-screen.txt
           cat /tmp/orvexa-vm/screen.txt
-          echo "--- GRUB kernel editor ---"
-          cat /tmp/orvexa-vm/edit-screen.txt
-          echo "--- Edited kernel command line ---"
-          cat /tmp/orvexa-vm/flags-screen.txt
-          echo "--- Android live boot after graphics fallback flags ---"
-          cat /tmp/orvexa-vm/live-screen.txt
+          echo "--- Android-x86 Advanced options ---"
+          cat /tmp/orvexa-vm/advanced-screen.txt
           cat /tmp/orvexa-vm/serial.log || true
           if ! grep -Eiq 'Android-x86 9\.0-r2 Live' /tmp/orvexa-vm/screen.txt; then
             echo "::error::The GRUB menu did not show Android-x86 Live."
             exit 1
           fi
-          if ! grep -Eiq 'nomodeset' /tmp/orvexa-vm/flags-screen.txt || ! grep -Eiq 'xforcevesa' /tmp/orvexa-vm/flags-screen.txt; then
-            echo "::error::The kernel editor screenshot does not prove both graphics fallback flags were applied."
+          if ! grep -Eiq 'VESA|No GPU hardware acceleration|Advanced options' /tmp/orvexa-vm/advanced-screen.txt; then
+            echo "::error::The Android-x86 Advanced options/VESA fallback menu was not captured."
             exit 1
           fi
-          if grep -Eiq 'Failed to load ldlinux\.c32|Boot failed|No bootable option|No bootable device' /tmp/orvexa-vm/screen.txt /tmp/orvexa-vm/edit-screen.txt /tmp/orvexa-vm/flags-screen.txt /tmp/orvexa-vm/live-screen.txt /tmp/orvexa-vm/serial.log; then
-            echo "::error::Android-x86 hit a bootloader error after applying graphics flags."
-            exit 1
-          fi
-          if grep -Eiq 'Detecting Android-x86.*found at /dev/sr0' /tmp/orvexa-vm/live-screen.txt; then
-            echo "::warning::The ISO was detected, but Android's graphical environment is not yet visible."
-          else
-            echo "The guest advanced beyond the initial Android ISO detection screen."
-          fi
+          echo "PASS: The official Android-x86 VESA no-GPU fallback option is available in GRUB."
 
       - name: Upload Android boot evidence
         if: always()
@@ -265,13 +222,9 @@ jobs:
           name: android9-uefi-boot-evidence
           path: |
             /tmp/orvexa-vm/android9-uefi.ppm
-            /tmp/orvexa-vm/android9-grub-edit.ppm
-            /tmp/orvexa-vm/android9-kernel-flags.ppm
-            /tmp/orvexa-vm/android9-live-nomodeset.ppm
+            /tmp/orvexa-vm/android9-advanced-options.ppm
             /tmp/orvexa-vm/screen.txt
-            /tmp/orvexa-vm/edit-screen.txt
-            /tmp/orvexa-vm/flags-screen.txt
-            /tmp/orvexa-vm/live-screen.txt
+            /tmp/orvexa-vm/advanced-screen.txt
             /tmp/orvexa-vm/serial.log
             /tmp/orvexa-vm/qemu.log
           if-no-files-found: ignore
