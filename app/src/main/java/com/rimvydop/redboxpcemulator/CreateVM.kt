@@ -396,7 +396,7 @@ fun CreateVMScreen(
     var soundCard by remember { mutableStateOf("Intel HDA") }
     var audioBackend by remember { mutableStateOf("Default") }
     var bootPriority by remember { mutableStateOf("CD/DVD ISO First") }
-    var firmwareMode by remember { mutableStateOf("Legacy BIOS") }
+    var firmwareMode by remember { mutableStateOf("UEFI (EDK2)") }
     var highPriority by remember { mutableStateOf(true) }
 
     // v1.4.2 Performance & Control options (safe crash-free defaults)
@@ -487,7 +487,7 @@ fun CreateVMScreen(
         soundCard = draft.soundCard
         audioBackend = draft.audioBackend
         bootPriority = draft.bootPriority
-        firmwareMode = draft.firmwareMode
+        firmwareMode = if (selectedOs.equals("Android", ignoreCase = true)) "UEFI (EDK2)" else draft.firmwareMode
         highPriority = draft.highPriority
         usbController = draft.usbController
         pointerMode = if (selectedOs.equals("Android", ignoreCase = true)) "Tablet" else "Mouse"
@@ -536,6 +536,8 @@ fun CreateVMScreen(
         multiThreadedTcg = preset.multiThreadedTcg
         machineType = preset.machineType
         diskInterface = preset.diskInterface
+        firmwareMode = if (preset.osCategory.equals("Android", ignoreCase = true)) "UEFI (EDK2)" else "Legacy BIOS"
+        bootPriority = "CD/DVD ISO First"
         displayAdapter = preset.displayAdapter
         soundCard = preset.soundCard
         networkAdapter = preset.networkAdapter
