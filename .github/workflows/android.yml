@@ -1,4 +1,4 @@
-name: Debug build
+name: Debug build and guest boot verification
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    name: Build for Android (debug)
+    name: Build APK and run unit tests
     runs-on: ubuntu-latest
 
     steps:
@@ -27,7 +27,7 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build debug APK
+      - name: Run unit tests and build debug APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug
 
       - name: Upload debug APK to artifacts
@@ -37,17 +37,41 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
 
   android9-iso-diagnostic:
-    name: Verify Android-x86 9 ISO and QEMU CD-ROM paths
+    name: Verify Android-x86 9 UEFI boot path
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
 
     steps:
-      - name: Install ISO inspection and QEMU tools
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Install QEMU, ISO inspection, screen capture and OCR tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y genisoimage qemu-system-x86
+          sudo apt-get install -y qemu-system-x86 genisoimage xvfb tesseract-ocr
 
-      - name: Download official Android-x86 9.0-r2 ISO with resumable retries
+      - name: Merge the exact firmware assets shipped in the Android app
+        run: |
+          set -euo pipefail
+          ./gradlew :app:mergeDebugAssets
+          code="$(find app/build/intermediates -type f -name 'edk2-x86_64-code.fd' -print -quit)"
+          vars="$(find app/build/intermediates -type f -name 'edk2-i386-vars.fd' -print -quit)"
+          test -n "$code" && test -s "$code"
+          test -n "$vars" && test -s "$vars"
+          cp "$code" ./orvexa-edk2-x86_64-code.fd
+          cp "$vars" ./orvexa-edk2-i386-vars.fd
+          stat -c '%n %s bytes' ./orvexa-edk2-x86_64-code.fd ./orvexa-edk2-i386-vars.fd
+
+      - name: Download and verify official Android-x86 9.0-r2 x86_64 ISO
         env:
           ISO_URL: https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download
           ISO_SHA256: f7eb8fc56f29ad5432335dc054183acf086c539f3990f0b6e9ff58bd6df4604e
@@ -72,78 +96,102 @@ jobs:
           echo "$ISO_SHA256  $file" | sha256sum --check
           stat -c 'Verified ISO size: %s bytes' "$file"
 
-      - name: Inspect ISO9660 bootloader files
+      - name: Verify the ISO has both UEFI and legacy boot files
         run: |
           set -euo pipefail
           isoinfo -R -f -i android-x86_64-9.0-r2.iso | tee iso-files.txt
           grep -Eiq '(^|/)ldlinux\.c32$' iso-files.txt
           grep -Eiq '(^|/)isolinux\.bin$' iso-files.txt
-          echo "Both required ISOLINUX files exist in the SHA-256 verified ISO."
+          grep -Eiq '(^|/)(BOOTX64\.EFI|bootx64\.efi)$' iso-files.txt
+          grep -Eiq '(^|/)grubx64\.efi$' iso-files.txt
+          echo "Verified: ISOLINUX files and x86_64 UEFI loader are present."
 
-      - name: Test direct-path IDE CD-ROM boot
+      - name: Boot the Android ISO through ORVEXA's inherited fd-set CD-ROM and bundled UEFI firmware
         run: |
-          set +e
-          timeout 40s qemu-system-x86_64 \
-            -machine pc,accel=tcg -m 1536 -smp 2 \
-            -drive file=android-x86_64-9.0-r2.iso,if=none,id=directiso,media=cdrom,format=raw,readonly=on \
-            -device ide-cd,drive=directiso,bus=ide.1,unit=0,bootindex=1 \
-            -boot menu=off -display none -serial stdio -monitor none -no-reboot -no-shutdown \
-            > direct-boot.log 2>&1
-          status=$?
-          cat direct-boot.log
-          if grep -Eiq 'Failed to load ldlinux\.c32|Boot failed' direct-boot.log; then
-            echo "::error::The official ISO fails with a normal direct-path IDE CD-ROM."
-            exit 1
-          fi
-          if [ "$status" -ne 124 ] && [ "$status" -ne 0 ]; then
-            echo "::error::Direct-path QEMU exited with status $status."
-            exit "$status"
-          fi
-          echo "Direct-path QEMU did not report the ISOLINUX module failure."
+          set -euo pipefail
+          mkdir -p /tmp/orvexa-vm
+          Xvfb :99 -screen 0 1280x800x24 -nolisten tcp >/tmp/orvexa-vm/xvfb.log 2>&1 &
+          xvfb_pid=$!
+          trap 'kill "$qemu_pid" "$xvfb_pid" 2>/dev/null || true' EXIT
+          export DISPLAY=:99
+          sleep 2
+          cp ./orvexa-edk2-i386-vars.fd ./orvexa-uefi-vars.fd
 
-      - name: Test ORVEXA-style inherited fd-set IDE CD-ROM boot
-        run: |
-          set +e
-          exec 9< android-x86_64-9.0-r2.iso
-          timeout 40s qemu-system-x86_64 \
-            -machine pc,accel=tcg -m 1536 -smp 2 \
+          exec 9< ./android-x86_64-9.0-r2.iso
+          qemu-system-x86_64 \
+            -machine pc,accel=tcg \
+            -m 1536 -smp 2 \
+            -drive if=pflash,format=raw,readonly=on,file=./orvexa-edk2-x86_64-code.fd \
+            -drive if=pflash,format=raw,file=./orvexa-uefi-vars.fd \
             -add-fd fd=9,set=2,opaque=orvexa-iso \
             -drive file=/dev/fdset/2,if=none,id=redboxiso,media=cdrom,format=raw,readonly=on \
             -device ide-cd,drive=redboxiso,bus=ide.1,unit=0,bootindex=1 \
-            -boot menu=off -display none -serial stdio -monitor none -no-reboot -no-shutdown \
-            > fdset-boot.log 2>&1
-          status=$?
-          cat fdset-boot.log
-          if grep -Eiq 'Failed to load ldlinux\.c32|Boot failed' fdset-boot.log; then
-            echo "::error::The ORVEXA-style fd-set CD-ROM reproduces the ISOLINUX module failure."
-            exit 1
-          fi
-          if [ "$status" -ne 124 ] && [ "$status" -ne 0 ]; then
-            echo "::error::FD-set QEMU exited with status $status."
-            exit "$status"
-          fi
-          echo "FD-set QEMU did not report the ISOLINUX module failure."
+            -boot menu=off \
+            -vga std -display sdl \
+            -monitor unix:/tmp/orvexa-vm/monitor.sock,server,nowait \
+            -serial file:/tmp/orvexa-vm/serial.log \
+            -no-reboot -no-shutdown \
+            >/tmp/orvexa-vm/qemu.log 2>&1 &
+          qemu_pid=$!
 
-      - name: Smoke-test Android-x86 9 with ORVEXA bundled EDK2 UEFI firmware
-        run: |
-          set +e
-          cp app/src/main/assets/pc-bios/edk2-i386-vars.fd uefi-vars.fd
-          timeout -k 5s 30s qemu-system-x86_64 \
-            -machine pc,accel=tcg -m 1536 -smp 2 \
-            -drive if=pflash,format=raw,readonly=on,file=app/src/main/assets/pc-bios/edk2-x86_64-code.fd \
-            -drive if=pflash,format=raw,file=uefi-vars.fd \
-            -drive file=android-x86_64-9.0-r2.iso,if=none,id=redboxiso,media=cdrom,format=raw,readonly=on \
-            -device ide-cd,drive=redboxiso,bus=ide.1,unit=0,bootindex=1 \
-            -boot menu=off -display none -serial stdio -monitor none -no-reboot -no-shutdown \
-            > uefi-boot.log 2>&1
-          status=$?
-          cat uefi-boot.log
-          if grep -Eiq 'Failed to load ldlinux\\.c32|Boot failed|No bootable option' uefi-boot.log; then
-            echo "::error::Android-x86 9 UEFI boot reported a bootloader failure."
+          python3 - <<'PY'
+          import os, socket, time
+          monitor = "/tmp/orvexa-vm/monitor.sock"
+          screenshot = "/tmp/orvexa-vm/android9-uefi.ppm"
+          client = None
+          deadline = time.time() + 30
+          while time.time() < deadline:
+              try:
+                  client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                  client.settimeout(3)
+                  client.connect(monitor)
+                  break
+              except OSError:
+                  if client:
+                      client.close()
+                  client = None
+                  time.sleep(0.5)
+          if client is None:
+              raise SystemExit("QEMU monitor did not become available")
+          try:
+              try:
+                  client.recv(4096)
+              except socket.timeout:
+                  pass
+              time.sleep(15)
+              client.sendall(f"screendump {screenshot}\n".encode())
+              time.sleep(2)
+              try:
+                  print(client.recv(8192).decode(errors="replace"))
+              except socket.timeout:
+                  pass
+          finally:
+              client.close()
+          if not os.path.isfile(screenshot) or os.path.getsize(screenshot) < 1024:
+              raise SystemExit("QEMU failed to create a guest screenshot")
+          PY
+
+          tesseract /tmp/orvexa-vm/android9-uefi.ppm stdout --psm 6 > /tmp/orvexa-vm/screen.txt
+          cat /tmp/orvexa-vm/screen.txt
+          cat /tmp/orvexa-vm/serial.log || true
+          if grep -Eiq 'Failed to load ldlinux\.c32|Boot failed|No bootable option|No bootable device' /tmp/orvexa-vm/screen.txt /tmp/orvexa-vm/serial.log; then
+            echo "::error::The Android guest reached a bootloader error in the UEFI smoke test."
             exit 1
           fi
-          if [ "$status" -ne 124 ] && [ "$status" -ne 0 ]; then
-            echo "::error::EDK2 UEFI QEMU exited with status $status."
-            exit "$status"
+          if ! grep -Eiq 'android|grub|live|install|debug mode' /tmp/orvexa-vm/screen.txt; then
+            echo "::error::The captured guest screen does not prove that the Android UEFI loader appeared."
+            exit 1
           fi
-          echo "ORVEXA-bundled EDK2 firmware initialized with the Android-x86 9 UEFI ISO attached."
+          echo "PASS: The Android x86_64 UEFI boot screen was captured through ORVEXA's fd-set CD-ROM path."
+
+      - name: Upload Android boot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android9-uefi-boot-evidence
+          path: |
+            /tmp/orvexa-vm/android9-uefi.ppm
+            /tmp/orvexa-vm/screen.txt
+            /tmp/orvexa-vm/serial.log
+            /tmp/orvexa-vm/qemu.log
+            if-no-files-found: ignore
