@@ -2210,6 +2210,28 @@ fun RedBoxApp(
 
     val ioScope = rememberCoroutineScope()
 
+    // Mandatory update gate: check the developer's signed GitHub Release on every app launch.
+    var requiredUpdate by remember { mutableStateOf<OrvexaUpdateInfo?>(null) }
+    var updateCheckMessage by remember { mutableStateOf<String?>(null) }
+    var updateDownloadBusy by remember { mutableStateOf(false) }
+    var updateDownloadProgress by remember { mutableIntStateOf(0) }
+    var updateApkPath by remember { mutableStateOf("") }
+    var updateError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        val checkResult = withContext(Dispatchers.IO) {
+            runCatching { OrvexaUpdateManager.checkForRequiredUpdate(context) }
+        }
+        checkResult.onSuccess { update ->
+            requiredUpdate = update
+            updateCheckMessage = null
+        }.onFailure { error ->
+            // No network / no published manifest must not lock out an otherwise working installation.
+            updateCheckMessage = error.message ?: "Chưa thể kiểm tra cập nhật."
+            Log.w("ORVEXAUpdate", "Could not check developer update", error)
+        }
+    }
+
     val primaryIsoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -2548,6 +2570,136 @@ fun RedBoxApp(
                     "RedBoxNavigation",
                     "System Back ignored on Home so RedBox stays open"
                 )
+            }
+        }
+    }
+
+    requiredUpdate?.let { update ->
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { },
+            properties = androidx.compose.ui.window.DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+                usePlatformDefaultWidth = false
+            )
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 24.dp, vertical = 28.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.SystemUpdate,
+                        contentDescription = null,
+                        modifier = Modifier.size(54.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(Modifier.height(22.dp))
+                    Text(
+                        "CẦN CẬP NHẬT ORVEXA",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Black,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "Phiên bản \${update.versionName} đã được nhà phát triển phát hành. " +
+                            "Phiên bản hiện tại không còn được hỗ trợ, vì vậy các chức năng máy ảo sẽ khóa cho đến khi cập nhật.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center
+                    )
+                    if (update.releaseNotes.isNotBlank()) {
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            update.releaseNotes,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 7,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Start
+                        )
+                    }
+                    if (updateDownloadBusy) {
+                        Spacer(Modifier.height(24.dp))
+                        Text(
+                            "Đang tải bản cập nhật: $updateDownloadProgress%",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        androidx.compose.material3.LinearProgressIndicator(
+                            progress = { updateDownloadProgress / 100f },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    updateError?.let { message ->
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            message,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                    Spacer(Modifier.height(26.dp))
+                    Button(
+                        onClick = {
+                            if (updateDownloadBusy) return@Button
+                            ioScope.launch {
+                                updateError = null
+                                try {
+                                    val readyApk = if (updateApkPath.isNotBlank()) {
+                                        File(updateApkPath)
+                                    } else {
+                                        updateDownloadBusy = true
+                                        val downloaded = withContext(Dispatchers.IO) {
+                                            OrvexaUpdateManager.downloadAndVerify(context, update) { progress ->
+                                                Handler(Looper.getMainLooper()).post {
+                                                    updateDownloadProgress = progress
+                                                }
+                                            }
+                                        }
+                                        updateApkPath = downloaded.absolutePath
+                                        updateDownloadBusy = false
+                                        downloaded
+                                    }
+                                    val installerOpened = OrvexaUpdateManager.installOrRequestPermission(context, readyApk)
+                                    if (!installerOpened) {
+                                        updateError =
+                                            "Đã tải và kiểm tra APK. Hãy bật quyền “Cho phép cài ứng dụng từ nguồn này” cho ORVEXA, quay lại đây rồi nhấn Cài đặt."
+                                    }
+                                } catch (error: Exception) {
+                                    updateDownloadBusy = false
+                                    updateError = error.message ?: "Không thể cài đặt bản cập nhật."
+                                    Log.e("ORVEXAUpdate", "Mandatory update failed", error)
+                                }
+                            }
+                        },
+                        enabled = !updateDownloadBusy,
+                        modifier = Modifier.fillMaxWidth().height(54.dp)
+                    ) {
+                        Text(
+                            when {
+                                updateDownloadBusy -> "ĐANG TẢI…"
+                                updateApkPath.isNotBlank() -> "CÀI ĐẶT BẢN CẬP NHẬT"
+                                else -> "TẢI VÀ CẬP NHẬT"
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "APK được tải từ GitHub Release chính thức và kiểm tra SHA-256 trước khi mở trình cài đặt Android. Android vẫn yêu cầu xác nhận cài đặt.",
+                        style = MaterialTheme.typography.labelSmall,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
