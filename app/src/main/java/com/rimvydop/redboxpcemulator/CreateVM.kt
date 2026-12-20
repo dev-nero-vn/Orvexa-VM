@@ -1060,8 +1060,8 @@ fun CreateVMScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text("Tạo máy ảo", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 19.sp)
-                        Text("CHỌN HỆ ĐIỀU HÀNH  •  CHỌN PHIÊN BẢN  •  TẠO MÁY", color = secondaryText, fontSize = 10.sp)
+                        Text("Tạo máy", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                        Text("CHỌN THIẾT BỊ  •  CẤU HÌNH  •  KHỞI TẠO", color = secondaryText, fontSize = 10.sp, letterSpacing = 0.7.sp)
                     }
                 },
                 navigationIcon = {
@@ -1077,7 +1077,11 @@ fun CreateVMScreen(
             )
         },
         bottomBar = {
-            Surface(color = surface, shadowElevation = 12.dp) {
+            Surface(
+                color = surface,
+                shadowElevation = 16.dp,
+                border = androidx.compose.foundation.BorderStroke(1.dp, RedBoxCardBorder)
+            ) {
                 Button(
                     onClick = createVMAction,
                     enabled = storageBusyMessage == null,
@@ -1085,8 +1089,8 @@ fun CreateVMScreen(
                         .fillMaxWidth()
                         .navigationBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 12.dp)
-                        .height(54.dp),
-                    shape = RoundedCornerShape(16.dp),
+                        .height(56.dp),
+                    shape = RoundedCornerShape(18.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = red,
                         contentColor = Color.White,
@@ -1103,7 +1107,9 @@ fun CreateVMScreen(
                         Spacer(Modifier.width(10.dp))
                         Text(storageBusyMessage ?: "Đang chuẩn bị máy…", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     } else {
-                        Text("TẠO MÁY ẢO", fontWeight = FontWeight.Bold)
+                        Icon(Icons.Filled.Computer, contentDescription = null, modifier = Modifier.size(19.dp))
+                        Spacer(Modifier.width(9.dp))
+                        Text("TẠO MÁY ẢO", fontWeight = FontWeight.ExtraBold, letterSpacing = 0.6.sp)
                     }
                 }
             }
@@ -1116,69 +1122,125 @@ fun CreateVMScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Cloud-phone inspired hero. This changes presentation only; VM data and QEMU flow stay intact.
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(26.dp),
                 color = surface,
                 border = androidx.compose.foundation.BorderStroke(1.dp, RedBoxCardBorder)
             ) {
-                Row(
-                    modifier = Modifier.padding(18.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(
+                                listOf(
+                                    Color(0xFF263A70).copy(alpha = if (RedBoxIsDark) 0.72f else 0.22f),
+                                    Color(0xFF583E87).copy(alpha = if (RedBoxIsDark) 0.62f else 0.14f),
+                                    surface
+                                )
+                            )
+                        )
+                        .padding(19.dp)
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.redbox_logo),
-                        contentDescription = "Logo ORVEXA",
-                        modifier = Modifier.size(58.dp).clip(RoundedCornerShape(15.dp))
-                    )
-                    Spacer(Modifier.width(14.dp))
-                    Column {
-                        Text("ORVEXA VM STUDIO", color = red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        Text("Tạo máy ảo thật bằng QEMU", color = RedBoxTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("Chỉ cần chọn hệ điều hành và phiên bản máy.", color = secondaryText, fontSize = 12.sp)
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Image(
+                                painter = painterResource(id = R.drawable.redbox_logo),
+                                contentDescription = "Logo ORVEXA",
+                                modifier = Modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("ORVEXA VM", color = RedBoxTextPrimary, fontWeight = FontWeight.Black, fontSize = 19.sp, letterSpacing = 1.2.sp)
+                                Text("Không gian máy ảo của bạn", color = secondaryText, fontSize = 11.sp)
+                            }
+                            Surface(shape = RoundedCornerShape(50), color = Color(0xFF347D64).copy(alpha = 0.18f)) {
+                                Text("VM STUDIO", modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp), color = Color(0xFF48B98A), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.6.sp)
+                            }
+                        }
+                        Text(
+                            "Chọn máy phù hợp",
+                            color = RedBoxTextPrimary,
+                            fontWeight = FontWeight.Black,
+                            fontSize = 26.sp,
+                            letterSpacing = (-0.5).sp
+                        )
+                        Text(
+                            "Chọn hệ điều hành, phiên bản và tài nguyên. ORVEXA sẽ kiểm tra cấu hình trước khi khởi tạo.",
+                            color = secondaryText,
+                            fontSize = 12.sp,
+                            lineHeight = 18.sp
+                        )
                     }
                 }
             }
 
-            Text("1. CHỌN HỆ ĐIỀU HÀNH", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf("Android", "Windows", "Linux").forEach { os ->
-                    RedBoxOsTile(
-                        name = os,
-                        selected = selectedOs == os,
-                        accent = red,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        val firstPreset = RedBoxOsPresetCatalog.presets.firstOrNull {
-                            it.osCategory == os && it.id != "bliss_os_16_9_7"
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("01", color = Color(0xFF8394FF), fontSize = 11.sp, fontWeight = FontWeight.Black)
+                    Spacer(Modifier.width(9.dp))
+                    Text("HỆ ĐIỀU HÀNH", color = RedBoxTextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, letterSpacing = 0.8.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("CHỌN MỘT", color = secondaryText, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    listOf("Android", "Windows", "Linux").forEach { os ->
+                        val chosen = selectedOs == os
+                        val tint = when (os) {
+                            "Android" -> Color(0xFF3DDC84)
+                            "Windows" -> Color(0xFF48A6F8)
+                            else -> Color(0xFFB7A5FF)
                         }
-                        if (firstPreset != null) applyPreset(firstPreset)
+                        Surface(
+                            modifier = Modifier.weight(1f).height(104.dp).clickable {
+                                val firstPreset = RedBoxOsPresetCatalog.presets.firstOrNull {
+                                    it.osCategory == os && it.id != "bliss_os_16_9_7"
+                                }
+                                if (firstPreset != null) applyPreset(firstPreset)
+                            },
+                            shape = RoundedCornerShape(20.dp),
+                            color = if (chosen) tint.copy(alpha = if (RedBoxIsDark) 0.16f else 0.10f) else surface,
+                            border = androidx.compose.foundation.BorderStroke(if (chosen) 2.dp else 1.dp, if (chosen) tint else RedBoxCardBorder)
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxSize().padding(12.dp),
+                                verticalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                when (os) {
+                                    "Android" -> Image(painter = painterResource(id = R.drawable.redbox_android_logo), contentDescription = "Android", modifier = Modifier.size(31.dp))
+                                    "Windows" -> Image(painter = painterResource(id = R.drawable.redbox_windows_logo), contentDescription = "Windows", colorFilter = redBoxOsLogoColorFilter(R.drawable.redbox_windows_logo), modifier = Modifier.size(31.dp))
+                                    else -> Image(painter = painterResource(id = R.drawable.redbox_linux_logo), contentDescription = "Linux", colorFilter = redBoxOsLogoColorFilter(R.drawable.redbox_linux_logo), modifier = Modifier.size(31.dp))
+                                }
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(os, color = RedBoxTextPrimary, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f), maxLines = 1)
+                                    if (chosen) Icon(Icons.Filled.CheckCircle, contentDescription = "Đã chọn", tint = tint, modifier = Modifier.size(17.dp))
+                                }
+                            }
+                        }
                     }
                 }
             }
 
             Surface(
                 modifier = Modifier.fillMaxWidth().clickable { showIosInfoDialog = true },
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
                 color = surfaceVariant,
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDA9A36))
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDA9A36).copy(alpha = 0.65f))
             ) {
-                Row(
-                    modifier = Modifier.padding(13.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Computer, contentDescription = null, tint = Color(0xFFDA9A36), modifier = Modifier.size(25.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("iOS • Tương thích thử nghiệm", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("Chưa có bộ máy iOS chạy trực tiếp trên Android này. Chạm để xem mã nguồn và yêu cầu thật.", color = secondaryText, fontSize = 11.sp)
+                    Spacer(Modifier.width(11.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("iOS • Thông tin tương thích", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("Xem tình trạng mã nguồn và thiết bị hỗ trợ", color = secondaryText, fontSize = 10.sp)
                     }
-                    Text("CHI TIẾT", color = Color(0xFFDA9A36), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("XEM", color = Color(0xFFDA9A36), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
 
@@ -1210,126 +1272,193 @@ fun CreateVMScreen(
                 )
             }
 
-            Text("2. CHỌN PHIÊN BẢN / LOẠI MÁY", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-            val visiblePresets = RedBoxOsPresetCatalog.presets.filter {
-                it.osCategory == selectedOs && it.id != "bliss_os_16_9_7"
-            }
-            visiblePresets.forEach { preset ->
-                val isSelected = selectedPresetId == preset.id
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { applyPreset(preset) },
-                    shape = RoundedCornerShape(18.dp),
-                    color = if (isSelected) red.copy(alpha = 0.14f) else surface,
-                    border = androidx.compose.foundation.BorderStroke(
-                        if (isSelected) 2.dp else 1.dp,
-                        if (isSelected) red else RedBoxCardBorder
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier.padding(15.dp),
-                        verticalAlignment = Alignment.CenterVertically
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("02", color = Color(0xFF8394FF), fontSize = 11.sp, fontWeight = FontWeight.Black)
+                    Spacer(Modifier.width(9.dp))
+                    Text("CHỌN PHIÊN BẢN", color = RedBoxTextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, letterSpacing = 0.8.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("${RedBoxOsPresetCatalog.presets.count { it.osCategory == selectedOs && it.id != "bliss_os_16_9_7" }} MẪU", color = secondaryText, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+                val visiblePresets = RedBoxOsPresetCatalog.presets.filter {
+                    it.osCategory == selectedOs && it.id != "bliss_os_16_9_7"
+                }
+                visiblePresets.forEach { preset ->
+                    val isSelected = selectedPresetId == preset.id
+                    val osTint = when (selectedOs) {
+                        "Android" -> Color(0xFF3DDC84)
+                        "Windows" -> Color(0xFF48A6F8)
+                        else -> Color(0xFFB7A5FF)
+                    }
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().clickable { applyPreset(preset) },
+                        shape = RoundedCornerShape(22.dp),
+                        color = if (isSelected) osTint.copy(alpha = if (RedBoxIsDark) 0.13f else 0.08f) else surface,
+                        border = androidx.compose.foundation.BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected) osTint else RedBoxCardBorder)
                     ) {
-                        when (selectedOs) {
-                            "Android" -> Image(
-                                painter = painterResource(id = R.drawable.redbox_android_logo),
-                                contentDescription = null,
-                                modifier = Modifier.size(38.dp)
-                            )
-                            "Windows" -> Image(
-                                painter = painterResource(id = R.drawable.redbox_windows_logo),
-                                contentDescription = null,
-                                colorFilter = redBoxOsLogoColorFilter(R.drawable.redbox_windows_logo),
-                                modifier = Modifier.size(38.dp)
-                            )
-                            else -> Image(
-                                painter = painterResource(id = R.drawable.redbox_linux_logo),
-                                contentDescription = null,
-                                colorFilter = redBoxOsLogoColorFilter(R.drawable.redbox_linux_logo),
-                                modifier = Modifier.size(38.dp)
-                            )
+                        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Surface(shape = RoundedCornerShape(16.dp), color = osTint.copy(alpha = 0.14f), modifier = Modifier.size(48.dp)) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    when (selectedOs) {
+                                        "Android" -> Image(painter = painterResource(id = R.drawable.redbox_android_logo), contentDescription = null, modifier = Modifier.size(27.dp))
+                                        "Windows" -> Image(painter = painterResource(id = R.drawable.redbox_windows_logo), contentDescription = null, colorFilter = redBoxOsLogoColorFilter(R.drawable.redbox_windows_logo), modifier = Modifier.size(27.dp))
+                                        else -> Image(painter = painterResource(id = R.drawable.redbox_linux_logo), contentDescription = null, colorFilter = redBoxOsLogoColorFilter(R.drawable.redbox_linux_logo), modifier = Modifier.size(27.dp))
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.width(13.dp))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(preset.title, color = RedBoxTextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                                    if (isSelected) {
+                                        Surface(shape = RoundedCornerShape(50), color = osTint.copy(alpha = 0.17f)) {
+                                            Text("ĐÃ CHỌN", modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp), color = osTint, fontWeight = FontWeight.Black, fontSize = 8.sp)
+                                        }
+                                    }
+                                }
+                                Text(preset.subtitle, color = secondaryText, fontSize = 10.sp, lineHeight = 15.sp)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    listOf(preset.ram, preset.cpuCores, preset.architecture).forEach { info ->
+                                        Surface(shape = RoundedCornerShape(8.dp), color = surfaceVariant) {
+                                            Text(info, modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp), color = secondaryText, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                                        }
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.width(5.dp))
+                            Icon(if (isSelected) Icons.Filled.CheckCircle else Icons.Filled.Computer, contentDescription = null, tint = if (isSelected) osTint else secondaryText, modifier = Modifier.size(21.dp))
                         }
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(preset.title, color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Spacer(Modifier.height(3.dp))
-                            Text(preset.subtitle, color = secondaryText, fontSize = 11.sp)
+                    }
+                }
+            }
+
+            // Use the existing RAM/CPU/disk dialogs and VM model. Only their entry points are redesigned.
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("03", color = Color(0xFF8394FF), fontSize = 11.sp, fontWeight = FontWeight.Black)
+                    Spacer(Modifier.width(9.dp))
+                    Text("TÙY CHỈNH MÁY", color = RedBoxTextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, letterSpacing = 0.8.sp)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
+                    listOf(
+                        Triple("RAM", ram, Icons.Filled.Memory),
+                        Triple("CPU", cpuCores, Icons.Filled.Settings),
+                        Triple("Ổ đĩa", if (diskImageName.isBlank()) "$newDiskSizeGb GB" else diskImageName, Icons.Filled.Storage)
+                    ).forEachIndexed { index, entry ->
+                        Surface(
+                            modifier = Modifier.weight(1f).height(94.dp).clickable {
+                                when (index) {
+                                    0 -> showRamOptions = true
+                                    1 -> showCpuOptions = true
+                                    else -> showCreateDiskDialog = true
+                                }
+                            },
+                            shape = RoundedCornerShape(18.dp),
+                            color = surface,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, RedBoxCardBorder)
+                        ) {
+                            Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                                Icon(entry.third, contentDescription = null, tint = Color(0xFF8394FF), modifier = Modifier.size(20.dp))
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(entry.first, color = secondaryText, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                    Text(entry.second, color = RedBoxTextPrimary, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
                         }
-                        if (isSelected) {
-                            Icon(Icons.Filled.CheckCircle, contentDescription = "Đã chọn", tint = red)
-                        }
+                    }
+                }
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clickable { showMachineOptions = true },
+                    shape = RoundedCornerShape(16.dp),
+                    color = surfaceVariant,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, RedBoxCardBorder)
+                ) {
+                    Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Settings, contentDescription = null, tint = secondaryText, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(9.dp))
+                        Text("Chipset và thiết bị nâng cao", color = RedBoxTextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text(machineType.uppercase(), color = Color(0xFF8394FF), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                     }
                 }
             }
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = surface,
                 border = androidx.compose.foundation.BorderStroke(1.dp, RedBoxCardBorder)
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("CẤU HÌNH ĐÃ CHỌN", color = red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text(vmName, color = RedBoxTextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text("RAM: $ram    •    CPU: $cpuCores", color = RedBoxTextPrimary, fontSize = 12.sp)
-                    Text("Kiến trúc: $architecture  •  Chipset: $machineType  •  Đĩa: $diskInterface", color = secondaryText, fontSize = 11.sp)
+                    Text("TÓM TẮT MÁY ẢO", color = Color(0xFF8394FF), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Text(vmName, color = RedBoxTextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                    Text("RAM $ram  •  $cpuCores  •  $architecture", color = RedBoxTextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Chipset $machineType  •  Ổ đĩa $diskInterface  •  $performancePreset", color = secondaryText, fontSize = 10.sp)
                 }
             }
 
-            if (selectedOs.equals("Android", ignoreCase = true)) {
+            if (selectedOs.equals("Android", ignoreCase = true) && selectedPresetId == "android_x86_64_9") {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = surfaceVariant,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF3AA879))
+                    shape = RoundedCornerShape(18.dp),
+                    color = Color(0xFF1D6A4B).copy(alpha = if (RedBoxIsDark) 0.22f else 0.10f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF3AA879).copy(alpha = 0.75f))
                 ) {
-                    Text(
-                        "Android-x86 9.0 Live khởi động trực tiếp từ ISO để bạn dùng thử. Dữ liệu trong phiên Live có thể không được giữ sau khi tắt máy. ORVEXA hiện chưa tự động cài Android vào ổ đĩa ảo, vì vậy đây chưa phải bản cài cố định.",
-                        modifier = Modifier.padding(14.dp),
-                        color = RedBoxTextPrimary,
-                        fontSize = 12.sp
-                    )
+                    Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Color(0xFF3AA879), modifier = Modifier.size(17.dp))
+                            Spacer(Modifier.width(7.dp))
+                            Text("BỘ CÀI TÍCH HỢP TRONG APP", color = Color(0xFF3AA879), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
+                        }
+                        Text("ORVEXA tự tải Android-x86 9.0, kiểm tra SHA-256 và lưu cache trong app. Bạn không cần tự tìm hay chọn file ISO.", color = RedBoxTextPrimary, fontSize = 11.sp, lineHeight = 17.sp)
+                        Text("Ảnh Live dùng để chạy thử; dữ liệu có thể không được giữ sau khi tắt máy cho tới khi cài vào ổ đĩa ảo.", color = secondaryText, fontSize = 10.sp, lineHeight = 15.sp)
+                    }
                 }
-            } else if (selectedOs.equals("Windows", ignoreCase = true) && isoImage.isBlank()) {
+            } else if (selectedOs.equals("Android", ignoreCase = true)) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(18.dp),
                     color = surfaceVariant,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDA9A36))
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDA9A36).copy(alpha = 0.65f))
                 ) {
-                    Text(
-                        "Windows cần bộ cài ISO để khởi động. ORVEXA sẽ không tạo máy trống gây lỗi “No bootable device”. Tích hợp tải bộ cài chính thức là phần còn cần hoàn thiện.",
-                        modifier = Modifier.padding(14.dp),
-                        color = RedBoxTextPrimary,
-                        fontSize = 12.sp
-                    )
+                    Text("Phiên bản Android này chưa có ảnh x86 bootable được ORVEXA xác minh. App sẽ không tự tạo máy rỗng hoặc gắn nhầm bộ cài.", modifier = Modifier.padding(14.dp), color = RedBoxTextPrimary, fontSize = 11.sp, lineHeight = 17.sp)
                 }
-            } else if (selectedOs.equals("Linux", ignoreCase = true) && isoImage.isBlank()) {
+            } else if ((selectedOs.equals("Windows", ignoreCase = true) || selectedOs.equals("Linux", ignoreCase = true)) && isoImage.isBlank()) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(18.dp),
                     color = surfaceVariant,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, RedBoxCardBorder)
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDA9A36).copy(alpha = 0.65f))
                 ) {
                     Text(
-                        "Linux cũng cần ảnh khởi động. Máy Linux chưa được tạo cho tới khi có bộ cài tương ứng.",
+                        "Kho bộ cài tự động cho hệ điều hành này chưa được tích hợp. ORVEXA sẽ không báo tạo thành công khi chưa có ảnh khởi động hợp lệ.",
                         modifier = Modifier.padding(14.dp),
                         color = RedBoxTextPrimary,
-                        fontSize = 12.sp
+                        fontSize = 11.sp,
+                        lineHeight = 17.sp
                     )
                 }
             }
 
             if (storageBusyMessage != null) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LinearProgressIndicator(
-                        progress = { (creationProgressPercent ?: 0) / 100f },
-                        modifier = Modifier.fillMaxWidth(),
-                        color = red,
-                        trackColor = RedBoxDivider
-                    )
-                    Text(storageBusyMessage ?: "Đang chuẩn bị máy…", color = RedBoxTextPrimary, fontSize = 12.sp)
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = surface,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, RedBoxCardBorder)
+                ) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(modifier = Modifier.size(17.dp), strokeWidth = 2.dp, color = red)
+                            Spacer(Modifier.width(9.dp))
+                            Text(storageBusyMessage ?: "Đang chuẩn bị máy…", color = RedBoxTextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        LinearProgressIndicator(
+                            progress = { (creationProgressPercent ?: 0) / 100f },
+                            modifier = Modifier.fillMaxWidth(),
+                            color = red,
+                            trackColor = RedBoxDivider
+                        )
+                    }
                 }
             }
         }
