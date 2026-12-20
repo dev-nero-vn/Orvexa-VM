@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Computer
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.PlayArrow
@@ -58,6 +59,9 @@ fun RedBoxPremiumLibrary(
     onCreateVM: () -> Unit,
     onImportVM: () -> Unit = {},
     onToggleFavorite: (Int) -> Unit = {},
+    selectedVMIndex: Int = -1,
+    onSelectVM: (Int) -> Unit = {},
+    onDeleteVM: (Int) -> Unit = {},
     onVMClick: (Int) -> Unit
 ) {
     var filter by remember { mutableStateOf("All") }
@@ -453,12 +457,12 @@ fun RedBoxPremiumLibrary(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onVMClick(originalIndex) },
+                        .clickable { onSelectVM(originalIndex) },
                     shape = RoundedCornerShape(22.dp),
                     color = RedBoxSurface,
                     border = BorderStroke(
                         1.dp,
-                        if (running) RedBoxStatusOnline.copy(alpha = 0.4f) else RedBoxCardBorder
+                        if (selectedVMIndex == originalIndex) RedBoxCrimson else if (running) RedBoxStatusOnline.copy(alpha = 0.4f) else RedBoxCardBorder
                     ),
                     shadowElevation = if (RedBoxIsDark) 8.dp else 3.dp
                 ) {
@@ -555,7 +559,7 @@ fun RedBoxPremiumLibrary(
                                     )
                                     Spacer(Modifier.width(5.dp))
                                     Text(
-                                        text = if (running) "RUNNING" else "STANDBY",
+                                        text = if (running) "ĐANG CHẠY" else "ĐÃ TẮT",
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.Black,
                                         color = if (running) RedBoxStatusOnline else RedBoxTextSecondary
@@ -602,7 +606,7 @@ fun RedBoxPremiumLibrary(
                             if (vm.notes.isNotBlank()) {
                                 Spacer(Modifier.height(4.dp))
                                 Text(
-                                    text = "Note: ${vm.notes}",
+                                    text = "Ghi chú: ${vm.notes}",
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     fontSize = 11.sp,
@@ -622,13 +626,23 @@ fun RedBoxPremiumLibrary(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "TAP TO CONFIGURE",
+                                    text = if (selectedVMIndex == originalIndex) "ĐANG CHỌN MÁY NÀY" else "CHẠM ĐỂ CHỌN MÁY",
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
-                                    letterSpacing = 1.sp,
-                                    color = RedBoxTextMuted,
+                                    letterSpacing = 0.4.sp,
+                                    color = if (selectedVMIndex == originalIndex) RedBoxCrimson else RedBoxTextMuted,
                                     modifier = Modifier.weight(1f)
                                 )
+
+                                TextButton(
+                                    onClick = { onDeleteVM(originalIndex) },
+                                    enabled = !(isRunning && runningVMIndex == originalIndex),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                                ) {
+                                    Icon(Icons.Filled.Delete, contentDescription = "Xóa máy ảo", tint = Color(0xFFEF5350), modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(3.dp))
+                                    Text("Xóa", color = Color(0xFFEF5350), fontSize = 11.sp)
+                                }
 
                                 Button(
                                     onClick = { onVMClick(originalIndex) },
@@ -646,7 +660,7 @@ fun RedBoxPremiumLibrary(
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = if (running) "OPEN CONTROLS" else "LAUNCH",
+                                        text = if (running) "ĐIỀU KHIỂN" else "MỞ MÁY",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Black,
                                         color = Color.White
