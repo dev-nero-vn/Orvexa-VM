@@ -453,6 +453,11 @@ fun CreateVMScreen(
             "linux" in draftName || "ubuntu" in draftName || "debian" in draftName -> "Linux"
             else -> "Windows"
         }
+        selectedLinuxImageId = when {
+            "ubuntu" in draftName -> GuestOsImageCatalog.ubuntu26Server.id
+            "debian" in draftName -> GuestOsImageCatalog.debian13Netinst.id
+            else -> GuestOsImageCatalog.alpineVirtual.id
+        }
         vmName = draft.name
         architecture = draft.architecture
         ram = draft.ram
@@ -511,6 +516,16 @@ fun CreateVMScreen(
         }
         selectedPresetId = preset.id
         selectedOs = preset.osCategory
+        if (preset.osCategory.equals("Linux", ignoreCase = true)) {
+            val presetName = preset.title.lowercase(java.util.Locale.ROOT)
+            selectedLinuxImageId = when {
+                "ubuntu" in presetName -> GuestOsImageCatalog.ubuntu26Server.id
+                "debian" in presetName -> GuestOsImageCatalog.debian13Netinst.id
+                else -> GuestOsImageCatalog.alpineVirtual.id
+            }
+            isoImage = ""
+            isoImageName = ""
+        }
         vmName = "ORVEXA " + preset.title.substringBefore(" (")
         architecture = preset.architecture
         ram = preset.ram
