@@ -201,7 +201,7 @@ fun CreateVMScreen(
 ) {
     var vmName by remember { mutableStateOf("ORVEXA Android") }
     var architecture by remember { mutableStateOf("x86_64") }
-    var ram by remember { mutableStateOf("1024 MB") }
+    var ram by remember { mutableStateOf("1536 MB") }
     var cpuCores by remember { mutableStateOf("2 cores") }
 
     // Performance tuning
@@ -1277,7 +1277,21 @@ fun CreateVMScreen(
                 }
             }
 
-            if (selectedOs.equals("Windows", ignoreCase = true) && isoImage.isBlank()) {
+            if (selectedOs.equals("Android", ignoreCase = true)) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = surfaceVariant,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF3AA879))
+                ) {
+                    Text(
+                        "Android-x86 9.0 Live khởi động trực tiếp từ ISO để bạn dùng thử. Dữ liệu trong phiên Live có thể không được giữ sau khi tắt máy. ORVEXA hiện chưa tự động cài Android vào ổ đĩa ảo, vì vậy đây chưa phải bản cài cố định.",
+                        modifier = Modifier.padding(14.dp),
+                        color = RedBoxTextPrimary,
+                        fontSize = 12.sp
+                    )
+                }
+            } else if (selectedOs.equals("Windows", ignoreCase = true) && isoImage.isBlank()) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
