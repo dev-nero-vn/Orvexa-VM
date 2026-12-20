@@ -138,7 +138,10 @@ jobs:
           python3 - <<'PY'
           import os, socket, time
           monitor = "/tmp/orvexa-vm/monitor.sock"
-          screenshot = "/tmp/orvexa-vm/android9-uefi.ppm"
+          menu_screenshot = "/tmp/orvexa-vm/android9-uefi.ppm"
+            /tmp/orvexa-vm/android9-live.ppm
+          live_screenshot = "/tmp/orvexa-vm/android9-live.ppm"
+            /tmp/orvexa-vm/live-screen.txt
           client = None
           deadline = time.time() + 30
           while time.time() < deadline:
@@ -159,8 +162,21 @@ jobs:
                   client.recv(4096)
               except socket.timeout:
                   pass
-              time.sleep(15)
-              client.sendall(f"screendump {screenshot}\n".encode())
+              time.sleep(12)
+              client.sendall(f"screendump {menu_screenshot}\\n".encode())
+              time.sleep(2)
+              try:
+                  print(client.recv(8192).decode(errors="replace"))
+              except socket.timeout:
+                  pass
+              client.sendall(b"sendkey ret\\n")
+              time.sleep(1)
+              try:
+                  print(client.recv(8192).decode(errors="replace"))
+              except socket.timeout:
+                  pass
+              time.sleep(45)
+              client.sendall(f"screendump {live_screenshot}\\n".encode())
               time.sleep(2)
               try:
                   print(client.recv(8192).decode(errors="replace"))
@@ -168,22 +184,26 @@ jobs:
                   pass
           finally:
               client.close()
-          if not os.path.isfile(screenshot) or os.path.getsize(screenshot) < 1024:
-              raise SystemExit("QEMU failed to create a guest screenshot")
+          for screenshot in (menu_screenshot, live_screenshot):
+              if not os.path.isfile(screenshot) or os.path.getsize(screenshot) < 1024:
+                  raise SystemExit("QEMU failed to create a guest screenshot: " + screenshot)
           PY
 
           tesseract /tmp/orvexa-vm/android9-uefi.ppm stdout --psm 6 > /tmp/orvexa-vm/screen.txt
+          tesseract /tmp/orvexa-vm/android9-live.ppm stdout --psm 6 > /tmp/orvexa-vm/live-screen.txt
           cat /tmp/orvexa-vm/screen.txt
+          echo "--- Screen after selecting Android Live ---"
+          cat /tmp/orvexa-vm/live-screen.txt
           cat /tmp/orvexa-vm/serial.log || true
-          if grep -Eiq 'Failed to load ldlinux\.c32|Boot failed|No bootable option|No bootable device' /tmp/orvexa-vm/screen.txt /tmp/orvexa-vm/serial.log; then
+          if grep -Eiq 'Failed to load ldlinux\\.c32|Boot failed|No bootable option|No bootable device' /tmp/orvexa-vm/screen.txt /tmp/orvexa-vm/live-screen.txt /tmp/orvexa-vm/serial.log; then
             echo "::error::The Android guest reached a bootloader error in the UEFI smoke test."
             exit 1
           fi
-          if ! grep -Eiq 'android|grub|live|install|debug mode' /tmp/orvexa-vm/screen.txt; then
-            echo "::error::The captured guest screen does not prove that the Android UEFI loader appeared."
+          if ! grep -Eiq 'Android-x86 9\\.0-r2 Live' /tmp/orvexa-vm/screen.txt; then
+            echo "::error::The captured screen does not show the Android-x86 9 Live entry."
             exit 1
           fi
-          echo "PASS: The Android x86_64 UEFI boot screen was captured through ORVEXA's fd-set CD-ROM path."
+          echo "PASS: Android-x86 9 UEFI menu displayed and the Live entry was selected in QEMU."
 
       - name: Upload Android boot evidence
         if: always()
