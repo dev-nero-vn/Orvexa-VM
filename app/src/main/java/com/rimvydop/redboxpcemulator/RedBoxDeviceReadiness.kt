@@ -229,7 +229,7 @@ fun RedBoxDeviceReadinessDialog(
                 Icon(Icons.Default.Memory, contentDescription = null, tint = badgeColor)
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Device Readiness Lab", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary, fontSize = 17.sp)
+                    Text("Kiểm tra khả năng thiết bị", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary, fontSize = 17.sp)
                     Text(report.deviceModel, fontSize = 11.sp, color = RedBoxTextSecondary)
                 }
                 Surface(
@@ -298,7 +298,7 @@ fun RedBoxDeviceReadinessDialog(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = "Recommended VM Envelope",
+                            text = "Cấu hình máy ảo khuyến nghị",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = badgeColor
@@ -317,7 +317,7 @@ fun RedBoxDeviceReadinessDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = RedBoxCyan, fontWeight = FontWeight.Bold)
+                Text("Đóng", color = RedBoxCyan, fontWeight = FontWeight.Bold)
             }
         }
     )
