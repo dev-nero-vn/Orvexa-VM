@@ -139,9 +139,7 @@ jobs:
           import os, socket, time
           monitor = "/tmp/orvexa-vm/monitor.sock"
           menu_screenshot = "/tmp/orvexa-vm/android9-uefi.ppm"
-            /tmp/orvexa-vm/android9-live.ppm
           live_screenshot = "/tmp/orvexa-vm/android9-live.ppm"
-            /tmp/orvexa-vm/live-screen.txt
           client = None
           deadline = time.time() + 30
           while time.time() < deadline:
@@ -212,7 +210,9 @@ jobs:
           name: android9-uefi-boot-evidence
           path: |
             /tmp/orvexa-vm/android9-uefi.ppm
+            /tmp/orvexa-vm/android9-live.ppm
             /tmp/orvexa-vm/screen.txt
+            /tmp/orvexa-vm/live-screen.txt
             /tmp/orvexa-vm/serial.log
             /tmp/orvexa-vm/qemu.log
           if-no-files-found: ignore
