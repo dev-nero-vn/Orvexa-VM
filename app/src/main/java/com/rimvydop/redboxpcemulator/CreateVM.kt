@@ -97,17 +97,22 @@ import java.io.File
  * Downloads and verifies the official Android-x86 9.0-r2 x86_64 live ISO.
  * The ISO is cached in app-private storage so later Android VMs can reuse it.
  */
-private fun ensureAndroidX86LiveIso(context: android.content.Context, onProgress: (Int) -> Unit = {}): File {
-    val expectedSha256 = "91cedb534ba095a0c9b3eceede4147967fd27beea9bba640776f787dc3555021"
-    val url = "https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download"
-    val minimumIsoBytes = 900_000_000L
-    val estimatedRequiredBytes = 1_150_000_000L
+private fun ensureAndroidGuestIso(
+    context: android.content.Context,
+    imageId: String,
+    onProgress: (Int) -> Unit = {}
+): File {
+    val imageSpec = AndroidGuestImageCatalog.require(imageId)
+    val expectedSha256 = imageSpec.sha256
+    val url = imageSpec.downloadUrl
+    val minimumIsoBytes = imageSpec.minimumBytes
+    val estimatedRequiredBytes = imageSpec.estimatedBytes
     val directory = File(context.filesDir, "os-images")
     if (!directory.exists() && !directory.mkdirs()) {
         throw java.io.IOException("Không thể tạo thư mục lưu bộ cài Android.")
     }
 
-    val target = File(directory, "android-x86_64-9.0-r2.iso")
+    val target = File(directory, imageSpec.fileName)
     val partial = File(directory, target.name + ".part")
     val metadataFile = File(directory, target.name + ".part.properties")
 
@@ -207,7 +212,7 @@ private fun ensureAndroidX86LiveIso(context: android.content.Context, onProgress
             if (response != java.net.HttpURLConnection.HTTP_OK &&
                 response != java.net.HttpURLConnection.HTTP_PARTIAL
             ) {
-                throw java.io.IOException("Máy chủ tải Android trả về HTTP " + response + ".")
+                throw java.io.IOException("Máy chủ tải " + imageSpec.title + " trả về HTTP " + response + ".")
             }
 
             val contentRange = connection.getHeaderField("Content-Range").orEmpty()
@@ -248,7 +253,7 @@ private fun ensureAndroidX86LiveIso(context: android.content.Context, onProgress
             if (responseLastModified.isNotBlank()) metadata.setProperty("lastModified", responseLastModified)
             if (totalBytes > 0L) metadata.setProperty("totalBytes", totalBytes.toString())
             try {
-                metadataFile.outputStream().use { metadata.store(it, "ORVEXA resumable Android-x86 download") }
+                metadataFile.outputStream().use { metadata.store(it, "ORVEXA resumable " + imageSpec.title + " download") }
             } catch (_: Exception) {
                 // SHA-256 still protects the final file if metadata cannot be persisted.
             }
@@ -303,7 +308,7 @@ private fun ensureAndroidX86LiveIso(context: android.content.Context, onProgress
                 )
             }
             if (downloaded < minimumIsoBytes) {
-                throw java.io.IOException("Máy chủ gửi về file không đầy đủ (" + downloaded + " bytes).")
+                throw java.io.IOException("Máy chủ gửi về bộ cài không đầy đủ (" + downloaded + " bytes).")
             }
 
             val actualSha256 = digest.digest().joinToString("") { byte -> "%02x".format(byte) }
@@ -333,7 +338,7 @@ private fun ensureAndroidX86LiveIso(context: android.content.Context, onProgress
     }
 
     throw java.io.IOException(
-        "Không thể tải xong Android-x86 sau nhiều lần thử. ORVEXA đã giữ file tạm; nhấn Tạo máy lần nữa để tiếp tục tải.",
+        "Không thể tải xong " + imageSpec.title + " sau nhiều lần thử. ORVEXA đã giữ file tạm; nhấn Tạo máy lần nữa để tiếp tục tải.",
         lastError
     )
 }
