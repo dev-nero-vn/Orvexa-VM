@@ -2827,7 +2827,7 @@ fun RedBoxApp(
                             showDuplicateVMDialog = false
                         }
                     ) {
-                        Text("Cancel")
+                        Text("Hủy")
                     }
                 }
             )
@@ -2839,7 +2839,7 @@ fun RedBoxApp(
                     showDeleteVMConfirmation = false
                 },
                 title = {
-                    Text("Delete virtual machine?")
+                    Text("Xóa máy ảo này?")
                 },
                 text = {
                     Text(
@@ -2900,7 +2900,7 @@ fun RedBoxApp(
                         }
                     ) {
                         Text(
-                            text = "Delete",
+                            text = "Xóa máy",
                             color = Color(0xFFEF5350)
                         )
                     }
