@@ -1442,7 +1442,7 @@ fun RedBoxAiAssistantScreen(
                                 RedBoxChatMessage(
                                     id = nextId++,
                                     isUser = false,
-                                    text = "Chat cleared! Ask me to auto-optimize a VM, build a new PC, or diagnose your last run.",
+                                    text = "Đã xóa cuộc trò chuyện! Bạn có thể yêu cầu tối ưu máy ảo, tạo máy mới hoặc chẩn đoán lần chạy gần nhất.",
                                     sourceLabel = "RedBox AI v2"
                                 )
                             )
@@ -1490,7 +1490,7 @@ fun RedBoxAiAssistantScreen(
                         Spacer(Modifier.width(8.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "VM Context: ${liveFocusedVm.name}",
+                                text = "Ngữ cảnh máy ảo: ${liveFocusedVm.name}",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = RedBoxTextPrimary,
@@ -1736,7 +1736,7 @@ private fun ChatMessageBubble(
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = "1-Tap Safe Fixes (${proposal.changes.size})",
+                                    text = "Sửa lỗi an toàn (${proposal.changes.size})",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = RedBoxTextPrimary

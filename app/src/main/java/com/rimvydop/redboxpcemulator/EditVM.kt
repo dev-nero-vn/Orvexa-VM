@@ -869,7 +869,7 @@ fun EditVMScreen(
                     // --------------------------------------------------------
                     0 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         // CPU Cores Quick Selector
-                        EditSectionCard(title = "CPU Core Allocation", icon = Icons.Filled.Tune, accent = RedBoxCyan) {
+                        EditSectionCard(title = "Phân bổ lõi CPU", icon = Icons.Filled.Tune, accent = RedBoxCyan) {
                             Text(
                                 "Single-socket multi-core topology enabled (6 & 8 cores fully recognized by Windows + auto MTTCG boost):",
                                 fontSize = 11.sp,
@@ -899,7 +899,7 @@ fun EditVMScreen(
                         }
 
                         // Memory Allocation Card
-                        EditSectionCard(title = "RAM (Guest Memory)", icon = Icons.Filled.Memory, accent = RedBoxPurple) {
+                        EditSectionCard(title = "RAM (Bộ nhớ máy ảo)", icon = Icons.Filled.Memory, accent = RedBoxPurple) {
                             Text("RAM được cấp: $ram", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -925,7 +925,7 @@ fun EditVMScreen(
                         }
 
                         // Performance Preset
-                        EditSectionCard(title = "Performance Preset", icon = Icons.Filled.Speed, accent = RedBoxCrimson) {
+                        EditSectionCard(title = "Cấu hình hiệu năng", icon = Icons.Filled.Speed, accent = RedBoxCrimson) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                                 listOf("Compat", "Balanced", "Perf", "Turbo", "Custom").forEach { chipLabel ->
                                     val preset = when (chipLabel) {
@@ -989,7 +989,7 @@ fun EditVMScreen(
                         }
 
                         // CPU Model & Emulated Chipset
-                        EditSectionCard(title = "Emulated CPU Model (N270 & Above)", icon = Icons.Filled.Memory, accent = RedBoxCyan) {
+                        EditSectionCard(title = "Mẫu CPU giả lập (N270 trở lên)", icon = Icons.Filled.Memory, accent = RedBoxCyan) {
                             val selectedCpuSpec = RedBoxCpuCatalog.models.firstOrNull { it.id == cpuModel }
                             Text(
                                 text = selectedCpuSpec?.summary ?: "Mẫu đã chọn: $cpuModel",
@@ -1020,7 +1020,7 @@ fun EditVMScreen(
                         }
 
                         // Emulated PC Motherboard Chipset
-                        EditSectionCard(title = "PC Chipset Architecture", icon = Icons.Filled.Computer, accent = RedBoxAmber) {
+                        EditSectionCard(title = "Kiến trúc chipset PC", icon = Icons.Filled.Computer, accent = RedBoxAmber) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 SelectChip(
                                     label = "PC (i440FX)",
@@ -1065,7 +1065,7 @@ fun EditVMScreen(
                         }
 
                         // TCG Engine Tuning
-                        EditSectionCard(title = "TCG Engine Tuning", icon = Icons.Filled.Terminal, accent = RedBoxStatusOnline) {
+                        EditSectionCard(title = "Tùy chỉnh bộ máy TCG", icon = Icons.Filled.Terminal, accent = RedBoxStatusOnline) {
                             ToggleRow(
                                 title = "Multi-threaded TCG",
                                 subtitle = "Phân phối tác vụ giả lập trên các luồng CPU Android",
@@ -1137,7 +1137,7 @@ fun EditVMScreen(
                     // --------------------------------------------------------
                     1 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         // Main Hard Disk Card
-                        EditSectionCard(title = "Primary Virtual Disk", icon = Icons.Filled.Storage, accent = RedBoxAmber) {
+                        EditSectionCard(title = "Ổ đĩa ảo chính", icon = Icons.Filled.Storage, accent = RedBoxAmber) {
                             if (diskImageName.isNotBlank()) {
                                 Surface(
                                     color = Color(0x22FFA000),
@@ -1192,7 +1192,7 @@ fun EditVMScreen(
                         }
 
                         // Disk Interface Controller
-                        EditSectionCard(title = "Disk Controller Interface", icon = Icons.Filled.Tune, accent = RedBoxCyan) {
+                        EditSectionCard(title = "Giao tiếp bộ điều khiển ổ đĩa", icon = Icons.Filled.Tune, accent = RedBoxCyan) {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                     SelectChip(
@@ -1270,7 +1270,7 @@ fun EditVMScreen(
                         }
 
                         // Installation ISO Media (CD-ROM 1)
-                        EditSectionCard(title = "Installation ISO (CD-ROM 1)", icon = Icons.Filled.Album, accent = RedBoxPurple) {
+                        EditSectionCard(title = "ISO cài đặt (CD-ROM 1)", icon = Icons.Filled.Album, accent = RedBoxPurple) {
                             if (isoImageName.isNotBlank()) {
                                 Surface(
                                     color = Color(0x22B388FF),
@@ -1312,7 +1312,7 @@ fun EditVMScreen(
                         }
 
                         // Driver ISO (CD-ROM 2 / VirtIO Drivers)
-                        EditSectionCard(title = "VirtIO Driver ISO (CD-ROM 2)", icon = Icons.Filled.DeveloperBoard, accent = RedBoxCyan) {
+                        EditSectionCard(title = "ISO trình điều khiển VirtIO (CD-ROM 2)", icon = Icons.Filled.DeveloperBoard, accent = RedBoxCyan) {
                             if (driverIsoImageName.isNotBlank()) {
                                 Surface(
                                     color = RedBoxCyanGlow,
@@ -1354,7 +1354,7 @@ fun EditVMScreen(
                         }
 
                         // Shared Storage Options
-                        EditSectionCard(title = "Host File Sharing & Second Drive", icon = Icons.Filled.Share, accent = RedBoxStatusOnline) {
+                        EditSectionCard(title = "Chia sẻ tệp và ổ đĩa phụ", icon = Icons.Filled.Share, accent = RedBoxStatusOnline) {
                             ToggleRow(
                                 title = "Thư mục chia sẻ ORVEXA (FAT)",
                                 subtitle = "Xuất tệp từ Android sang ổ FAT ảo trong Windows",
@@ -1425,7 +1425,7 @@ fun EditVMScreen(
                     // --------------------------------------------------------
                     2 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         // Display Adapter Card
-                        EditSectionCard(title = "Emulated Graphics Adapter", icon = Icons.Filled.Tv, accent = RedBoxPurple) {
+                        EditSectionCard(title = "Bộ điều hợp đồ họa giả lập", icon = Icons.Filled.Tv, accent = RedBoxPurple) {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 listOf(
                                     listOf("Standard VGA", "Bochs Display"),
@@ -1500,8 +1500,8 @@ fun EditVMScreen(
                             if (displayAdapter == "VirtIO VGA") {
                                 HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
                                 ToggleRow(
-                                    title = "VirGL 3D Hardware Acceleration",
-                                    subtitle = "Routes OpenGL guest calls to the host Android GPU via libvirglrenderer",
+                                    title = "Tăng tốc đồ họa VirGL 3D",
+                                    subtitle = "Chuyển lệnh OpenGL của máy ảo tới GPU Android thông qua libvirglrenderer",
                                     checked = threeDAcceleration,
                                     onCheckedChange = { threeDAcceleration = it }
                                 )
@@ -1509,7 +1509,7 @@ fun EditVMScreen(
                         }
 
                         // Graphics Engine (Display Backend)
-                        EditSectionCard(title = "Graphics Engine (Display Backend)", icon = Icons.Filled.Tv, accent = RedBoxPurple) {
+                        EditSectionCard(title = "Bộ máy đồ họa (hệ thống hiển thị)", icon = Icons.Filled.Tv, accent = RedBoxPurple) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 SelectChip(
                                     label = "RGE v2.2 (Adaptive)",
@@ -1537,7 +1537,7 @@ fun EditVMScreen(
                         }
 
                         // Sound Card Card
-                        EditSectionCard(title = "Emulated Sound Card", icon = Icons.Filled.VolumeUp, accent = RedBoxCyan) {
+                        EditSectionCard(title = "Card âm thanh giả lập", icon = Icons.Filled.VolumeUp, accent = RedBoxCyan) {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                     SelectChip(
@@ -1596,7 +1596,7 @@ fun EditVMScreen(
                     // --------------------------------------------------------
                     3 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         // Boot & Firmware
-                        EditSectionCard(title = "Firmware & Boot Priority", icon = Icons.Filled.SettingsSuggest, accent = RedBoxAmber) {
+                        EditSectionCard(title = "Firmware và thứ tự khởi động", icon = Icons.Filled.SettingsSuggest, accent = RedBoxAmber) {
                             Text("Thứ tự khởi động:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -1655,7 +1655,7 @@ fun EditVMScreen(
                         }
 
                         // Network Interface Card
-                        EditSectionCard(title = "Virtual Networking (NAT)", icon = Icons.Filled.Wifi, accent = RedBoxStatusOnline) {
+                        EditSectionCard(title = "Mạng ảo (NAT)", icon = Icons.Filled.Wifi, accent = RedBoxStatusOnline) {
                             ToggleRow(
                                 title = "Bật bộ điều hợp mạng",
                                 subtitle = "Chia sẻ kết nối Internet của thiết bị qua SLIRP NAT",

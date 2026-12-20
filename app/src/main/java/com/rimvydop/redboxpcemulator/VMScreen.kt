@@ -856,7 +856,7 @@ fun VMScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.SportsEsports,
-                                contentDescription = "Gamepad",
+                                contentDescription = "Tay cầm",
                                 tint = if (showGamepad) RedBoxCrimson else RedBoxTextPrimary
                             )
                         }
@@ -1169,7 +1169,7 @@ fun VMScreen(
 
                                         VmToolbarAction.MOUSE -> RedBoxToolbarButton(
                                             icon = if (mouseModeEnabled) "●" else "○",
-                                            label = if (mouseModeEnabled) "Mouse" else "Mouse Off",
+                                            label = if (mouseModeEnabled) "Mouse" else "Chuột tắt",
                                             active = mouseModeEnabled,
                                             onClick = { mouseModeEnabled = !mouseModeEnabled }
                                         )
@@ -1544,7 +1544,7 @@ fun VMScreen(
                         VMControlCard(
                             modifier = Modifier.weight(1f),
                             icon = if (mouseModeEnabled) "●" else "○",
-                            title = if (mouseModeEnabled) "Mouse On" else "Mouse Off",
+                            title = if (mouseModeEnabled) "Chuột bật" else "Chuột tắt",
                             onClick = {
                                 mouseModeEnabled = !mouseModeEnabled
                             }
@@ -1580,7 +1580,7 @@ fun VMScreen(
                         VMControlCard(
                             modifier = Modifier.weight(1f),
                             icon = "🎮",
-                            title = if (showGamepad) "Gamepad: ON" else "Gamepad",
+                            title = if (showGamepad) "Tay cầm: BẬT" else "Tay cầm",
                             onClick = {
                                 showGamepad = !showGamepad
                             }
@@ -1589,7 +1589,7 @@ fun VMScreen(
                         VMControlCard(
                             modifier = Modifier.weight(1f),
                             icon = "📊",
-                            title = if (showHud) "HUD: ON" else "Perf HUD",
+                            title = if (showHud) "HUD: ON" else "HUD hiệu năng",
                             onClick = {
                                 showHud = !showHud
                             }
@@ -1705,7 +1705,7 @@ private fun RedBoxToolbarButton(
     val vector = when (label) {
         "Keys" -> Icons.Filled.Keyboard
         "PC Keys" -> Icons.Filled.KeyboardCommandKey
-        "Mouse", "Mouse Off" -> Icons.Filled.Mouse
+        "Mouse", "Chuột tắt" -> Icons.Filled.Mouse
         "Touch", "Trackpad" -> Icons.Filled.TouchApp
         "Pad" -> Icons.Filled.SportsEsports
         "HUD" -> Icons.Filled.Speed
