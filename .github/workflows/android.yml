@@ -37,9 +37,9 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
 
   android9-iso-diagnostic:
-    name: Verify Android-x86 9 ISO boot files
+    name: Verify Android-x86 9 ISO and QEMU CD-ROM paths
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     steps:
       - name: Install ISO inspection and QEMU tools
@@ -47,51 +47,79 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y genisoimage qemu-system-x86
 
-      - name: Download and verify the exact official 64-bit Android-x86 9.0-r2 ISO
+      - name: Download official Android-x86 9.0-r2 ISO with resumable retries
         env:
           ISO_URL: https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download
           ISO_SHA256: f7eb8fc56f29ad5432335dc054183acf086c539f3990f0b6e9ff58bd6df4604e
         run: |
-          set -euo pipefail
-          curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 30 --max-time 600 "$ISO_URL" -o android-x86_64-9.0-r2.iso
-          echo "$ISO_SHA256  android-x86_64-9.0-r2.iso" | sha256sum --check
-          stat -c 'Verified ISO size: %s bytes' android-x86_64-9.0-r2.iso
+          set -u
+          file=android-x86_64-9.0-r2.iso
+          success=0
+          for attempt in $(seq 1 10); do
+            echo "Download/resume attempt $attempt; current bytes: $(stat -c %s "$file" 2>/dev/null || echo 0)"
+            if curl --fail --location --connect-timeout 30 --max-time 240 --retry 1 --retry-delay 2 -C - "$ISO_URL" -o "$file"; then
+              success=1
+              break
+            fi
+            status=$?
+            echo "Transfer interrupted (curl status $status); preserving bytes and retrying with HTTP Range."
+            sleep $((attempt < 5 ? attempt * 2 : 10))
+          done
+          if [ "$success" -ne 1 ]; then
+            echo "::error::The official mirror did not complete after resumable retries."
+            exit 1
+          fi
+          echo "$ISO_SHA256  $file" | sha256sum --check
+          stat -c 'Verified ISO size: %s bytes' "$file"
 
-      - name: Inspect the ISO9660 bootloader module
+      - name: Inspect ISO9660 bootloader files
         run: |
           set -euo pipefail
           isoinfo -R -f -i android-x86_64-9.0-r2.iso | tee iso-files.txt
-          if ! grep -Eiq '(^|/)ldlinux\.c32$' iso-files.txt; then
-            echo "::error::The verified official ISO does not contain ldlinux.c32."
-            exit 1
-          fi
-          if ! grep -Eiq '(^|/)isolinux\.bin$' iso-files.txt; then
-            echo "::error::The verified official ISO does not contain isolinux.bin."
-            exit 1
-          fi
-          echo "Both ISOLINUX boot files are present in the verified ISO."
+          grep -Eiq '(^|/)ldlinux\.c32$' iso-files.txt
+          grep -Eiq '(^|/)isolinux\.bin$' iso-files.txt
+          echo "Both required ISOLINUX files exist in the SHA-256 verified ISO."
 
-      - name: Try a SeaBIOS/QEMU CD-ROM boot
+      - name: Test direct-path IDE CD-ROM boot
         run: |
           set +e
-          timeout 35s qemu-system-x86_64 \
-            -machine pc,accel=tcg \
-            -m 1536 -smp 2 \
-            -drive file=android-x86_64-9.0-r2.iso,media=cdrom,readonly=on,format=raw \
-            -boot order=d \
-            -nographic -monitor none -no-reboot -no-shutdown \
-            > qemu-boot.log 2>&1
-          qemu_status=$?
-          cat qemu-boot.log
-          if grep -Eiq 'Failed to load ldlinux\.c32|Boot failed' qemu-boot.log; then
-            echo "::error::The official ISO reproduces the ISOLINUX boot failure in a baseline QEMU/SeaBIOS run."
+          timeout 40s qemu-system-x86_64 \
+            -machine pc,accel=tcg -m 1536 -smp 2 \
+            -drive file=android-x86_64-9.0-r2.iso,if=none,id=directiso,media=cdrom,format=raw,readonly=on \
+            -device ide-cd,drive=directiso,bus=ide.1,unit=0,bootindex=1 \
+            -boot menu=off -display none -serial stdio -monitor none -no-reboot -no-shutdown \
+            > direct-boot.log 2>&1
+          status=$?
+          cat direct-boot.log
+          if grep -Eiq 'Failed to load ldlinux\.c32|Boot failed' direct-boot.log; then
+            echo "::error::The official ISO fails with a normal direct-path IDE CD-ROM."
             exit 1
           fi
-          if [ "$qemu_status" -eq 124 ]; then
-            echo "QEMU remained running for the full smoke-test window."
-            exit 0
+          if [ "$status" -ne 124 ] && [ "$status" -ne 0 ]; then
+            echo "::error::Direct-path QEMU exited with status $status."
+            exit "$status"
           fi
-          if [ "$qemu_status" -ne 0 ]; then
-            echo "::error::QEMU exited with status $qemu_status."
-            exit "$qemu_status"
+          echo "Direct-path QEMU did not report the ISOLINUX module failure."
+
+      - name: Test ORVEXA-style inherited fd-set IDE CD-ROM boot
+        run: |
+          set +e
+          exec 9< android-x86_64-9.0-r2.iso
+          timeout 40s qemu-system-x86_64 \
+            -machine pc,accel=tcg -m 1536 -smp 2 \
+            -add-fd fd=9,set=2,opaque=orvexa-iso \
+            -drive file=/dev/fdset/2,if=none,id=redboxiso,media=cdrom,format=raw,readonly=on \
+            -device ide-cd,drive=redboxiso,bus=ide.1,unit=0,bootindex=1 \
+            -boot menu=off -display none -serial stdio -monitor none -no-reboot -no-shutdown \
+            > fdset-boot.log 2>&1
+          status=$?
+          cat fdset-boot.log
+          if grep -Eiq 'Failed to load ldlinux\.c32|Boot failed' fdset-boot.log; then
+            echo "::error::The ORVEXA-style fd-set CD-ROM reproduces the ISOLINUX module failure."
+            exit 1
           fi
+          if [ "$status" -ne 124 ] && [ "$status" -ne 0 ]; then
+            echo "::error::FD-set QEMU exited with status $status."
+            exit "$status"
+          fi
+          echo "FD-set QEMU did not report the ISOLINUX module failure."
