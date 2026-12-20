@@ -3077,65 +3077,108 @@ fun RedBoxApp(
                     onCreateVmWithIso = { item, isoPath, isoName ->
                         val isDos = item.id.contains("freedos", ignoreCase = true)
                         val isReactOs = item.id.contains("reactos", ignoreCase = true)
+                        val isAndroidX86 = item.id == "android-x86-9-r2"
                         val isX86Only = isDos || isReactOs || item.id == "tinycore-linux-15"
-                        val newVm = VMModel(
-                            name = item.name.substringBefore(" (").trim().ifBlank { item.name },
-                            architecture = if (isX86Only) "x86" else "x86_64",
-                            ram = when {
-                                isDos -> "128 MB"
-                                item.id.contains("tinycore") -> "512 MB"
-                                isReactOs -> "1024 MB"
-                                else -> "1024 MB"
-                            },
-                            cpuCores = if (isDos || isReactOs) "1 core" else "2 cores",
-                            cpuModel = when {
-                                isDos -> "n270"
-                                isReactOs -> "core2duo"
-                                else -> "Skylake-Client"
-                            },
-                            machineType = if (isX86Only) "pc" else "q35",
-                            diskInterface = if (isX86Only) "IDE" else "VirtIO SCSI",
-                            diskCacheMode = "Turbo (No-Flush)",
-                            displayAdapter = "Standard VGA",
-                            displayResolution = if (isDos) "800x600" else "1024x768",
-                            vramMb = 32,
-                            graphicsEngine = "RGE",
-                            soundCard = when {
-                                isDos -> "Sound Blaster 16"
-                                isReactOs -> "AC97"
-                                else -> "VirtIO Sound"
-                            },
-                            networkAdapter = when {
-                                isDos -> "NE2000 (PCI)"
-                                isReactOs -> "Realtek RTL8139"
-                                else -> "VirtIO Network"
-                            },
-                            usbController = if (isX86Only) "UHCI" else "XHCI",
-                            pointerMode = "Tablet",
-                            bootPriority = "CD/DVD ISO First",
-                            bootMenu = true,
-                            multiThreadedTcg = !isDos && !isReactOs,
-                            tcgCache = "256 MB",
-                            disableHpet = !isX86Only,
-                            virtioIoThread = false,
-                            bigCorePinning = true,
-                            diskImage = "",
-                            diskImageName = "",
-                            isoImage = isoPath,
-                            isoImageName = isoName,
-                            notes = "Instant LiveCD VM created via Marketplace 2.0 (v1.5.0 ISO-only boot)."
-                        )
-                        val updated = savedVMs + newVm
-                        savedVMs = updated
-                        onVMLibrarySaved(updated)
-                        rememberSelectedVM(updated.lastIndex)
-                        showVMDetails = true
-                        RedBoxSupportLog.add("Marketplace 2.0 created LiveCD VM '${newVm.name}' with '$isoName'")
-                        Toast.makeText(
-                            context,
-                            "Created Live VM '${newVm.name}' — tap Start VM to boot immediately!",
-                            Toast.LENGTH_LONG
-                        ).show()
+
+                        ioScope.launch {
+                            val diskResult: Pair<File?, String?> = withContext(Dispatchers.IO) {
+                                try {
+                                    val safeName = item.name.substringBefore(" (")
+                                        .trim()
+                                        .replace(Regex("[^A-Za-z0-9._-]"), "_")
+                                        .trim('_')
+                                        .ifBlank { "OrvexaVM" }
+                                    val directory = File(
+                                        context.filesDir,
+                                        "vm-disks/marketplace-${System.currentTimeMillis()}-${java.util.UUID.randomUUID().toString().take(8)}"
+                                    )
+                                    if (!directory.mkdirs() && !directory.isDirectory) {
+                                        throw IllegalStateException("Could not create the VM storage folder")
+                                    }
+                                    val image = File(directory, "$safeName.img")
+                                    java.io.RandomAccessFile(image, "rw").use { disk ->
+                                        disk.setLength(32L * 1024L * 1024L * 1024L)
+                                    }
+                                    if (image.length() != 32L * 1024L * 1024L * 1024L) {
+                                        throw IllegalStateException("Could not size the virtual disk")
+                                    }
+                                    Pair(image, null)
+                                } catch (error: Throwable) {
+                                    Pair(null, error.message ?: error.javaClass.simpleName)
+                                }
+                            }
+
+                            val systemDisk = diskResult.first
+                            if (systemDisk == null) {
+                                Toast.makeText(
+                                    context,
+                                    "Could not create the VM disk: ${diskResult.second}",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            } else {
+                                val newVm = VMModel(
+                                    name = item.name.substringBefore(" (").trim().ifBlank { item.name },
+                                    architecture = if (isX86Only) "x86" else "x86_64",
+                                    ram = when {
+                                        isDos -> "128 MB"
+                                        item.id.contains("tinycore") -> "512 MB"
+                                        isAndroidX86 -> "1024 MB"
+                                        isReactOs -> "1024 MB"
+                                        else -> "1024 MB"
+                                    },
+                                    cpuCores = if (isDos || isReactOs) "1 core" else "2 cores",
+                                    cpuModel = when {
+                                        isDos -> "n270"
+                                        isReactOs -> "core2duo"
+                                        isAndroidX86 -> "qemu64"
+                                        else -> "Skylake-Client"
+                                    },
+                                    machineType = if (isX86Only || isAndroidX86) "pc" else "q35",
+                                    diskInterface = if (isX86Only || isAndroidX86) "IDE" else "VirtIO SCSI",
+                                    diskCacheMode = "Writeback",
+                                    displayAdapter = "Standard VGA",
+                                    displayResolution = if (isDos) "800x600" else "1024x768",
+                                    vramMb = 32,
+                                    graphicsEngine = "RGE",
+                                    soundCard = when {
+                                        isDos -> "Sound Blaster 16"
+                                        isReactOs -> "AC97"
+                                        isAndroidX86 -> "Intel HDA"
+                                        else -> "VirtIO Sound"
+                                    },
+                                    networkAdapter = when {
+                                        isDos -> "NE2000 (PCI)"
+                                        isReactOs || isAndroidX86 -> "Realtek RTL8139"
+                                        else -> "VirtIO Network"
+                                    },
+                                    usbController = if (isX86Only || isAndroidX86) "UHCI" else "XHCI",
+                                    pointerMode = "Tablet",
+                                    bootPriority = "CD/DVD ISO First",
+                                    bootMenu = true,
+                                    multiThreadedTcg = !isDos && !isReactOs,
+                                    tcgCache = if (isAndroidX86) "128 MB" else "256 MB",
+                                    disableHpet = !isX86Only || isAndroidX86,
+                                    virtioIoThread = false,
+                                    bigCorePinning = true,
+                                    diskImage = systemDisk.absolutePath,
+                                    diskImageName = systemDisk.name,
+                                    isoImage = isoPath,
+                                    isoImageName = isoName,
+                                    notes = "Marketplace VM with a private persistent 32 GB system disk. Boot the ISO to install the guest OS."
+                                )
+                                val updated = savedVMs + newVm
+                                savedVMs = updated
+                                onVMLibrarySaved(updated)
+                                rememberSelectedVM(updated.lastIndex)
+                                showVMDetails = true
+                                RedBoxSupportLog.add("Marketplace created VM '${newVm.name}' with persistent disk and ISO '$isoName'")
+                                Toast.makeText(
+                                    context,
+                                    "Created '${newVm.name}' with a private 32 GB disk. Tap Start VM to boot the installer.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
                     }
                 )
 
