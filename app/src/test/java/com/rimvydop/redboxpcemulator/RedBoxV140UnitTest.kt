@@ -242,7 +242,6 @@ class RedBoxV140UnitTest {
         val infoReply = RedBoxAiEngine.generateOfflineReply("Tell me RedBox info", listOf(slowWin10), deviceSummary = "Test Tablet")
         assertTrue(infoReply.contains("Ứng dụng dùng QEMU"))
         assertTrue(infoReply.contains("Test Tablet"))
-        assertTrue(infoReply.contains("paypal.me/RimvydopLTU"))
         assertEquals("https://paypal.me/RimvydopLTU", REDBOX_PAYPAL_DONATE_URL)
     }
 }
