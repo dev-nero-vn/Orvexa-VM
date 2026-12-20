@@ -266,6 +266,7 @@ internal object RedBoxVmJsonCodec {
             put("portForwards", vm.portForwards)
             // v1.5.0 fields
             put("displayResolution", vm.displayResolution)
+            put("diskCapacityGb", vm.diskCapacityGb)
             put("vramMb", vm.vramMb)
             put("diskCacheMode", vm.diskCacheMode)
             put("bootMenu", vm.bootMenu)
@@ -338,6 +339,7 @@ internal object RedBoxVmJsonCodec {
             bigCorePinning = json.optBoolean("bigCorePinning", true),
             portForwards = json.optString("portForwards", "").take(RedBoxSafeIo.MAX_PORT_FORWARDS_CHARS),
             displayResolution = json.optString("displayResolution", "Auto"),
+            diskCapacityGb = json.optInt("diskCapacityGb", 32).coerceIn(1, 512),
             vramMb = json.optInt("vramMb", 32).coerceIn(16, 64),
             diskCacheMode = json.optString("diskCacheMode", "Writeback"),
             bootMenu = json.optBoolean("bootMenu", false),
