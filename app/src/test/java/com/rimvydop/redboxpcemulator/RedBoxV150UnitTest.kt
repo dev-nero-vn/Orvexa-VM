@@ -113,7 +113,7 @@ class RedBoxV150UnitTest {
     @Test
     fun aiAssistantV2_logDoctorDetectsOomThermalAndPermissionErrors() {
         val emptyDiag = RedBoxAiEngine.diagnoseSupportLog("", emptyList())
-        assertTrue(emptyDiag.contains("No diagnostic log entries"))
+        assertTrue(emptyDiag.contains("chưa có bản ghi chẩn đoán"))
 
         val crashLog = """
             2026-12-08 10:00:01  Memory guard clamped RAM from 6144 MB to 3072 MB
