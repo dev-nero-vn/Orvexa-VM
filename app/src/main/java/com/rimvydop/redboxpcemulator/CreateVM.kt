@@ -285,6 +285,7 @@ fun CreateVMScreen(
     var selectedOs by remember { mutableStateOf("Android") }
     var storageBusyMessage by remember { mutableStateOf<String?>(null) }
     var creationProgressPercent by remember { mutableStateOf<Int?>(null) }
+    var showIosInfoDialog by remember { mutableStateOf(false) }
 
     fun applyPreset(preset: RedBoxOsPreset) {
         selectedPresetId = preset.id
@@ -1159,6 +1160,54 @@ fun CreateVMScreen(
                         if (firstPreset != null) applyPreset(firstPreset)
                     }
                 }
+            }
+
+            Surface(
+                modifier = Modifier.fillMaxWidth().clickable { showIosInfoDialog = true },
+                shape = RoundedCornerShape(16.dp),
+                color = surfaceVariant,
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDA9A36))
+            ) {
+                Row(
+                    modifier = Modifier.padding(13.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.PhoneIphone, contentDescription = null, tint = Color(0xFFDA9A36), modifier = Modifier.size(25.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("iOS • Tương thích thử nghiệm", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Chưa có bộ máy iOS chạy trực tiếp trên Android này. Chạm để xem mã nguồn và yêu cầu thật.", color = secondaryText, fontSize = 11.sp)
+                    }
+                    Text("CHI TIẾT", color = Color(0xFFDA9A36), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            if (showIosInfoDialog) {
+                AlertDialog(
+                    onDismissRequest = { showIosInfoDialog = false },
+                    title = { Text("Tình trạng hỗ trợ iOS", fontWeight = FontWeight.Bold) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("ioswine là lớp tương thích chạy ứng dụng iOS trên Android đã root bằng KernelSU. Đây không phải máy ảo QEMU; dự án còn thử nghiệm và mới được kiểm tra trên một mẫu Snapdragon 8 Gen 1 / Adreno 730 với Android 16. Không thể bảo đảm chạy trên điện thoại Android thông thường.")
+                            Text("vphone-windows tạo iPhone ảo iOS 27 trên máy tính Windows x64, không chạy trong APK Android. Dự án yêu cầu WSL2, GPU Vulkan tương thích, ít nhất 16 GB RAM và khoảng 150 GB dung lượng trống.")
+                            Text("ORVEXA chỉ bật tạo máy iOS khi có bộ máy tương thích thật. Hiện tại mục này chỉ cung cấp thông tin, không tạo máy giả.")
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            showIosInfoDialog = false
+                            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/dipa-studio/ioswine")))
+                        }) { Text("Mã nguồn iOS cho Android") }
+                    },
+                    dismissButton = {
+                        Column(horizontalAlignment = Alignment.End) {
+                            TextButton(onClick = {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/atomsprout/vphone-windows")))
+                            }) { Text("iOS Window cho Windows") }
+                            TextButton(onClick = { showIosInfoDialog = false }) { Text("Đóng") }
+                        }
+                    }
+                )
             }
 
             Text("2. CHỌN PHIÊN BẢN / LOẠI MÁY", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
