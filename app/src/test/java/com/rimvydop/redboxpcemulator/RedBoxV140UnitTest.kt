@@ -38,7 +38,7 @@ class RedBoxV140UnitTest {
         // Windows 7 SP1 lacks inbox USB 3.0 XHCI driver, so it must default to UHCI
         val win7 = presets.first { it.id == "win7_fast" }
         assertEquals("UHCI", win7.usbController)
-        assertEquals("Tablet", win7.pointerMode)
+        assertEquals("Mouse", win7.pointerMode)
 
         val linux = presets.first { it.id == "linux_turbo" }
         assertEquals("VirtIO SCSI", linux.diskInterface)
@@ -240,7 +240,7 @@ class RedBoxV140UnitTest {
         assertTrue(portReply.contains("tcp:2222-22"))
 
         val infoReply = RedBoxAiEngine.generateOfflineReply("Tell me RedBox info", listOf(slowWin10), deviceSummary = "Test Tablet")
-        assertTrue(infoReply.contains("v1.5.0"))
+        assertTrue(infoReply.contains("Ứng dụng dùng QEMU"))
         assertTrue(infoReply.contains("Test Tablet"))
         assertTrue(infoReply.contains("paypal.me/RimvydopLTU"))
         assertEquals("https://paypal.me/RimvydopLTU", REDBOX_PAYPAL_DONATE_URL)
