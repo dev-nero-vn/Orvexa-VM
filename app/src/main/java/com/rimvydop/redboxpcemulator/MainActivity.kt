@@ -2144,6 +2144,17 @@ fun RedBoxApp(
         mutableStateOf("")
     }
 
+    // RGE telemetry proves that the guest has rendered its first frame; only then
+    // change the status from booting to running in the viewport.
+    LaunchedEffect(isVMRunning, rgeLiveFps, rgeGuestWidth, rgeGuestHeight) {
+        if (isVMRunning &&
+            (rgeLiveFps > 0 || (rgeGuestWidth > 0 && rgeGuestHeight > 0)) &&
+            qemuRuntimeStatus.contains("khởi động", ignoreCase = true)
+        ) {
+            qemuRuntimeStatus = "Máy ảo đã hiển thị khung hình đầu tiên • Đang chạy."
+        }
+    }
+
     LaunchedEffect(restoredQemuVmName, savedVMs.size) {
         if (restoredQemuVmName.isNotBlank()) {
             val restoredIndex = savedVMs.indexOfFirst { it.name == restoredQemuVmName }
