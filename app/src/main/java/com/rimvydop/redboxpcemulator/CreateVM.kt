@@ -588,14 +588,14 @@ fun CreateVMScreen(
 
         showWindowsIsoWebView = false
         creationProgressPercent = 0
-        storageBusyMessage = "Đang tải Windows 11 26H2: 0%"
+        storageBusyMessage = "Đang tải Windows 10 22H2: 0%"
         ioScope.launch {
             val result: Pair<File?, String?> = withContext(Dispatchers.IO) {
                 try {
                     Pair(
                         ensureWindowsGuestIso(context, downloadUrl) { progress ->
                             creationProgressPercent = (progress * 85) / 100
-                            storageBusyMessage = "Đang tải Windows 11 26H2: $progress%"
+                            storageBusyMessage = "Đang tải Windows 10 22H2: $progress%"
                         },
                         null
                     )
@@ -620,7 +620,7 @@ fun CreateVMScreen(
                 bootPriority = "CD/DVD ISO First"
                 Toast.makeText(
                     context,
-                    "Windows 11 26H2 đã được kiểm tra SHA-256. Nhấn TẠO MÁY ẢO để tiếp tục.",
+                    "Windows 10 22H2 đã được kiểm tra SHA-256. Nhấn TẠO MÁY ẢO để tiếp tục.",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -1873,10 +1873,10 @@ fun CreateVMScreen(
                     border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDA9A36).copy(alpha = 0.65f))
                 ) {
                     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("WINDOWS 11 26H2 • x64", color = Color(0xFFDA9A36), fontSize = 10.sp, fontWeight = FontWeight.Black)
+                        Text("WINDOWS 10 22H2 • x64", color = Color(0xFFDA9A36), fontSize = 10.sp, fontWeight = FontWeight.Black)
                         Text(
                             if (isoImage.isBlank())
-                                "ORVEXA mở trang Microsoft bên trong app. Chọn ISO x64 và ngôn ngữ English International; khi bấm tải, ORVEXA tự nhận liên kết Microsoft, tải file và kiểm tra SHA-256."
+                                "ORVEXA mở trang ISO Windows 10 22H2 chính thức của Microsoft bên trong app. Chọn English International rồi tải bản 64-bit; ORVEXA tự nhận liên kết Microsoft, tải file và kiểm tra SHA-256."
                             else
                                 "Đã tải và xác minh: $isoImageName",
                             color = RedBoxTextPrimary,
@@ -1884,7 +1884,7 @@ fun CreateVMScreen(
                             lineHeight = 16.sp
                         )
                         Text(
-                            WindowsGuestImageCatalog.windows11_26h2.description,
+                            WindowsGuestImageCatalog.windows10_22h2.description,
                             color = secondaryText,
                             fontSize = 10.sp,
                             lineHeight = 15.sp
@@ -1894,7 +1894,7 @@ fun CreateVMScreen(
                                 onClick = { showWindowsIsoWebView = true },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Tải Windows 11 ngay trong app")
+                                Text("Tải Windows 10 ngay trong app")
                             }
                             OutlinedButton(
                                 onClick = {
@@ -1913,7 +1913,7 @@ fun CreateVMScreen(
                 AlertDialog(
                     onDismissRequest = { showWindowsIsoWebView = false },
                     title = {
-                        Text("Tải Windows 11 từ Microsoft")
+                        Text("Tải Windows 10 từ Microsoft")
                     },
                     text = {
                         Column(
@@ -1924,7 +1924,7 @@ fun CreateVMScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                "Trong trang dưới đây, chọn Windows 11 Disk Image (ISO) for x64 devices → English International → Confirm → Download 64-bit. Khi bấm liên kết tải, ORVEXA sẽ tự tải và xác minh SHA-256.",
+                                "Trong trang dưới đây, chọn Windows 10 22H2 → English International → Confirm → Download 64-bit. Khi bấm liên kết tải, ORVEXA sẽ tự tải và xác minh SHA-256.",
                                 color = RedBoxTextPrimary,
                                 fontSize = 11.sp,
                                 lineHeight = 16.sp
@@ -1946,7 +1946,7 @@ fun CreateVMScreen(
                                                 ).show()
                                             }
                                         }
-                                        loadUrl(WindowsGuestImageCatalog.windows11_26h2.microsoftDownloadPage)
+                                        loadUrl(WindowsGuestImageCatalog.windows10_22h2.microsoftDownloadPage)
                                     }
                                 },
                                 modifier = Modifier
