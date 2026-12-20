@@ -2503,6 +2503,7 @@ fun RedBoxApp(
                     qemuRuntimeStatus = ""
                     showCreateVM = false
                     selectedTab = 1
+                    showVMDetails = true
 
                     Log.d(
                         "RedBoxStorage",

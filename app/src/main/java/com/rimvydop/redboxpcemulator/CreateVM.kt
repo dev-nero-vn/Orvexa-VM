@@ -100,8 +100,8 @@ fun CreateVMScreen(
 ) {
     var vmName by remember { mutableStateOf("") }
     var architecture by remember { mutableStateOf("x86_64") }
-    var ram by remember { mutableStateOf("4096 MB") }
-    var cpuCores by remember { mutableStateOf("4 cores") }
+    var ram by remember { mutableStateOf("1024 MB") }
+    var cpuCores by remember { mutableStateOf("2 cores") }
 
     // Performance tuning
     var performancePreset by remember { mutableStateOf("Balanced") }
@@ -129,7 +129,7 @@ fun CreateVMScreen(
     var showCpuOptions by remember { mutableStateOf(false) }
     var showRamOptions by remember { mutableStateOf(false) }
     var showMachineOptions by remember { mutableStateOf(false) }
-    var newDiskName by remember { mutableStateOf("RedBoxDisk.img") }
+    var newDiskName by remember { mutableStateOf("OrvexaDisk.img") }
     var newDiskSizeGb by remember { mutableStateOf(32) }
 
     // Network
@@ -219,7 +219,7 @@ fun CreateVMScreen(
         if (uri != null) {
             val finalName = newDiskName
                 .trim()
-                .ifBlank { "RedBoxDisk.img" }
+                .ifBlank { "OrvexaDisk.img" }
                 .let { if (it.endsWith(".img", ignoreCase = true)) it else "$it.img" }
             val requestedSizeGb = newDiskSizeGb
             val sizeBytes = requestedSizeGb.toLong() * 1024L * 1024L * 1024L
@@ -871,56 +871,109 @@ fun CreateVMScreen(
                         } else {
                             Button(
                                 onClick = {
-                                    val newVM = VMModel(
-                                        name = vmName,
-                                        architecture = architecture,
-                                        ram = ram,
-                                        cpuCores = cpuCores,
-                                        diskImage = diskImage,
-                                        diskImageName = diskImageName,
-                                        isoImage = isoImage,
-                                        isoImageName = isoImageName,
-                                        driverIsoImage = driverIsoImage,
-                                        driverIsoImageName = driverIsoImageName,
-                                        sharedDiskImage = sharedDiskImage,
-                                        sharedDiskImageName = sharedDiskImageName,
-                                        sharedFolderEnabled = sharedFolderEnabled,
-                                        sharedFolderLastFileName = sharedFolderLastFileName,
-                                        performancePreset = performancePreset,
-                                        cpuModel = cpuModel,
-                                        cpuFlags = cpuFlags,
-                                        tcgCache = tcgCache,
-                                        multiThreadedTcg = multiThreadedTcg,
-                                        machineType = machineType,
-                                        diskInterface = diskInterface,
-                                        displayAdapter = displayAdapter,
-                                        threeDAcceleration = threeDAcceleration && displayAdapter == "VirtIO VGA",
-                                        graphicsEngine = graphicsEngine,
-                                        networkEnabled = networkEnabled,
-                                        networkAdapter = networkAdapter,
-                                        networkMode = networkMode,
-                                        qemuParams = qemuParams.trim(),
-                                        biosDate = biosDate.trim().ifBlank { "Default" },
-                                        soundCard = soundCard,
-                                        audioBackend = audioBackend,
-                                        bootPriority = bootPriority,
-                                        firmwareMode = firmwareMode,
-                                        highPriority = highPriority,
-                                        usbController = usbController,
-                                        pointerMode = pointerMode,
-                                        disableHpet = disableHpet,
-                                        virtioIoThread = virtioIoThread,
-                                        bigCorePinning = bigCorePinning,
-                                        portForwards = portForwards.trim(),
-                                        displayResolution = displayResolution,
-                                        vramMb = vramMb,
-                                        diskCacheMode = diskCacheMode,
-                                        bootMenu = bootMenu,
-                                        virtioBalloon = virtioBalloon,
-                                        usbDriveImage = usbDriveImage,
-                                        usbDriveImageName = usbDriveImageName
-                                    )
-                                    onVMCreated(newVM)
+                                    val createVmWithDisk: (String, String) -> Unit = { diskPath, diskName ->
+                                        val newVM = VMModel(
+                                            name = vmName,
+                                            architecture = architecture,
+                                            ram = ram,
+                                            cpuCores = cpuCores,
+                                            diskImage = diskPath,
+                                            diskImageName = diskName,
+                                            isoImage = isoImage,
+                                            isoImageName = isoImageName,
+                                            driverIsoImage = driverIsoImage,
+                                            driverIsoImageName = driverIsoImageName,
+                                            sharedDiskImage = sharedDiskImage,
+                                            sharedDiskImageName = sharedDiskImageName,
+                                            sharedFolderEnabled = sharedFolderEnabled,
+                                            sharedFolderLastFileName = sharedFolderLastFileName,
+                                            performancePreset = performancePreset,
+                                            cpuModel = cpuModel,
+                                            cpuFlags = cpuFlags,
+                                            tcgCache = tcgCache,
+                                            multiThreadedTcg = multiThreadedTcg,
+                                            machineType = machineType,
+                                            diskInterface = diskInterface,
+                                            displayAdapter = displayAdapter,
+                                            threeDAcceleration = threeDAcceleration && displayAdapter == "VirtIO VGA",
+                                            graphicsEngine = graphicsEngine,
+                                            networkEnabled = networkEnabled,
+                                            networkAdapter = networkAdapter,
+                                            networkMode = networkMode,
+                                            qemuParams = qemuParams.trim(),
+                                            biosDate = biosDate.trim().ifBlank { "Default" },
+                                            soundCard = soundCard,
+                                            audioBackend = audioBackend,
+                                            bootPriority = if (diskImage.isBlank() && isoImage.isNotBlank()) "CD/DVD ISO First" else bootPriority,
+                                            firmwareMode = firmwareMode,
+                                            highPriority = highPriority,
+                                            usbController = usbController,
+                                            pointerMode = pointerMode,
+                                            disableHpet = disableHpet,
+                                            virtioIoThread = virtioIoThread,
+                                            bigCorePinning = bigCorePinning,
+                                            portForwards = portForwards.trim(),
+                                            displayResolution = displayResolution,
+                                            vramMb = vramMb,
+                                            diskCacheMode = diskCacheMode,
+                                            bootMenu = bootMenu,
+                                            virtioBalloon = virtioBalloon,
+                                            usbDriveImage = usbDriveImage,
+                                            usbDriveImageName = usbDriveImageName
+                                        )
+                                        onVMCreated(newVM)
+                                    }
+
+                                    if (diskImage.isNotBlank()) {
+                                        createVmWithDisk(diskImage, diskImageName)
+                                    } else {
+                                        storageBusyMessage = "Preparing a private 32 GB system disk..."
+                                        ioScope.launch {
+                                            val diskResult: Pair<File?, String?> = withContext(Dispatchers.IO) {
+                                                try {
+                                                    val safeVmName = vmName.trim()
+                                                        .replace(Regex("[^A-Za-z0-9._-]"), "_")
+                                                        .trim('_')
+                                                        .ifBlank { "OrvexaVM" }
+                                                    val diskDirectory = File(
+                                                        context.filesDir,
+                                                        "vm-disks/${System.currentTimeMillis()}-${java.util.UUID.randomUUID().toString().take(8)}"
+                                                    )
+                                                    if (!diskDirectory.mkdirs() && !diskDirectory.isDirectory) {
+                                                        throw IllegalStateException("Could not create the VM storage folder")
+                                                    }
+                                                    val image = File(diskDirectory, "$safeVmName.img")
+                                                    java.io.RandomAccessFile(image, "rw").use { disk ->
+                                                        disk.setLength(32L * 1024L * 1024L * 1024L)
+                                                    }
+                                                    if (image.length() != 32L * 1024L * 1024L * 1024L) {
+                                                        throw IllegalStateException("Could not size the virtual disk")
+                                                    }
+                                                    Pair(image, null)
+                                                } catch (error: Throwable) {
+                                                    Pair(null, error.message ?: error.javaClass.simpleName)
+                                                }
+                                            }
+                                            storageBusyMessage = null
+                                            val createdDisk = diskResult.first
+                                            if (createdDisk != null) {
+                                                diskImage = createdDisk.absolutePath
+                                                diskImageName = createdDisk.name
+                                                Toast.makeText(
+                                                    context,
+                                                    "Private system disk created: ${createdDisk.name} (32 GB)",
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+                                                createVmWithDisk(createdDisk.absolutePath, createdDisk.name)
+                                            } else {
+                                                Toast.makeText(
+                                                    context,
+                                                    "Could not prepare the system disk: ${diskResult.second}",
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+                                            }
+                                        }
+                                    }
                                 },
                                 enabled = vmName.isNotBlank() && storageBusyMessage == null,
                                 modifier = Modifier
@@ -1331,7 +1384,7 @@ fun CreateVMScreen(
 
                     FileSection(
                         title = "System Disk",
-                        description = "Existing disk image used by the guest.",
+                        description = "Selected guest disk. If none is selected, ORVEXA creates a private sparse 32 GB disk automatically.",
                         fileName = diskImageName,
                         selected = diskImage.isNotEmpty(),
                         buttonText = if (diskImage.isEmpty()) "Select Disk" else "Change Disk",
