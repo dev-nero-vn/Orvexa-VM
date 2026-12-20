@@ -162,7 +162,7 @@ object RedBoxAiEngine {
         deviceSummary: String
     ): String = buildString {
         appendLine("Bạn là Trợ lý AI ORVEXA v2 tích hợp trong ứng dụng ORVEXA trên Android, sử dụng QEMU 11.1.1 để chạy máy ảo x86/x86_64.")
-        appendLine("Help the user configure virtual machines, boost QEMU TCG performance, install VirtIO drivers, troubleshoot boot/BSOD/crash/network/audio/input issues, and use RedBox v1.5.0 features concisely and accurately.")
+        appendLine("Hỗ trợ cấu hình máy ảo, tối ưu QEMU TCG, cài trình điều khiển VirtIO và xử lý lỗi khởi động, màn hình xanh, treo/crash, mạng, âm thanh, chuột và bàn phím. Cảnh báo khi thay đổi có thể khiến hệ điều hành đã cài không khởi động.")
         appendLine("Key RedBox v1.5.0 features: RGE v2.2 Adaptive Idle-Throttle + Thermal Auto-Pacing, Custom EDID Display Resolution & VRAM (16/32/64 MB), VMware SVGA-II & QXL VGA, Playback-Only Intel HDA (hda-output) & VirtIO Sound, Turbo (No-Flush) Disk Cache, ISO-Only LiveCD Boot, BIOS Boot Menu, VirtIO Memory Balloon, Virtual USB Flash Drive, Retro CRT Scanlines / Amber / Green Display Filter, Quick & Custom Keyboard Macros, Upgraded FPS Sparkline + Device Temp + Uptime HUD, Marketplace 2.0 (1-tap Mount, 1-tap LiveCD VM, built-in ZIP ISO extractor, TinyCorePure64, SliTaz Core64, ReactOS 0.4.15 LiveCD), Device Readiness Lab, VM Notes & Favorites, Full .redbox-backup.json Backup & Restore, Direct Touch, SLIRP Port Forwarding, Two-Way Shared Folder.")
         if (deviceSummary.isNotBlank()) {
             appendLine("Host device: $deviceSummary")
@@ -414,7 +414,7 @@ object RedBoxAiEngine {
         val wantsCreate = containsAny(
             lower,
             "build a", "build me", "create a", "create me", "make a", "make me",
-            "new vm", "generate vm", "setup a", "set up a", "design a"
+            "new vm", "generate vm", "setup a", "set up a", "design a", "tạo máy ảo", "tạo máy", "tạo vm", "dựng máy ảo", "khởi tạo máy ảo", "làm máy ảo"
         )
         if (!wantsCreate) return null
 
@@ -768,16 +768,16 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
         if (blueprint != null) {
             return RedBoxAiRichReply(
                 text = "I designed a tuned RedBox v1.5.0 blueprint for **${blueprint.title}**!\n\n${blueprint.summary}\n\nTap \"Create This VM\" below to add it directly to your Library (you can attach an ISO/disk or mount one in 1 tap from Market).",
-                sourceLabel = "RedBox AI v2 • VM Builder",
+                sourceLabel = "ORVEXA AI • Tạo máy",
                 vmBlueprint = blueprint
             )
         }
 
         // 2. Check for Crash & Log Doctor
-        if (containsAny(lower, "diagnose last", "log doctor", "why did", "last run", "last crash", "support log", "crash log", "stopped vm")) {
+        if (containsAny(lower, "diagnose last", "log doctor", "why did", "last run", "last crash", "support log", "crash log", "stopped vm", "chẩn đoán", "nhật ký", "lỗi lần chạy", "máy bị dừng")) {
             return RedBoxAiRichReply(
                 text = diagnoseSupportLog(supportLogReport, savedVMs),
-                sourceLabel = "RedBox AI v2 • Log Doctor"
+                sourceLabel = "ORVEXA AI • Chẩn đoán lỗi"
             )
         }
 
@@ -795,7 +795,7 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
         val targetVm = if (targetIdx in savedVMs.indices) savedVMs[targetIdx] else (focusedVM ?: savedVMs.firstOrNull())
 
         // 3. Check for Audit / Auto-Optimize with 1-tap Fix Proposal
-        if (containsAny(lower, "audit", "analy", "check my vm", "my vm", "my config", "review my", "inspect", "auto-optim", "auto optim", "fix my vm", "optimize ")) {
+        if (containsAny(lower, "audit", "analy", "check my vm", "my vm", "my config", "review my", "inspect", "auto-optim", "auto optim", "fix my vm", "optimize ", "kiểm tra", "phân tích", "tối ưu", "xem cấu hình", "sửa máy ảo")) {
             if (targetVm != null) {
                 val auditText = auditVm(targetVm)
                 val proposal = if (targetIdx >= 0) buildOptimizationProposal(targetVm, targetIdx) else null
@@ -816,7 +816,7 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
             focusedVM = targetVm,
             deviceSummary = deviceSummary
         )
-        return RedBoxAiRichReply(text = plain, sourceLabel = "RedBox AI v2 • Offline")
+        return RedBoxAiRichReply(text = plain, sourceLabel = "ORVEXA AI • Ngoại tuyến")
     }
 
     fun generateOfflineReply(
@@ -1266,7 +1266,7 @@ fun RedBoxAiAssistantScreen(
             val vmLine = if (savedVMs.isNotEmpty()) {
                 "I can see ${savedVMs.size} saved VM${if (savedVMs.size == 1) "" else "s"} in your library."
             } else {
-                "Ready to help you build your first virtual PC!"
+                "Sẵn sàng giúp bạn tạo máy ảo đầu tiên!"
             }
             RedBoxChatMessage(
                 id = 1L,
@@ -1288,13 +1288,13 @@ fun RedBoxAiAssistantScreen(
             } else if (savedVMs.isNotEmpty()) {
                 add("Auto-optimize my VM")
             }
-            add("Diagnose last run")
+            add("Chẩn đoán lần chạy gần nhất")
             add("Tạo máy ảo Linux")
-            add("Build a Windows XP VM")
-            add("Install VirtIO drivers")
-            add("Best Windows 10 settings")
-            add("Fix slow VM / lag")
-            add("RedBox info")
+            add("Tạo máy ảo Windows XP")
+            add("Cài trình điều khiển VirtIO")
+            add("Cấu hình Windows 10 tốt nhất")
+            add("Sửa máy ảo chậm / giật lag")
+            add("Thông tin ORVEXA")
         }
     }
 
@@ -1315,7 +1315,7 @@ fun RedBoxAiAssistantScreen(
             id = nextId++,
             isUser = true,
             text = clean,
-            sourceLabel = "You"
+            sourceLabel = "Bạn"
         )
         messages.add(userMsg)
         isThinking = true
@@ -1364,7 +1364,7 @@ fun RedBoxAiAssistantScreen(
                     } catch (error: Exception) {
                         localHelper.copy(
                             text = "(${activeSettings.provider.displayName} unavailable: ${error.message ?: "check API key / internet"} — showing Built-in Offline AI v2 answer)\n\n${localHelper.text}",
-                            sourceLabel = "RedBox AI v2 • Offline Fallback"
+                            sourceLabel = "ORVEXA AI • Dự phòng ngoại tuyến"
                         )
                     }
                 }
@@ -1456,7 +1456,7 @@ fun RedBoxAiAssistantScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "Quay lại",
                             tint = RedBoxTextPrimary
                         )
                     }
@@ -1465,7 +1465,7 @@ fun RedBoxAiAssistantScreen(
                     IconButton(onClick = { showSettingsDialog = true }) {
                         Icon(
                             imageVector = Icons.Default.Tune,
-                            contentDescription = "AI Settings",
+                            contentDescription = "Cài đặt trợ lý AI",
                             tint = RedBoxTextPrimary
                         )
                     }
@@ -1484,7 +1484,7 @@ fun RedBoxAiAssistantScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.DeleteSweep,
-                            contentDescription = "Clear Chat",
+                            contentDescription = "Xóa cuộc trò chuyện",
                             tint = RedBoxTextSecondary
                         )
                     }
@@ -1573,7 +1573,7 @@ fun RedBoxAiAssistantScreen(
                             if (msg.id !in appliedFixMessageIds) appliedFixMessageIds.add(msg.id)
                             Toast.makeText(
                                 context,
-                                "Applied ${proposal.changes.size} optimizations to ${proposal.optimizedVm.name}",
+                                "Đã áp dụng ${proposal.changes.size} đề xuất tối ưu cho ${proposal.optimizedVm.name}",
                                 Toast.LENGTH_SHORT
                             ).show()
                         },
@@ -1679,7 +1679,7 @@ fun RedBoxAiAssistantScreen(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Send,
-                                contentDescription = "Send",
+                                contentDescription = "Gửi",
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -1730,7 +1730,7 @@ private fun ChatMessageBubble(
                         )
                         Icon(
                             imageVector = Icons.Default.ContentCopy,
-                            contentDescription = "Copy reply",
+                            contentDescription = "Sao chép câu trả lời",
                             tint = RedBoxTextSecondary,
                             modifier = Modifier
                                 .size(15.dp)
@@ -1870,7 +1870,7 @@ private fun ChatMessageBubble(
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = if (blueprintAlreadyCreated) "Đã thêm vào thư viện" else "Tạo máy ảo này",
+                                    text = if (blueprintAlreadyCreated) "Đã chuyển sang trình tạo máy" else "Tiếp tục tạo máy thật",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
