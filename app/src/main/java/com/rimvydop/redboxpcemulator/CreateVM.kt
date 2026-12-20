@@ -1104,7 +1104,7 @@ fun CreateVMScreen(
                                         }
                                     } else {
                                         prepareDiskAndCreateVm()
-                                    }                                }
+                                    }
                                 },
                                 enabled = vmName.isNotBlank() && storageBusyMessage == null,
                                 modifier = Modifier
