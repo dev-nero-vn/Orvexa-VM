@@ -15,8 +15,8 @@ class AndroidGuestBootConfigTest {
         architecture = "x86_64",
         ram = "1536 MB",
         cpuCores = "2 cores",
-        diskImage = "/data/user/0/com.rimvydop.redboxpcemulator/files/vm-disks/android.img",
-        diskImageName = "android.img",
+        diskImage = "/data/user/0/com.rimvydop.redboxpcemulator/files/vm-disks/system.img",
+        diskImageName = "system.img",
         isoImage = isoImage,
         isoImageName = isoImageName,
         firmwareMode = firmwareMode
