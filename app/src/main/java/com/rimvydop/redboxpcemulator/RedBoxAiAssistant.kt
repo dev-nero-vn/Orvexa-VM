@@ -206,103 +206,103 @@ object RedBoxAiEngine {
 
         // 1. Storage media check
         if (vm.diskImage.isBlank() && vm.isoImage.isBlank()) {
-            findings.add("No Disk Image or ISO attached yet — attach a disk (.qcow2/.img/.vhd) or a LiveCD ISO (v1.5.0 supports ISO-only LiveCD boot with zero disk setup!).")
+            findings.add("Chưa gắn ổ đĩa hoặc file ISO. Hãy gắn ổ đĩa (.qcow2/.img/.vhd) hoặc ISO LiveCD để khởi động hệ điều hành.")
             score -= 15
         }
 
         // 2. CPU check
         if ((isWin10Or11 || isLinux) && vm.cpuModel in listOf("n270", "coreduo", "Default")) {
             val targetCpu = if (isLinux) "Skylake-Client" else "Haswell"
-            findings.add("CPU '${vm.cpuModel}' limits modern 64-bit OS performance. Switch CPU Model to '$targetCpu' for SSE4.2/AVX acceleration.")
+            findings.add("CPU ${vm.cpuModel} có thể hạn chế hiệu năng hệ điều hành 64-bit mới. Có thể đổi sang ${targetCpu} nếu hệ điều hành tương thích tập lệnh cần thiết.")
             score -= 18
         }
         if (isWin98OrDos && cores > 1) {
-            findings.add("Retro OS '${vm.name}' runs best on 1 CPU core with MTTCG Off and Atom N270.")
+            findings.add("Hệ điều hành cổ điển ${vm.name} thường ổn định hơn với 1 lõi CPU, tắt MTTCG và dùng Atom N270.")
             score -= 10
         }
 
         // 3. Disk bus check (advisory only for Windows — never auto-flipped to avoid BSOD 0x7B)
         if ((isWin10Or11 || isLinux) && vm.diskInterface.equals("IDE", ignoreCase = true)) {
             val recommendedBus = if (isLinux) "VirtIO SCSI" else "AHCI (or VirtIO SCSI after installing VirtIO drivers — don't switch on an already-installed Windows disk without drivers!)"
-            findings.add("Disk Bus is set to legacy IDE, which bottlenecks boot and app loading. Recommended for fresh installs: $recommendedBus.")
+            findings.add("Chuẩn kết nối ổ đĩa đang là IDE cũ, có thể làm chậm khởi động. Đề xuất cho bản cài mới: $recommendedBus.")
             score -= 12
         }
 
         // 4. Machine type check
         if ((isWin10Or11 || isLinux) && vm.machineType == "pc") {
-            findings.add("Machine Type is 'pc' (i440FX). Modern Windows 10/11 and Linux run smoother on 'q35' (PCIe chipset).")
+            findings.add("Loại máy đang là pc (i440FX). Windows 10/11 và Linux mới thường phù hợp hơn với q35 (chipset PCIe).")
             score -= 6
         }
 
         // 5. USB controller compatibility & performance
         if ((isWin7 || isWinXp || isWin98OrDos) && vm.usbController.equals("XHCI", ignoreCase = true)) {
-            findings.add("Windows 7/XP/98 lack built-in USB 3.0 XHCI drivers — mouse/keyboard may not respond! Switch USB Controller to 'UHCI'.")
+            findings.add("Windows 7/XP/98 thường không có sẵn trình điều khiển USB 3.0 XHCI; chuột hoặc bàn phím có thể không hoạt động. Hãy dùng bộ điều khiển USB UHCI.")
             score -= 15
         } else if ((isWin10Or11 || isLinux) && vm.usbController.equals("UHCI", ignoreCase = true)) {
-            findings.add("USB Controller is UHCI (1,000 Hz polling overhead). Switch to 'XHCI' (USB 3.0) to free up CPU cycles.")
+            findings.add("Bộ điều khiển USB đang là UHCI. Với Windows 10/11 hoặc Linux, có thể chuyển sang XHCI nếu hệ điều hành đã có trình điều khiển phù hợp.")
             score -= 10
         }
 
         // 6. RAM sizing
         if (isWin10Or11 && ramMb < 3072) {
-            findings.add("RAM is ${ramMb} MB. Windows 10/11 swaps heavily under 3 GB — raising RAM to 4096 MB makes it snappier if your device has 8 GB+ RAM.")
+            findings.add("RAM hiện tại là ${ramMb} MB. Windows 10/11 có thể thiếu bộ nhớ khi dưới 3 GB. Chỉ tăng RAM khi thiết bị chủ còn đủ bộ nhớ trống.")
             score -= 10
         }
         if (isWin98OrDos && ramMb > 512) {
-            findings.add("Windows 98/DOS can crash with more than 512 MB RAM. Lower RAM to 128–256 MB.")
+            findings.add("Windows 98/DOS có thể gặp lỗi với hơn 512 MB RAM. Nên thử mức 128–256 MB.")
             score -= 12
         }
 
         // 7. TCG, Stability & v1.5.0 Hardware tuning
         if (cores >= 2 && !isWin98OrDos && !vm.multiThreadedTcg) {
-            findings.add("Multi-Threaded TCG (MTTCG) is OFF with $cores cores. Enable MTTCG so each vCPU runs on its own thread.")
+            findings.add("MTTCG đang tắt dù máy có $cores lõi CPU. Có thể bật để mỗi vCPU chạy trên luồng riêng, nhưng cần kiểm tra độ ổn định trên thiết bị.")
             score -= 12
         }
         if (tcgMb >= 1024) {
-            findings.add("TCG Cache is ${tcgMb} MB — on Android this reserves excessive native RAM and risks LMK kills. 256 MB is the sweet spot for speed + stability.")
+            findings.add("TCG Cache đang ở mức ${tcgMb} MB. Mức này có thể chiếm nhiều RAM Android và khiến tiến trình bị dừng. Hãy cân nhắc mức 128–256 MB.")
             score -= 10
         } else if (cores >= 4 && tcgMb < 256) {
-            findings.add("TCG Cache is ${tcgMb} MB. Raise to 256 MB to reduce JIT code flushes.")
+            findings.add("TCG Cache đang ở mức ${tcgMb} MB. Có thể tăng lên 256 MB để giảm số lần xóa mã JIT nếu thiết bị đủ RAM.")
             score -= 6
         }
         if ((isWin10Or11 || isWin7) && cores >= 2 && vm.disableHpet) {
-            findings.add("'Disable HPET' is ON for multi-core Windows, which can cause TSC clock drift or hangs. Keep HPET enabled on Windows.")
+            findings.add("Tùy chọn tắt HPET đang bật trên Windows nhiều lõi; điều này có thể gây lệch đồng hồ hoặc treo. Nên giữ HPET bật nếu gặp lỗi.")
             score -= 8
         } else if (isLinux && !vm.disableHpet) {
-            findings.add("On Linux, enabling 'Disable HPET' reduces timer emulation traps.")
+            findings.add("Trên Linux, bật tùy chọn tắt HPET có thể giảm chi phí mô phỏng bộ định thời; hãy thử và kiểm tra độ ổn định.")
             score -= 5
         }
         if (vm.virtioIoThread) {
-            findings.add("'VirtIO Disk IOThread' adds extra thread contention on mobile ARM64 CPUs; turning it OFF improves stability.")
+            findings.add("VirtIO Disk IOThread có thể tăng tranh chấp luồng trên CPU ARM64 di động. Tắt tùy chọn này có thể giúp ổn định hơn.")
             score -= 5
         }
         if (vm.graphicsEngine != "RGE") {
-            findings.add("Switch Graphics Engine to 'RGE' (RGE v2.2 Adaptive Idle-Throttle NEON) for smoother frame pacing, lower heat, and live FPS telemetry.")
+            findings.add("Có thể chuyển bộ máy đồ họa sang RGE (RGE v2.2 Adaptive Idle-Throttle NEON) để thử cải thiện nhịp khung hình, nhiệt độ và theo dõi FPS.")
             score -= 10
         }
         if ((isWin10Or11 || isWin7 || isLinux) && vm.displayResolution == "Auto") {
-            findings.add("Set Custom EDID Resolution to '1280x720' (with 32 MB VRAM) so the guest OS boots straight into crisp widescreen HD.")
+            findings.add("Có thể đặt độ phân giải EDID thành 1280x720 và VRAM 32 MB để dùng màn hình HD rộng.")
             score -= 5
         }
         if (vm.vramMb < 32 && (isWin10Or11 || isWin7 || isLinux)) {
-            findings.add("Video RAM is ${vm.vramMb} MB — bumping VRAM to 32 MB improves desktop compositing and widescreen modes.")
+            findings.add("VRAM hiện tại là ${vm.vramMb} MB. Có thể tăng lên 32 MB để cải thiện hiển thị màn hình rộng nếu máy ảo hỗ trợ.")
             score -= 4
         }
         if ((isWin10Or11 || isWin7 || isWinXp) && vm.displayAdapter == "VirtIO VGA" && vm.threeDAcceleration) {
-            findings.add("VirGL 3D Acceleration is only supported on Linux guests; disable 3D Acceleration for Windows guests to avoid black screens.")
+            findings.add("Tăng tốc 3D VirGL chỉ hỗ trợ khách Linux trong cấu hình hiện tại. Hãy tắt tăng tốc 3D trên Windows để tránh màn hình đen.")
             score -= 10
         }
 
         val clampedScore = score.coerceIn(20, 100)
         return buildString {
-            appendLine("VM Audit: ${vm.name}")
-            appendLine("Optimization Score: $clampedScore / 100")
-            appendLine("Specs: ${vm.architecture} • ${vm.ram} • ${vm.cpuCores} (${vm.cpuModel}) • ${vm.machineType.uppercase(Locale.US)} • ${vm.diskInterface} (${vm.diskCacheMode}) • ${vm.displayAdapter} ${vm.displayResolution} (${vm.vramMb}MB) • ${vm.usbController} • ${vm.graphicsEngine}")
+            appendLine("BÁO CÁO KIỂM TRA MÁY ẢO: ${vm.name}")
+            appendLine("Điểm tối ưu: $clampedScore / 100")
+            appendLine("Cấu hình: ${vm.architecture} • ${vm.ram} • ${vm.cpuCores} (${vm.cpuModel}) • ${vm.machineType.uppercase(Locale.US)} • ${vm.diskInterface} (${vm.diskCacheMode}) • ${vm.displayAdapter} ${vm.displayResolution} (${vm.vramMb}MB) • ${vm.usbController} • ${vm.graphicsEngine}")
             appendLine()
             if (findings.isEmpty()) {
-                appendLine("This VM is already tuned cleanly for RedBox v1.5.0! Pro tip: use 'Turbo (No-Flush)' Disk Cache while installing Windows for 2x–4x faster setup, or set Sound Card to 'None (Max Speed)' when you don't need audio.")
+                appendLine("Máy ảo hiện không phát hiện vấn đề cấu hình nổi bật. Lưu ý: Turbo (No-Flush) có thể tăng tốc cài đặt nhưng làm tăng nguy cơ mất dữ liệu khi tắt đột ngột; hãy sao lưu trước. Có thể chọn None nếu không cần âm thanh.")
             } else {
-                appendLine("Recommended Upgrades:")
+                appendLine("Đề xuất cải thiện:")
                 findings.forEachIndexed { idx, tip ->
                     appendLine("${idx + 1}. $tip")
                 }
@@ -333,67 +333,67 @@ object RedBoxAiEngine {
         val changes = mutableListOf<String>()
 
         if (next.graphicsEngine != "RGE") {
-            changes.add("Graphics Engine: ${next.graphicsEngine} -> RGE (v2.2 Adaptive NEON)")
+            changes.add("Bộ máy đồ họa: ${next.graphicsEngine} → RGE (Adaptive NEON v2.2)")
             next = next.copy(graphicsEngine = "RGE")
         }
 
         if ((isWin10Or11 || isLinux) && next.cpuModel in listOf("n270", "coreduo", "Default")) {
             val targetCpu = if (isLinux) "Skylake-Client" else "Haswell"
-            changes.add("CPU Model: ${next.cpuModel} -> $targetCpu")
+            changes.add("Mẫu CPU: ${next.cpuModel} → $targetCpu")
             next = next.copy(cpuModel = targetCpu)
         }
 
         if ((isWin7 || isWinXp || isWin98OrDos) && next.usbController.equals("XHCI", ignoreCase = true)) {
-            changes.add("USB Controller: XHCI -> UHCI (Windows 7/XP/98 input compatibility)")
+            changes.add("Bộ điều khiển USB: XHCI → UHCI (tương thích Windows 7/XP/98)")
             next = next.copy(usbController = "UHCI")
         } else if ((isWin10Or11 || isLinux) && next.usbController.equals("UHCI", ignoreCase = true)) {
-            changes.add("USB Controller: UHCI -> XHCI (lower polling CPU overhead)")
+            changes.add("Bộ điều khiển USB: UHCI → XHCI (USB 3.0)")
             next = next.copy(usbController = "XHCI")
         }
 
         if (tcgMb >= 1024 || (cores >= 4 && tcgMb < 256)) {
-            changes.add("TCG Cache: ${next.tcgCache} -> 256 MB (safe zero-OOM sweet spot)")
+            changes.add("TCG Cache: ${next.tcgCache} → 256 MB (cân bằng hiệu năng và RAM)")
             next = next.copy(tcgCache = "256 MB")
         }
 
         if (isWin98OrDos && next.multiThreadedTcg) {
-            changes.add("MTTCG: ON -> OFF (retro single-core stability)")
+            changes.add("MTTCG: bật → tắt (ổn định hệ điều hành cổ điển)")
             next = next.copy(multiThreadedTcg = false)
         } else if (!isWin98OrDos && cores >= 2 && !next.multiThreadedTcg) {
-            changes.add("MTTCG: OFF -> ON ($cores cores parallel execution)")
+            changes.add("MTTCG: tắt → bật ($cores lõi CPU chạy song song)")
             next = next.copy(multiThreadedTcg = true)
         }
 
         if ((isWin10Or11 || isWin7) && cores >= 2 && next.disableHpet) {
-            changes.add("Disable HPET: ON -> OFF (prevents multi-core Windows hangs)")
+            changes.add("Tắt HPET: bật → tắt (giảm nguy cơ treo Windows nhiều lõi)")
             next = next.copy(disableHpet = false)
         } else if (isLinux && !next.disableHpet) {
-            changes.add("Disable HPET: OFF -> ON (faster Linux timers)")
+            changes.add("Tắt HPET: tắt → bật (thử tối ưu bộ định thời Linux)")
             next = next.copy(disableHpet = true)
         }
 
         if (next.virtioIoThread) {
-            changes.add("VirtIO IOThread: ON -> OFF (reduces mobile thread contention)")
+            changes.add("VirtIO IOThread: bật → tắt (giảm tranh chấp luồng)")
             next = next.copy(virtioIoThread = false)
         }
 
         if ((isWin10Or11 || isWin7 || isWinXp) && next.threeDAcceleration) {
-            changes.add("3D Acceleration: ON -> OFF (VirGL is Linux-only)")
+            changes.add("Tăng tốc 3D: bật → tắt (VirGL hiện chỉ dành cho Linux)")
             next = next.copy(threeDAcceleration = false)
         }
 
         if ((isWin10Or11 || isWin7 || isLinux) && next.displayResolution == "Auto") {
-            changes.add("Display Resolution: Auto -> 1280x720 (crisp EDID HD)")
+            changes.add("Độ phân giải: Auto → 1280x720 (EDID HD)")
             next = next.copy(displayResolution = "1280x720")
         }
 
         if ((isWin10Or11 || isWin7 || isLinux) && next.vramMb < 32) {
-            changes.add("Video RAM: ${next.vramMb} MB -> 32 MB")
+            changes.add("VRAM: ${next.vramMb} MB → 32 MB")
             next = next.copy(vramMb = 32)
         }
 
         if (!next.bigCorePinning) {
-            changes.add("Performance Tuning (ADPF): OFF -> ON")
+            changes.add("Tối ưu hiệu năng ADPF: tắt → bật")
             next = next.copy(bigCorePinning = true)
         }
 
