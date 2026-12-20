@@ -2031,6 +2031,9 @@ fun RedBoxApp(
     var showDeleteVMConfirmation by rememberSaveable { mutableStateOf(false) }
     var showDuplicateVMDialog by rememberSaveable { mutableStateOf(false) }
     var duplicateVMName by rememberSaveable { mutableStateOf("") }
+    var duplicateInProgress by rememberSaveable { mutableStateOf(false) }
+    var duplicateProgress by remember { mutableIntStateOf(0) }
+    var duplicateError by remember { mutableStateOf<String?>(null) }
 
     var selectedTab by rememberSaveable {
         mutableIntStateOf(0)
@@ -2956,8 +2959,14 @@ fun RedBoxApp(
                 }
             },
             onDuplicateVM = {
-                duplicateVMName = "${selectedVM.name} Copy"
-                showDuplicateVMDialog = true
+                if (!isVMRunning) {
+                    duplicateVMName = "${selectedVM.name} Copy"
+                    duplicateProgress = 0
+                    duplicateError = null
+                    showDuplicateVMDialog = true
+                } else {
+                    Toast.makeText(context, "Tắt máy nguồn trước khi nhân bản.", Toast.LENGTH_LONG).show()
+                }
             },
             onExportVM = {
                 val safeSlug = selectedVM.name
@@ -3019,7 +3028,7 @@ fun RedBoxApp(
         if (showDuplicateVMDialog) {
             AlertDialog(
                 onDismissRequest = {
-                    showDuplicateVMDialog = false
+                    if (!duplicateInProgress) showDuplicateVMDialog = false
                 },
                 title = {
                     Text("Nhân bản máy ảo")
@@ -3027,8 +3036,8 @@ fun RedBoxApp(
                 text = {
                     Column {
                         Text(
-                            "Create a new VM with the same configuration as \"${selectedVM.name}\". " +
-                                "The disk image, ISO files, and shared storage are referenced, not copied."
+                            "ORVEXA sẽ sao chép ổ đĩa hệ thống để tạo một máy độc lập, giữ lại hệ điều hành, ứng dụng và dữ liệu trên ổ đó. " +
+                                "Máy nguồn không bị thay đổi; ổ chia sẻ và thiết bị USB phụ không được gắn vào bản sao."
                         )
 
                         Spacer(modifier = Modifier.height(14.dp))
@@ -3037,48 +3046,128 @@ fun RedBoxApp(
                             value = duplicateVMName,
                             onValueChange = {
                                 duplicateVMName = it.take(64)
+                                duplicateError = null
                             },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("Tên máy ảo mới") },
-                            singleLine = true
+                            singleLine = true,
+                            enabled = !duplicateInProgress
                         )
+
+                        if (duplicateInProgress) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                "Đang sao chép ổ đĩa: $duplicateProgress%",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            androidx.compose.material3.LinearProgressIndicator(
+                                progress = { duplicateProgress / 100f },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Text(
+                                "Không đóng ORVEXA hoặc xóa máy nguồn trong khi sao chép.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+
+                        duplicateError?.let { message ->
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(message, color = MaterialTheme.colorScheme.error)
+                        }
                     }
                 },
                 confirmButton = {
                     TextButton(
                         onClick = {
                             val cleanName = duplicateVMName.trim()
-                            if (cleanName.isNotEmpty()) {
-                                val duplicatedVM = selectedVM.copy(name = cleanName)
-                                val updatedLibrary = savedVMs + duplicatedVM
+                            val sourceVm = selectedVM
+                            if (cleanName.isEmpty() || duplicateInProgress) return@TextButton
+                            if (sourceVm.diskImage.isBlank()) {
+                                duplicateError = "Máy nguồn chưa có ổ đĩa hệ thống để sao chép."
+                                return@TextButton
+                            }
+                            if (isVMRunning || (runningVMIndex == selectedVMIndex && qemuRuntimeStatus.contains("running", true))) {
+                                duplicateError = "Hãy tắt máy nguồn trước khi nhân bản để tránh lỗi dữ liệu."
+                                return@TextButton
+                            }
+                            if (savedVMs.any { it.name.equals(cleanName, ignoreCase = true) }) {
+                                duplicateError = "Tên máy này đã tồn tại. Hãy chọn tên khác."
+                                return@TextButton
+                            }
 
-                                savedVMs = updatedLibrary
-                                onVMLibrarySaved(updatedLibrary)
-                                rememberSelectedVM(updatedLibrary.lastIndex)
+                            duplicateInProgress = true
+                            duplicateProgress = 0
+                            duplicateError = null
 
-                                showDuplicateVMDialog = false
-                                showVMDetails = true
+                            ioScope.launch {
+                                val copyResult = try {
+                                    withContext(Dispatchers.IO) {
+                                        VmDiskCloner.clonePrimaryDisk(
+                                            context = context,
+                                            sourcePath = sourceVm.diskImage,
+                                            destinationVmName = cleanName,
+                                            sourceFileName = sourceVm.diskImageName
+                                        ) { progress ->
+                                            Handler(Looper.getMainLooper()).post {
+                                                duplicateProgress = progress
+                                            }
+                                        }
+                                    }
+                                } catch (error: Exception) {
+                                    duplicateError = error.message ?: "Không thể sao chép ổ đĩa nguồn."
+                                    null
+                                }
 
-                                RedBoxSupportLog.add(
-                                    "Duplicated VM configuration '${selectedVM.name}' as '$cleanName'"
-                                )
-
-                                Log.d(
-                                    "RedBoxStorage",
-                                    "VM duplicated: ${selectedVM.name} -> $cleanName; total=${updatedLibrary.size}"
-                                )
+                                duplicateInProgress = false
+                                if (copyResult != null) {
+                                    val duplicatedVM = sourceVm.copy(
+                                        name = cleanName,
+                                        diskImage = copyResult.file.absolutePath,
+                                        diskImageName = copyResult.file.name,
+                                        isoImage = "",
+                                        isoImageName = "",
+                                        driverIsoImage = "",
+                                        driverIsoImageName = "",
+                                        sharedDiskImage = "",
+                                        sharedDiskImageName = "",
+                                        sharedFolderEnabled = false,
+                                        sharedFolderLastFileName = "",
+                                        usbDriveImage = "",
+                                        usbDriveImageName = "",
+                                        bootPriority = "Hard Disk First",
+                                        isFavorite = false,
+                                        lastRunEpochMs = 0L,
+                                        totalRuntimeSeconds = 0L
+                                    )
+                                    val updatedLibrary = savedVMs + duplicatedVM
+                                    savedVMs = updatedLibrary
+                                    onVMLibrarySaved(updatedLibrary)
+                                    rememberSelectedVM(updatedLibrary.lastIndex)
+                                    showDuplicateVMDialog = false
+                                    showVMDetails = true
+                                    RedBoxSupportLog.add(
+                                        "Cloned VM disk '\${sourceVm.name}' to '\$cleanName'; copied=\${copyResult.copiedBytes} bytes"
+                                    )
+                                    Toast.makeText(
+                                        context,
+                                        "Đã nhân bản máy với ổ đĩa dữ liệu riêng.",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
                             }
                         },
-                        enabled = duplicateVMName.trim().isNotEmpty()
+                        enabled = duplicateVMName.trim().isNotEmpty() && !duplicateInProgress
                     ) {
-                        Text("Nhân bản")
+                        Text(if (duplicateInProgress) "Đang sao chép…" else "Nhân bản")
                     }
                 },
                 dismissButton = {
                     TextButton(
                         onClick = {
-                            showDuplicateVMDialog = false
-                        }
+                            if (!duplicateInProgress) showDuplicateVMDialog = false
+                        },
+                        enabled = !duplicateInProgress
                     ) {
                         Text("Hủy")
                     }
