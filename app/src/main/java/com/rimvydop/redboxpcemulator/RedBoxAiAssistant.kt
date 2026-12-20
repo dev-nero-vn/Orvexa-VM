@@ -107,7 +107,7 @@ data class RedBoxAiVmBlueprint(
 
 data class RedBoxAiRichReply(
     val text: String,
-    val sourceLabel: String = "RedBox AI • Offline",
+    val sourceLabel: String = "ORVEXA AI • Ngoại tuyến",
     val fixProposal: RedBoxAiVmFixProposal? = null,
     val vmBlueprint: RedBoxAiVmBlueprint? = null
 )
@@ -421,7 +421,7 @@ object RedBoxAiEngine {
         if (!wantsCreate) return null
 
         return when {
-            containsAny(lower, "android", "máy ảo android", "điện thoại android") -> RedBoxAiVmBlueprint(
+            containsAny(lower, "android", "adr", "máy ảo android", "máy ảo adr", "điện thoại android") -> RedBoxAiVmBlueprint(
                 title = "Android-x86 9",
                 summary = "Android 9 • x86_64 • RAM 1536 MB • 2 lõi CPU • ổ đĩa 16 GB • tự tải và xác minh bộ cài",
                 vm = VMModel(
@@ -804,7 +804,7 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
                 } else ""
                 return RedBoxAiRichReply(
                     text = auditText + suffix,
-                    sourceLabel = if (proposal != null) "ORVEXA AI v2 • Auto-Optimizer" else "ORVEXA AI v2 • VM Audit",
+                    sourceLabel = if (proposal != null) "ORVEXA AI • Tối ưu máy" else "ORVEXA AI • Kiểm tra máy",
                     fixProposal = proposal
                 )
             }
@@ -1209,7 +1209,7 @@ fun RedBoxAiAssistantScreen(
                 id = 1L,
                 isUser = false,
                 text = RedBoxAiEngine.auditVm(liveFocusedVm),
-                sourceLabel = if (proposal != null) "ORVEXA AI v2 • Auto-Optimizer" else "ORVEXA AI v2 • VM Audit",
+                sourceLabel = if (proposal != null) "ORVEXA AI • Tối ưu máy" else "ORVEXA AI • Kiểm tra máy",
                 fixProposal = proposal
             )
         } else if (liveFocusedVm != null) {
@@ -1351,7 +1351,7 @@ fun RedBoxAiAssistantScreen(
                 showSettingsDialog = false
                 Toast.makeText(
                     context,
-                    "AI provider set to ${updated.provider.displayName}",
+                    "Đã chuyển nhà cung cấp AI sang ${updated.provider.displayName}",
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -1762,7 +1762,7 @@ private fun ChatMessageBubble(
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = if (fixAlreadyApplied) "Applied to ${proposal.optimizedVm.name}" else "Áp dụng đề xuất sửa lỗi",
+                                    text = if (fixAlreadyApplied) "Đã áp dụng cho ${proposal.optimizedVm.name}" else "Áp dụng đề xuất sửa lỗi",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
