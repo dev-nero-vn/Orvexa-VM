@@ -112,7 +112,8 @@ jobs:
           mkdir -p /tmp/orvexa-vm
           Xvfb :99 -screen 0 1280x800x24 -nolisten tcp >/tmp/orvexa-vm/xvfb.log 2>&1 &
           xvfb_pid=$!
-          trap 'kill "$qemu_pid" "$xvfb_pid" 2>/dev/null || true' EXIT
+          qemu_pid=""
+          trap 'test -z "${qemu_pid:-}" || kill "$qemu_pid" 2>/dev/null || true; kill "$xvfb_pid" 2>/dev/null || true' EXIT
           export DISPLAY=:99
           sleep 2
           cp ./orvexa-edk2-i386-vars.fd ./orvexa-uefi-vars.fd
@@ -194,4 +195,4 @@ jobs:
             /tmp/orvexa-vm/screen.txt
             /tmp/orvexa-vm/serial.log
             /tmp/orvexa-vm/qemu.log
-            if-no-files-found: ignore
+          if-no-files-found: ignore
