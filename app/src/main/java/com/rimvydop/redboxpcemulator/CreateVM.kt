@@ -74,12 +74,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowQuay lại
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Lưu trữ
+import androidx.compose.material.icons.filled.Storage
 import com.rimvydop.redboxpcemulator.ui.theme.*
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.LaunchedEffect
@@ -189,9 +189,9 @@ private fun ensureAndroidX86LiveIso(context: android.content.Context): File {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TạoVMScreen(
-    onQuay lại: () -> Unit,
-    onVMTạod: (VMChế độl) -> Unit
+fun CreateVMScreen(
+    onBack: () -> Unit,
+    onVMCreated: (VMModel) -> Unit
 ) {
     var vmName by remember { mutableStateOf("ORVEXA Android") }
     var architecture by remember { mutableStateOf("x86_64") }
@@ -200,48 +200,48 @@ fun TạoVMScreen(
 
     // Performance tuning
     var performancePreset by remember { mutableStateOf("Compatibility") }
-    var cpuChế độl by remember { mutableStateOf("qemu64") }
+    var cpuModel by remember { mutableStateOf("qemu64") }
     var cpuFlags by remember { mutableStateOf("") }
     var tcgCache by remember { mutableStateOf("128 MB") }
     var multiThreadedTcg by remember { mutableStateOf(true) }
     var machineType by remember { mutableStateOf("pc") }
     var diskInterface by remember { mutableStateOf("IDE") }
-    var displayBộ điều hợp by remember { mutableStateOf("Standard VGA") }
+    var displayAdapter by remember { mutableStateOf("Standard VGA") }
     var threeDAcceleration by remember { mutableStateOf(false) }
     var graphicsEngine by remember { mutableStateOf("RGE") }
 
     // v1.5.0 Hardware & Optimization options
     var displayResolution by remember { mutableStateOf("Auto") }
     var vramMb by remember { mutableStateOf(32) }
-    var diskCacheChế độ by remember { mutableStateOf("Writeback") }
+    var diskCacheMode by remember { mutableStateOf("Writeback") }
     var bootMenu by remember { mutableStateOf(false) }
     var virtioBalloon by remember { mutableStateOf(false) }
     var usbDriveImage by remember { mutableStateOf("") }
     var usbDriveImageName by remember { mutableStateOf("") }
 
     // RedBox blank disk creator.
-    var showTạoDiskDialog by remember { mutableStateOf(false) }
+    var showCreateDiskDialog by remember { mutableStateOf(false) }
     var showCpuOptions by remember { mutableStateOf(false) }
     var showRamOptions by remember { mutableStateOf(false) }
-    var showMáy ảoOptions by remember { mutableStateOf(false) }
+    var showMachineOptions by remember { mutableStateOf(false) }
     var newDiskName by remember { mutableStateOf("OrvexaDisk.img") }
     var newDiskSizeGb by remember { mutableStateOf(32) }
 
     // Network
     var networkEnabled by remember { mutableStateOf(true) }
-    var networkBộ điều hợp by remember { mutableStateOf("Realtek RTL8139") }
-    var networkChế độ by remember { mutableStateOf("User (NAT)") }
+    var networkAdapter by remember { mutableStateOf("Realtek RTL8139") }
+    var networkMode by remember { mutableStateOf("User (NAT)") }
     var qemuParams by remember { mutableStateOf("") }
     var biosDate by remember { mutableStateOf("Default") }
     var soundCard by remember { mutableStateOf("Intel HDA") }
-    var audioQuay lạiend by remember { mutableStateOf("Default") }
+    var audioBackend by remember { mutableStateOf("Default") }
     var bootPriority by remember { mutableStateOf("CD/DVD ISO First") }
-    var firmwareChế độ by remember { mutableStateOf("Legacy BIOS") }
+    var firmwareMode by remember { mutableStateOf("Legacy BIOS") }
     var highPriority by remember { mutableStateOf(true) }
 
     // v1.4.2 Performance & Control options (safe crash-free defaults)
     var usbController by remember { mutableStateOf("UHCI") }
-    var pointerChế độ by remember { mutableStateOf("Tablet") }
+    var pointerMode by remember { mutableStateOf("Tablet") }
     var disableHpet by remember { mutableStateOf(true) }
     var virtioIoThread by remember { mutableStateOf(false) }
     var bigCorePinning by remember { mutableStateOf(true) }
@@ -263,14 +263,14 @@ fun TạoVMScreen(
     var ramMenu by remember { mutableStateOf(false) }
     var cpuMenu by remember { mutableStateOf(false) }
     var performancePresetMenu by remember { mutableStateOf(false) }
-    var cpuChế độlMenu by remember { mutableStateOf(false) }
+    var cpuModelMenu by remember { mutableStateOf(false) }
     var tcgCacheMenu by remember { mutableStateOf(false) }
     var machineTypeMenu by remember { mutableStateOf(false) }
     var diskInterfaceMenu by remember { mutableStateOf(false) }
-    var displayBộ điều hợpMenu by remember { mutableStateOf(false) }
+    var displayAdapterMenu by remember { mutableStateOf(false) }
     var graphicsEngineMenu by remember { mutableStateOf(false) }
-    var networkBộ điều hợpMenu by remember { mutableStateOf(false) }
-    var networkChế độMenu by remember { mutableStateOf(false) }
+    var networkAdapterMenu by remember { mutableStateOf(false) }
+    var networkModeMenu by remember { mutableStateOf(false) }
 
     val context = androidx.compose.ui.platform.LocalContext.current
     val ioScope = rememberCoroutineScope()
@@ -309,7 +309,7 @@ fun TạoVMScreen(
     }
 
     val createDiskLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.TạoDocument("application/octet-stream")
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream")
     ) { uri ->
         if (uri != null) {
             val finalName = newDiskName
@@ -338,7 +338,7 @@ fun TạoVMScreen(
                     diskImageName = finalName
                     Toast.makeText(
                         context,
-                        "Tạod $finalName ($requestedSizeGb GB)",
+                        "Created $finalName ($requestedSizeGb GB)",
                         Toast.LENGTH_LONG
                     ).show()
                 } else {
@@ -395,7 +395,7 @@ fun TạoVMScreen(
             ioScope.launch {
                 val resolvedName = withContext(Dispatchers.IO) {
                     persistSafUriReadOnly(uri)
-                    RedBoxSafeIo.queryDocumentMeta(context, uri, fallbackName = "ISO trình điều khiển").displayName
+                    RedBoxSafeIo.queryDocumentMeta(context, uri, fallbackName = "Driver ISO").displayName
                 }
                 driverIsoImageName = resolvedName
                 storageBusyMessage = null
@@ -511,7 +511,7 @@ fun TạoVMScreen(
     }
 
     val red = RedBoxCrimson
-    val background = RedBoxQuay lạiground
+    val background = RedBoxBackground
     val surface = RedBoxSurface
     val surfaceVariant = RedBoxSurfaceElevated
     val secondaryText = RedBoxTextSecondary
@@ -519,13 +519,13 @@ fun TạoVMScreen(
     if (showCpuOptions) {
         AlertDialog(
             onDismissRequest = { showCpuOptions = false },
-            title = { Text("Tùy chọn CPU", fontWeight = FontWeight.Bold) },
+            title = { Text("CPU Options", fontWeight = FontWeight.Bold) },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("Số lõi CPU (tối ưu đa lõi)", fontWeight = FontWeight.SemiBold)
+                    Text("CPU Cores (1-Socket Multi-Core Optimized)", fontWeight = FontWeight.SemiBold)
                     listOf(
                         listOf("1 core", "2 cores", "4 cores"),
                         listOf("6 cores", "8 cores")
@@ -549,7 +549,7 @@ fun TạoVMScreen(
                         }
                     }
 
-                    Text("Chế độ hiệu năng", fontWeight = FontWeight.SemiBold)
+                    Text("Performance Preset", fontWeight = FontWeight.SemiBold)
                     listOf("Compatibility", "Balanced", "Performance", "Turbo", "Custom").forEach { option ->
                         FilterChip(
                             selected = performancePreset == option,
@@ -557,7 +557,7 @@ fun TạoVMScreen(
                                 performancePreset = option
                                 when (option) {
                                     "Compatibility" -> {
-                                        cpuChế độl = "Default"
+                                        cpuModel = "Default"
                                         tcgCache = "128 MB"
                                         multiThreadedTcg = false
                                         machineType = "pc"
@@ -565,7 +565,7 @@ fun TạoVMScreen(
                                         disableHpet = false
                                     }
                                     "Balanced" -> {
-                                        cpuChế độl = "Default"
+                                        cpuModel = "Default"
                                         tcgCache = "256 MB"
                                         multiThreadedTcg = true
                                         machineType = "pc"
@@ -573,31 +573,31 @@ fun TạoVMScreen(
                                         disableHpet = false
                                     }
                                     "Performance" -> {
-                                        cpuChế độl = "Haswell"
+                                        cpuModel = "Haswell"
                                         cpuCores = "4 cores"
                                         tcgCache = "256 MB"
                                         multiThreadedTcg = true
                                         highPriority = true
                                         machineType = "pc"
                                         diskInterface = "AHCI"
-                                        displayBộ điều hợp = "Standard VGA"
+                                        displayAdapter = "Standard VGA"
                                         usbController = "XHCI"
                                         disableHpet = false
                                         virtioIoThread = false
                                         bigCorePinning = true
                                     }
                                     "Turbo" -> {
-                                        cpuChế độl = "Haswell"
+                                        cpuModel = "Haswell"
                                         cpuCores = "4 cores"
                                         tcgCache = "256 MB"
                                         multiThreadedTcg = true
                                         highPriority = true
                                         machineType = "q35"
                                         diskInterface = "AHCI"
-                                        displayBộ điều hợp = "Standard VGA"
+                                        displayAdapter = "Standard VGA"
                                         graphicsEngine = "RGE"
                                         usbController = "XHCI"
-                                        pointerChế độ = "Tablet"
+                                        pointerMode = "Tablet"
                                         disableHpet = false
                                         virtioIoThread = false
                                         bigCorePinning = true
@@ -608,18 +608,18 @@ fun TạoVMScreen(
                         )
                     }
 
-                    Text("Mẫu CPU (Atom N270 trở lên)", fontWeight = FontWeight.SemiBold)
-                    val cpuChế độlRows = remember { RedBoxCpuCatalog.models.chunked(3) }
-                    cpuChế độlRows.forEach { rowChế độls ->
+                    Text("CPU Model (Atom N270 & Above)", fontWeight = FontWeight.SemiBold)
+                    val cpuModelRows = remember { RedBoxCpuCatalog.models.chunked(3) }
+                    cpuModelRows.forEach { rowModels ->
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            rowChế độls.forEach { spec ->
+                            rowModels.forEach { spec ->
                                 FilterChip(
-                                    selected = cpuChế độl == spec.id,
+                                    selected = cpuModel == spec.id,
                                     onClick = {
-                                        cpuChế độl = spec.id
+                                        cpuModel = spec.id
                                         performancePreset = "Custom"
                                     },
                                     label = { Text(spec.label, fontSize = 11.sp, maxLines = 1) },
@@ -629,9 +629,9 @@ fun TạoVMScreen(
                         }
                     }
 
-                    Text("Cờ CPU", fontWeight = FontWeight.SemiBold)
+                    Text("CPU Flags", fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Tính năng CPU tùy chọn. Nếu để Mặc định, ORVEXA sẽ dùng qemu64 khi bật cờ CPU.",
+                        "Optional CPU features. If CPU Model is Default, RedBox uses qemu64 when flags are enabled.",
                         color = secondaryText,
                         fontSize = 12.sp
                     )
@@ -658,7 +658,7 @@ fun TạoVMScreen(
                         )
                     }
 
-                    Text("Bộ nhớ đệm TCG", fontWeight = FontWeight.SemiBold)
+                    Text("TCG Cache", fontWeight = FontWeight.SemiBold)
                     listOf(
                         listOf("128 MB", "256 MB", "512 MB"),
                         listOf("1024 MB", "2048 MB")
@@ -682,7 +682,7 @@ fun TạoVMScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("TCG đa luồng", fontWeight = FontWeight.SemiBold)
+                            Text("Multi-threaded TCG", fontWeight = FontWeight.SemiBold)
                             Text(
                                 if (multiThreadedTcg) "Enabled" else "Disabled",
                                 color = secondaryText,
@@ -700,7 +700,7 @@ fun TạoVMScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showCpuOptions = false }) { Text("Xong") }
+                TextButton(onClick = { showCpuOptions = false }) { Text("Done") }
             }
         )
     }
@@ -708,11 +708,11 @@ fun TạoVMScreen(
     if (showRamOptions) {
         AlertDialog(
             onDismissRequest = { showRamOptions = false },
-            title = { Text("Tùy chọn RAM", fontWeight = FontWeight.Bold) },
+            title = { Text("RAM Options", fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Chọn dung lượng bộ nhớ máy ảo được phép sử dụng.",
+                        "Choose how much memory the virtual machine can use.",
                         color = secondaryText,
                         fontSize = 12.sp
                     )
@@ -735,19 +735,19 @@ fun TạoVMScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showRamOptions = false }) { Text("Xong") }
+                TextButton(onClick = { showRamOptions = false }) { Text("Done") }
             }
         )
     }
 
-    if (showMáy ảoOptions) {
+    if (showMachineOptions) {
         AlertDialog(
-            onDismissRequest = { showMáy ảoOptions = false },
-            title = { Text("Tùy chọn bo mạch", fontWeight = FontWeight.Bold) },
+            onDismissRequest = { showMachineOptions = false },
+            title = { Text("Machine Options", fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "Chọn chipset máy tính được mô phỏng cho máy ảo này.",
+                        "Choose the emulated PC chipset used by this virtual machine.",
                         color = secondaryText,
                         fontSize = 12.sp
                     )
@@ -771,21 +771,21 @@ fun TạoVMScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showMáy ảoOptions = false }) { Text("Xong") }
+                TextButton(onClick = { showMachineOptions = false }) { Text("Done") }
             }
         )
     }
 
-    if (showTạoDiskDialog) {
+    if (showCreateDiskDialog) {
         AlertDialog(
-            onDismissRequest = { showTạoDiskDialog = false },
-            title = { Text("Tạo ổ đĩa mới") },
+            onDismissRequest = { showCreateDiskDialog = false },
+            title = { Text("Create New Disk") },
             text = {
                 Column {
                     OutlinedTextField(
                         value = newDiskName,
                         onValueChange = { newDiskName = it },
-                        label = { Text("Tên ổ đĩa") },
+                        label = { Text("Disk name") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -793,7 +793,7 @@ fun TạoVMScreen(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
-                        text = "Dung lượng ổ đĩa",
+                        text = "Disk size",
                         fontWeight = FontWeight.Bold
                     )
 
@@ -832,7 +832,7 @@ fun TạoVMScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = "Ổ đĩa dạng thưa: ban đầu gần như không chiếm dung lượng, chỉ tăng khi hệ điều hành ghi dữ liệu.",
+                        text = "The disk is sparse, so it starts mostly empty and grows as Windows writes data.",
                         fontSize = 12.sp
                     )
                 }
@@ -846,24 +846,24 @@ fun TạoVMScreen(
                             .let { if (it.endsWith(".img", ignoreCase = true)) it else "$it.img" }
 
                         newDiskName = safeName
-                        showTạoDiskDialog = false
+                        showCreateDiskDialog = false
                         createDiskLauncher.launch(safeName)
                     }
                 ) {
-                    Text("Tạo")
+                    Text("Create")
                 }
             },
             dismissButton = {
                 TextButton(
-                    onClick = { showTạoDiskDialog = false }
+                    onClick = { showCreateDiskDialog = false }
                 ) {
-                    Text("Hủy")
+                    Text("Cancel")
                 }
             }
         )
     }
 
-    val stepTitles = listOf("Máy ảo", "Lưu trữ", "Thiết bị", "Nâng cao")
+    val stepTitles = listOf("Machine", "Storage", "Devices", "Advanced")
     LaunchedEffect(createStep) { scrollState.scrollTo(0) }
 
     Scaffold(
@@ -873,13 +873,13 @@ fun TạoVMScreen(
                 title = {
                     Column {
                         Text(
-                            text = "Tạo your PC",
+                            text = "Create your PC",
                             color = RedBoxTextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 19.sp
                         )
                         Text(
-                            text = "ORVEXA  /  BƯỚC ${createStep + 1}/${stepTitles.size}",
+                            text = "REDBOX  /  STEP ${createStep + 1} OF ${stepTitles.size}",
                             color = secondaryText,
                             fontSize = 11.sp
                         )
@@ -888,12 +888,12 @@ fun TạoVMScreen(
                 navigationIcon = {
                     IconButton(
                         onClick = {
-                            if (createStep > 0) createStep-- else onQuay lại()
+                            if (createStep > 0) createStep-- else onBack()
                         }
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.ArrowQuay lại,
-                            contentDescription = "Quay lại",
+                            imageVector = Icons.Filled.ArrowBack,
+                            contentDescription = "Back",
                             tint = RedBoxTextPrimary
                         )
                     }
@@ -942,7 +942,7 @@ fun TạoVMScreen(
                                 onClick = { createStep-- },
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("Quay lại")
+                                Text("Back")
                             }
                         }
 
@@ -961,13 +961,13 @@ fun TạoVMScreen(
                                     disabledContentColor = RedBoxTextMuted
                                 )
                             ) {
-                                Text("Tiếp tục  →", fontWeight = FontWeight.Bold)
+                                Text("Continue  →", fontWeight = FontWeight.Bold)
                             }
                         } else {
                             Button(
                                 onClick = {
                                     val createVmWithDisk: (String, String) -> Unit = { diskPath, diskName ->
-                                        val newVM = VMChế độl(
+                                        val newVM = VMModel(
                                             name = vmName,
                                             architecture = architecture,
                                             ram = ram,
@@ -983,43 +983,43 @@ fun TạoVMScreen(
                                             sharedFolderEnabled = sharedFolderEnabled,
                                             sharedFolderLastFileName = sharedFolderLastFileName,
                                             performancePreset = performancePreset,
-                                            cpuChế độl = cpuChế độl,
+                                            cpuModel = cpuModel,
                                             cpuFlags = cpuFlags,
                                             tcgCache = tcgCache,
                                             multiThreadedTcg = multiThreadedTcg,
                                             machineType = machineType,
                                             diskInterface = diskInterface,
-                                            displayBộ điều hợp = displayBộ điều hợp,
-                                            threeDAcceleration = threeDAcceleration && displayBộ điều hợp == "VirtIO VGA",
+                                            displayAdapter = displayAdapter,
+                                            threeDAcceleration = threeDAcceleration && displayAdapter == "VirtIO VGA",
                                             graphicsEngine = graphicsEngine,
                                             networkEnabled = networkEnabled,
-                                            networkBộ điều hợp = networkBộ điều hợp,
-                                            networkChế độ = networkChế độ,
+                                            networkAdapter = networkAdapter,
+                                            networkMode = networkMode,
                                             qemuParams = qemuParams.trim(),
                                             biosDate = biosDate.trim().ifBlank { "Default" },
                                             soundCard = soundCard,
-                                            audioQuay lạiend = audioQuay lạiend,
+                                            audioBackend = audioBackend,
                                             bootPriority = if (selectedOs.equals("Android", ignoreCase = true) && isoImage.isNotBlank()) "CD/DVD ISO First" else if (diskImage.isBlank() && isoImage.isNotBlank()) "CD/DVD ISO First" else bootPriority,
-                                            firmwareChế độ = firmwareChế độ,
+                                            firmwareMode = firmwareMode,
                                             highPriority = highPriority,
                                             usbController = usbController,
-                                            pointerChế độ = pointerChế độ,
+                                            pointerMode = pointerMode,
                                             disableHpet = disableHpet,
                                             virtioIoThread = virtioIoThread,
                                             bigCorePinning = bigCorePinning,
                                             portForwards = portForwards.trim(),
                                             displayResolution = displayResolution,
                                             vramMb = vramMb,
-                                            diskCacheChế độ = diskCacheChế độ,
+                                            diskCacheMode = diskCacheMode,
                                             bootMenu = bootMenu,
                                             virtioBalloon = virtioBalloon,
                                             usbDriveImage = usbDriveImage,
                                             usbDriveImageName = usbDriveImageName
                                         )
-                                        onVMTạod(newVM)
+                                        onVMCreated(newVM)
                                     }
 
-                                    val prepareDiskAndTạoVm: () -> Unit = {
+                                    val prepareDiskAndCreateVm: () -> Unit = {
                                         if (diskImage.isNotBlank()) {
                                             createVmWithDisk(diskImage, diskImageName)
                                         } else {
@@ -1099,11 +1099,11 @@ fun TạoVMScreen(
                                                     "Android-x86 ready. Preparing your VM...",
                                                     Toast.LENGTH_SHORT
                                                 ).show()
-                                                prepareDiskAndTạoVm()
+                                                prepareDiskAndCreateVm()
                                             }
                                         }
                                     } else {
-                                        prepareDiskAndTạoVm()
+                                        prepareDiskAndCreateVm()
                                     }                                }
                                 },
                                 enabled = vmName.isNotBlank() && storageBusyMessage == null,
@@ -1119,7 +1119,7 @@ fun TạoVMScreen(
                                 )
                             ) {
                                 Text(
-                                    if (storageBusyMessage != null) "Finishing storage..." else "Tạo VM",
+                                    if (storageBusyMessage != null) "Finishing storage..." else "Create VM",
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -1180,9 +1180,9 @@ fun TạoVMScreen(
                         )
                         Spacer(Modifier.width(14.dp))
                         Column {
-                            Text("CẤU HÌNH MÁY ẢO", color = red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("BUILD YOUR MACHINE", color = red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Text(stepTitles[createStep], color = RedBoxTextPrimary, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("Bước ${createStep + 1}/4 · Bộ cấu hình ORVEXA", color = secondaryText, fontSize = 12.sp)
+                            Text("Step ${createStep + 1} of 4 · RedBox VM Studio", color = secondaryText, fontSize = 12.sp)
                         }
                     }
                     LinearProgressIndicator(
@@ -1205,18 +1205,18 @@ fun TạoVMScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when (animatedStep) {
                 0 -> {
-                    Text("CHỌN HỆ ĐIỀU HÀNH", color = secondaryText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text("CHOOSE YOUR SYSTEM", color = secondaryText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("Windows", "Linux").forEach { os ->
                             RedBoxOsTile(os, selectedOs == os, red, Modifier.weight(1f)) { selectedOs = os }
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("Android", "Khác").forEach { os ->
+                        listOf("Android", "Other").forEach { os ->
                             RedBoxOsTile(os, selectedOs == os, red, Modifier.weight(1f)) { selectedOs = os }
                         }
                     }
-                    Text("Lựa chọn này dùng để thiết lập cấu hình phù hợp; bạn vẫn có thể đổi kiến trúc và thiết bị.", color = secondaryText, fontSize = 11.sp)
+                    Text("OS selection labels this setup only. Architecture and devices remain your choice.", color = secondaryText, fontSize = 11.sp)
 
                     // v1.4.0 One-Tap OS Quick-Setup Templates
                     SectionCard(
@@ -1243,16 +1243,16 @@ fun TạoVMScreen(
                                                     architecture = preset.architecture
                                                     ram = preset.ram
                                                     cpuCores = preset.cpuCores
-                                                    cpuChế độl = preset.cpuChế độl
+                                                    cpuModel = preset.cpuModel
                                                     tcgCache = preset.tcgCache
                                                     multiThreadedTcg = preset.multiThreadedTcg
                                                     machineType = preset.machineType
                                                     diskInterface = preset.diskInterface
-                                                    displayBộ điều hợp = preset.displayBộ điều hợp
+                                                    displayAdapter = preset.displayAdapter
                                                     soundCard = preset.soundCard
-                                                    networkBộ điều hợp = preset.networkBộ điều hợp
+                                                    networkAdapter = preset.networkAdapter
                                                     usbController = preset.usbController
-                                                    pointerChế độ = preset.pointerChế độ
+                                                    pointerMode = preset.pointerMode
                                                     disableHpet = preset.disableHpet
                                                     virtioIoThread = preset.virtioIoThread
                                                     bigCorePinning = preset.bigCorePinning
@@ -1298,13 +1298,13 @@ fun TạoVMScreen(
                             modifier = Modifier.fillMaxWidth(),
                             label = {
                                 Text(
-                                    "Tên máy ảo",
+                                    "Virtual machine name",
                                     color = RedBoxTextSecondary
                                 )
                             },
                             placeholder = {
                                 Text(
-                                    "Máy tính ${selectedOs}",
+                                    "My ${selectedOs} PC",
                                     color = RedBoxTextMuted
                                 )
                             },
@@ -1327,7 +1327,7 @@ fun TạoVMScreen(
                             )
                         )
                         Spacer(Modifier.height(12.dp))
-                        Text("Kiến trúc bộ xử lý", color = secondaryText, fontSize = 12.sp)
+                        Text("Processor architecture", color = secondaryText, fontSize = 12.sp)
                         Spacer(Modifier.height(6.dp))
                         BoxSelector(architecture, architectureMenu, { architectureMenu = true }, surfaceVariant, red)
                         DropdownMenu(expanded = architectureMenu, onDismissRequest = { architectureMenu = false }) {
@@ -1344,7 +1344,7 @@ fun TạoVMScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.Computer, contentDescription = null, tint = red)
                             Spacer(Modifier.width(10.dp))
-                            Text("LÕI CPU", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text("CPU CORES", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Text(cpuCores, color = red, fontWeight = FontWeight.Bold)
                         }
                         Slider(
@@ -1358,13 +1358,13 @@ fun TạoVMScreen(
                             steps = 6
                         )
                         OutlinedButton(onClick = { showCpuOptions = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text("CPU nâng cao · ${RedBoxCpuCatalog.labelFor(cpuChế độl)} · $performancePreset")
+                            Text("Advanced CPU · ${RedBoxCpuCatalog.labelFor(cpuModel)} · $performancePreset")
                         }
                         Spacer(Modifier.height(10.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.Memory, contentDescription = null, tint = red)
                             Spacer(Modifier.width(10.dp))
-                            Text("BỘ NHỚ", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text("MEMORY", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Text(ram, color = red, fontWeight = FontWeight.Bold)
                         }
                         val ramChoices = listOf(128, 256, 384, 512, 640, 768, 1024, 2048, 4096, 6144, 8192)
@@ -1376,7 +1376,7 @@ fun TạoVMScreen(
                             steps = ramChoices.size - 2
                         )
                         OutlinedButton(onClick = { showRamOptions = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Tất cả tùy chọn RAM")
+                            Text("All memory options")
                         }
                     }
                     SectionCard("CHIPSET", "Choose the emulated PC motherboard.", surface) {
@@ -1444,15 +1444,15 @@ fun TạoVMScreen(
                     ) {
                         listOf("Legacy BIOS", "UEFI (EDK2)").forEach { option ->
                             FilterChip(
-                                selected = firmwareChế độ == option,
-                                onClick = { firmwareChế độ = option },
+                                selected = firmwareMode == option,
+                                onClick = { firmwareMode = option },
                                 label = { Text(option) }
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                         }
 
                         Text(
-                            text = if (firmwareChế độ == "UEFI (EDK2)")
+                            text = if (firmwareMode == "UEFI (EDK2)")
                                 "Uses RedBox's bundled EDK2 x86_64 UEFI firmware. Choose this for UEFI-capable operating systems."
                             else
                                 "Uses the existing SeaBIOS-compatible legacy firmware. Recommended for existing RedBox VMs.",
@@ -1505,7 +1505,7 @@ fun TạoVMScreen(
 
                         Text(
                             text = if (bootPriority == "CD/DVD ISO First")
-                                "Useful while installing an operating system from the ISO hệ điều hành."
+                                "Useful while installing an operating system from the Install ISO."
                             else
                                 "Recommended after installation so the virtual hard disk boots first.",
                             color = secondaryText,
@@ -1514,11 +1514,11 @@ fun TạoVMScreen(
                     }
 
                     FileSection(
-                        title = "Ổ đĩa hệ thống",
+                        title = "System Disk",
                         description = "Selected guest disk. If none is selected, ORVEXA creates a private sparse 32 GB disk automatically.",
                         fileName = diskImageName,
                         selected = diskImage.isNotEmpty(),
-                        buttonText = if (diskImage.isEmpty()) "Chọn ổ đĩa" else "Đổi ổ đĩa",
+                        buttonText = if (diskImage.isEmpty()) "Select Disk" else "Change Disk",
                         surfaceColor = surface,
                         accent = red,
                         onSelect = {
@@ -1529,18 +1529,18 @@ fun TạoVMScreen(
                     )
 
                     OutlinedButton(
-                        onClick = { showTạoDiskDialog = true },
+                        onClick = { showCreateDiskDialog = true },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("＋ Tạo Blank Disk")
+                        Text("＋ Create Blank Disk")
                     }
 
                     FileSection(
-                        title = "ISO hệ điều hành",
+                        title = "Install ISO",
                         description = "Optional boot or operating-system installation media.",
                         fileName = isoImageName,
                         selected = isoImage.isNotEmpty(),
-                        buttonText = if (isoImage.isEmpty()) "Chọn ISO" else "Đổi ISO",
+                        buttonText = if (isoImage.isEmpty()) "Select ISO" else "Change ISO",
                         surfaceColor = surface,
                         accent = red,
                         onSelect = {
@@ -1551,11 +1551,11 @@ fun TạoVMScreen(
                     )
 
                     FileSection(
-                        title = "ISO trình điều khiển",
+                        title = "Driver ISO",
                         description = "Optional second CD-ROM, useful for VirtIO drivers.",
                         fileName = driverIsoImageName,
                         selected = driverIsoImage.isNotEmpty(),
-                        buttonText = if (driverIsoImage.isEmpty()) "Chọn ISO trình điều khiển" else "Đổi ISO trình điều khiển",
+                        buttonText = if (driverIsoImage.isEmpty()) "Select Driver ISO" else "Change Driver ISO",
                         surfaceColor = surface,
                         accent = red,
                         onSelect = {
@@ -1596,8 +1596,8 @@ fun TạoVMScreen(
                     )
 
                     SectionCard(
-                        title = "Disk Cache Chế độ (v1.5)",
-                        subtitle = if (diskCacheChế độ == "Turbo (No-Flush)")
+                        title = "Disk Cache Mode (v1.5)",
+                        subtitle = if (diskCacheMode == "Turbo (No-Flush)")
                             "2x–4x faster Windows/Linux setup & boot by skipping host fsync."
                         else
                             "Writeback (balanced safety & speed).",
@@ -1606,8 +1606,8 @@ fun TạoVMScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             listOf("Writeback", "Turbo (No-Flush)").forEach { mode ->
                                 FilterChip(
-                                    selected = diskCacheChế độ == mode,
-                                    onClick = { diskCacheChế độ = mode },
+                                    selected = diskCacheMode == mode,
+                                    onClick = { diskCacheMode = mode },
                                     label = { Text(mode, fontSize = 11.sp) },
                                     modifier = Modifier.weight(1f)
                                 )
@@ -1661,7 +1661,7 @@ fun TạoVMScreen(
                                 contentColor = Color.White
                             )
                         ) {
-                            Text("Thêm tệp")
+                            Text("Add File")
                         }
                     }
                 }
@@ -1669,8 +1669,8 @@ fun TạoVMScreen(
                 2 -> {
                     SectionCard(
                         title = "Display",
-                        subtitle = when (displayBộ điều hợp) {
-                            "Bochs Display" -> "Chế độrn software framebuffer."
+                        subtitle = when (displayAdapter) {
+                            "Bochs Display" -> "Modern software framebuffer."
                             "VirtIO VGA" -> "Paravirtualized graphics; guest support may be required."
                             "VMware SVGA-II" -> "Fast SVGA-II adapter with broad Linux/Windows driver support."
                             "QXL VGA" -> "SPICE QXL high-res paravirtualized display adapter."
@@ -1680,29 +1680,29 @@ fun TạoVMScreen(
                         surfaceColor = surface
                     ) {
                         BoxSelector(
-                            value = displayBộ điều hợp,
-                            expanded = displayBộ điều hợpMenu,
-                            onClick = { displayBộ điều hợpMenu = true },
+                            value = displayAdapter,
+                            expanded = displayAdapterMenu,
+                            onClick = { displayAdapterMenu = true },
                             surfaceColor = surfaceVariant,
                             accent = red
                         )
                         DropdownMenu(
-                            expanded = displayBộ điều hợpMenu,
-                            onDismissRequest = { displayBộ điều hợpMenu = false }
+                            expanded = displayAdapterMenu,
+                            onDismissRequest = { displayAdapterMenu = false }
                         ) {
                             listOf("Standard VGA", "Bochs Display", "VirtIO VGA", "VMware SVGA-II", "QXL VGA", "Cirrus VGA").forEach { option ->
                                 DropdownMenuItem(
                                     text = { Text(option) },
                                     onClick = {
-                                        displayBộ điều hợp = option
-                                        displayBộ điều hợpMenu = false
+                                        displayAdapter = option
+                                        displayAdapterMenu = false
                                     }
                                 )
                             }
                         }
 
                         Spacer(Modifier.height(12.dp))
-                        Text("Độ phân giải màn hình EDID", color = secondaryText, fontSize = 11.sp)
+                        Text("EDID Display Resolution (v1.5)", color = secondaryText, fontSize = 11.sp)
                         Spacer(Modifier.height(6.dp))
                         listOf(
                             listOf("Auto", "800x600", "1024x768"),
@@ -1721,7 +1721,7 @@ fun TạoVMScreen(
                         }
 
                         Spacer(Modifier.height(8.dp))
-                        Text("Bộ nhớ đồ họa (VRAM)", color = secondaryText, fontSize = 11.sp)
+                        Text("Video RAM (VRAM)", color = secondaryText, fontSize = 11.sp)
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             listOf(16, 32, 64).forEach { mb ->
@@ -1744,7 +1744,7 @@ fun TạoVMScreen(
                         surfaceColor = surface
                     ) {
                         BoxSelector(
-                            value = if (graphicsEngine == "RGE") "RGE (đang thử nghiệm)" else "SDL (cũ)",
+                            value = if (graphicsEngine == "RGE") "RGE (Experimental/Beta)" else "SDL (Legacy)",
                             expanded = graphicsEngineMenu,
                             onClick = { graphicsEngineMenu = true },
                             surfaceColor = surfaceVariant,
@@ -1755,14 +1755,14 @@ fun TạoVMScreen(
                             onDismissRequest = { graphicsEngineMenu = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("RGE (đang thử nghiệm)") },
+                                text = { Text("RGE (Experimental/Beta)") },
                                 onClick = {
                                     graphicsEngine = "RGE"
                                     graphicsEngineMenu = false
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("SDL (cũ)") },
+                                text = { Text("SDL (Legacy)") },
                                 onClick = {
                                     graphicsEngine = "SDL"
                                     graphicsEngineMenu = false
@@ -1773,7 +1773,7 @@ fun TạoVMScreen(
 
                     SectionCard(
                         title = "3D Acceleration",
-                        subtitle = if (displayBộ điều hợp == "VirtIO VGA") {
+                        subtitle = if (displayAdapter == "VirtIO VGA") {
                             if (threeDAcceleration)
                                 "Enabled · VirGL/OpenGL ES acceleration"
                             else
@@ -1789,12 +1789,12 @@ fun TạoVMScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (threeDAcceleration && displayBộ điều hợp == "VirtIO VGA") "Enabled" else "Disabled",
+                                    text = if (threeDAcceleration && displayAdapter == "VirtIO VGA") "Enabled" else "Disabled",
                                     color = RedBoxTextPrimary,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = if (displayBộ điều hợp == "VirtIO VGA")
+                                    text = if (displayAdapter == "VirtIO VGA")
                                         "Uses RedBox's existing VirtIO VirGL/GLES path. Guest driver support is still required."
                                     else
                                         "Select VirtIO VGA above to enable this option.",
@@ -1803,16 +1803,16 @@ fun TạoVMScreen(
                                 )
                             }
                             Switch(
-                                checked = threeDAcceleration && displayBộ điều hợp == "VirtIO VGA",
+                                checked = threeDAcceleration && displayAdapter == "VirtIO VGA",
                                 onCheckedChange = { threeDAcceleration = it },
-                                enabled = displayBộ điều hợp == "VirtIO VGA"
+                                enabled = displayAdapter == "VirtIO VGA"
                             )
                         }
                     }
 
                     SectionCard(
                         title = "Network",
-                        subtitle = if (networkEnabled) "$networkBộ điều hợp · $networkChế độ" else "No virtual network adapter.",
+                        subtitle = if (networkEnabled) "$networkAdapter · $networkMode" else "No virtual network adapter.",
                         surfaceColor = surface
                     ) {
                         Row(
@@ -1833,18 +1833,18 @@ fun TạoVMScreen(
 
                         if (networkEnabled) {
                             Spacer(modifier = Modifier.height(12.dp))
-                            Text("Bộ điều hợp", color = secondaryText, fontSize = 11.sp)
+                            Text("Adapter", color = secondaryText, fontSize = 11.sp)
                             Spacer(modifier = Modifier.height(5.dp))
                             BoxSelector(
-                                value = networkBộ điều hợp,
-                                expanded = networkBộ điều hợpMenu,
-                                onClick = { networkBộ điều hợpMenu = true },
+                                value = networkAdapter,
+                                expanded = networkAdapterMenu,
+                                onClick = { networkAdapterMenu = true },
                                 surfaceColor = surfaceVariant,
                                 accent = red
                             )
                             DropdownMenu(
-                                expanded = networkBộ điều hợpMenu,
-                                onDismissRequest = { networkBộ điều hợpMenu = false }
+                                expanded = networkAdapterMenu,
+                                onDismissRequest = { networkAdapterMenu = false }
                             ) {
                                 listOf(
                                     "Realtek RTL8139",
@@ -1857,33 +1857,33 @@ fun TạoVMScreen(
                                     DropdownMenuItem(
                                         text = { Text(option) },
                                         onClick = {
-                                            networkBộ điều hợp = option
-                                            networkBộ điều hợpMenu = false
+                                            networkAdapter = option
+                                            networkAdapterMenu = false
                                         }
                                     )
                                 }
                             }
 
                             Spacer(modifier = Modifier.height(12.dp))
-                            Text("Chế độ", color = secondaryText, fontSize = 11.sp)
+                            Text("Mode", color = secondaryText, fontSize = 11.sp)
                             Spacer(modifier = Modifier.height(5.dp))
                             BoxSelector(
-                                value = networkChế độ,
-                                expanded = networkChế độMenu,
-                                onClick = { networkChế độMenu = true },
+                                value = networkMode,
+                                expanded = networkModeMenu,
+                                onClick = { networkModeMenu = true },
                                 surfaceColor = surfaceVariant,
                                 accent = red
                             )
                             DropdownMenu(
-                                expanded = networkChế độMenu,
-                                onDismissRequest = { networkChế độMenu = false }
+                                expanded = networkModeMenu,
+                                onDismissRequest = { networkModeMenu = false }
                             ) {
                                 listOf("User (NAT)").forEach { option ->
                                     DropdownMenuItem(
                                         text = { Text(option) },
                                         onClick = {
-                                            networkChế độ = option
-                                            networkChế độMenu = false
+                                            networkMode = option
+                                            networkModeMenu = false
                                         }
                                     )
                                 }
@@ -1907,8 +1907,8 @@ fun TạoVMScreen(
                     }
 
                     SectionCard(
-                        title = "Audio Quay lạiend",
-                        subtitle = if (audioQuay lạiend == "AAudio")
+                        title = "Audio Backend",
+                        subtitle = if (audioBackend == "AAudio")
                             "Experimental low-latency Android output."
                         else
                             "Default SDL Android audio output.",
@@ -1916,8 +1916,8 @@ fun TạoVMScreen(
                     ) {
                         listOf("Default", "AAudio").forEach { option ->
                             FilterChip(
-                                selected = audioQuay lạiend == option,
-                                onClick = { audioQuay lạiend = option },
+                                selected = audioBackend == option,
+                                onClick = { audioBackend = option },
                                 label = { Text(option) }
                             )
                             Spacer(modifier = Modifier.height(6.dp))
@@ -1953,8 +1953,8 @@ fun TạoVMScreen(
                             value = if (biosDate == "Default") "" else biosDate,
                             onValueChange = { biosDate = it.trim().ifBlank { "Default" } },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Ngày tùy chỉnh") },
-                            placeholder = { Text("Năm-Tháng-Ngày", color = secondaryText) },
+                            label = { Text("Custom date") },
+                            placeholder = { Text("YYYY-MM-DD", color = secondaryText) },
                             singleLine = true,
                             textStyle = androidx.compose.ui.text.TextStyle(color = RedBoxTextPrimary)
                         )
@@ -1979,8 +1979,8 @@ fun TạoVMScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             listOf("Tablet" to "Direct Touch + Pad", "Mouse" to "Trackpad Only").forEach { (id, label) ->
                                 FilterChip(
-                                    selected = pointerChế độ == id,
-                                    onClick = { pointerChế độ = id },
+                                    selected = pointerMode == id,
+                                    onClick = { pointerMode = id },
                                     label = { Text(label, fontSize = 11.sp) },
                                     modifier = Modifier.weight(1f)
                                 )
@@ -1988,23 +1988,23 @@ fun TạoVMScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Menu khởi động BIOS (nhấn Esc khi bật máy)", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text("BIOS Boot Menu (Press Esc at Boot)", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
                             Switch(checked = bootMenu, onCheckedChange = { bootMenu = it })
                         }
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Thu hồi RAM VirtIO (Linux/VirtIO)", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text("VirtIO Memory Balloon (Linux/VirtIO)", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
                             Switch(checked = virtioBalloon, onCheckedChange = { virtioBalloon = it })
                         }
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Tắt HPET (khuyên dùng cho Linux)", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text("Disable HPET (Best for Linux)", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
                             Switch(checked = disableHpet, onCheckedChange = { disableHpet = it })
                         }
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Luồng xử lý I/O riêng cho ổ VirtIO", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text("Dedicated VirtIO Disk IOThread", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
                             Switch(checked = virtioIoThread, onCheckedChange = { virtioIoThread = it })
                         }
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Tinh chỉnh hiệu năng + tăng tốc ADPF", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text("Performance Tuning + ADPF Boost", color = RedBoxTextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
                             Switch(checked = bigCorePinning, onCheckedChange = { bigCorePinning = it })
                         }
                     }
@@ -2048,7 +2048,7 @@ fun TạoVMScreen(
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                "Sẵn sàng tạo máy",
+                                "Ready to create",
                                 color = RedBoxTextPrimary,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp
@@ -2060,13 +2060,13 @@ fun TạoVMScreen(
                                 fontSize = 12.sp
                             )
                             Text(
-                                "${if (diskImageName.isBlank()) "No disk selected" else diskImageName} · $displayBộ điều hợp",
+                                "${if (diskImageName.isBlank()) "No disk selected" else diskImageName} · $displayAdapter",
                                 color = secondaryText,
                                 fontSize = 12.sp
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                "Bạn có thể thay đổi cấu hình máy ảo sau này.",
+                                "You can change VM settings later.",
                                 color = secondaryText,
                                 fontSize = 11.sp
                             )
@@ -2265,7 +2265,7 @@ private fun BoxedFileIcon(accent: Color) {
 /**
  * Consistent theme-safe tint for monochrome OS logo assets:
  * - Windows: vibrant Windows Blue (#00A4EF) in both Dark & Light modes
- * - Linux: crisp White in Dark Chế độ (and deep charcoal in Light Chế độ for contrast)
+ * - Linux: crisp White in Dark Mode (and deep charcoal in Light Mode for contrast)
  * - Android: keeps its native green artwork
  */
 @Composable
@@ -2313,8 +2313,8 @@ private fun RedBoxOsTile(
                     modifier = Modifier.size(30.dp)
                 )
                 else -> Icon(
-                    imageVector = Icons.Filled.Lưu trữ,
-                    contentDescription = "Khác operating system",
+                    imageVector = Icons.Filled.Storage,
+                    contentDescription = "Other operating system",
                     tint = if (selected) accent else RedBoxTextSecondary,
                     modifier = Modifier.size(30.dp)
                 )

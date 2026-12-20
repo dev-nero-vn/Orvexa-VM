@@ -622,7 +622,7 @@ fun RedBoxSpecialKeysBar(
         AlertDialog(
             onDismissRequest = { showMacroDialog = false },
             containerColor = RedBoxSurface,
-            title = { Text("Lệnh văn bản tùy chỉnh", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary) },
+            title = { Text("Custom Text Macros", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary) },
             text = {
                 Column(
                     modifier = Modifier
@@ -638,16 +638,16 @@ fun RedBoxSpecialKeysBar(
                     OutlinedTextField(
                         value = draftLabel,
                         onValueChange = { draftLabel = it.take(18) },
-                        label = { Text("Nhãn nút") },
-                        placeholder = { Text("Ví dụ: Thông tin IP") },
+                        label = { Text("Button Label") },
+                        placeholder = { Text("e.g. IP Info") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = draftText,
                         onValueChange = { draftText = it.take(120) },
-                        label = { Text("Văn bản cần nhập") },
-                        placeholder = { Text("Ví dụ: ipconfig") },
+                        label = { Text("Text to Type") },
+                        placeholder = { Text("e.g. ipconfig") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -669,12 +669,12 @@ fun RedBoxSpecialKeysBar(
                     ) {
                         Icon(Icons.Default.Add, null, tint = Color.Black, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Thêm lệnh", color = Color.Black, fontWeight = FontWeight.Bold)
+                        Text("Add Macro", color = Color.Black, fontWeight = FontWeight.Bold)
                     }
 
                     if (customMacros.isNotEmpty()) {
                         HorizontalDivider(color = RedBoxCardBorder)
-                        Text("Lệnh đã lưu", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RedBoxTextSecondary)
+                        Text("Saved Macros", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RedBoxTextSecondary)
                         customMacros.forEachIndexed { idx, macro ->
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
@@ -707,7 +707,7 @@ fun RedBoxSpecialKeysBar(
             },
             confirmButton = {
                 TextButton(onClick = { showMacroDialog = false }) {
-                    Text("Xong", color = RedBoxCyan, fontWeight = FontWeight.Bold)
+                    Text("Done", color = RedBoxCyan, fontWeight = FontWeight.Bold)
                 }
             }
         )

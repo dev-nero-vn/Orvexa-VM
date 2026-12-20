@@ -136,7 +136,7 @@ fun RedBoxPremiumLibrary(
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "MÁY ẢO",
+                            text = "MACHINE",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 2.sp,
@@ -144,7 +144,7 @@ fun RedBoxPremiumLibrary(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "THƯ VIỆN",
+                            text = "LIBRARY",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 2.sp,
@@ -240,7 +240,7 @@ fun RedBoxPremiumLibrary(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "TRẠNG THÁI HỆ THỐNG MÁY ẢO",
+                                    text = "VIRTUAL FLEET STATUS",
                                     fontSize = 10.sp,
                                     letterSpacing = 2.sp,
                                     fontWeight = FontWeight.Bold,
@@ -264,7 +264,7 @@ fun RedBoxPremiumLibrary(
                                             )
                                             Spacer(Modifier.width(5.dp))
                                             Text(
-                                                text = "ĐANG HOẠT ĐỘNG",
+                                                text = "ACTIVE",
                                                 fontSize = 9.sp,
                                                 fontWeight = FontWeight.Black,
                                                 color = RedBoxStatusOnline
@@ -277,7 +277,7 @@ fun RedBoxPremiumLibrary(
                             Spacer(Modifier.height(12.dp))
 
                             Text(
-                                text = "${savedVMs.size} Máy tính ảo${if (savedVMs.size == 1) "" else "s"}",
+                                text = "${savedVMs.size} Virtual PC${if (savedVMs.size == 1) "" else "s"}",
                                 fontSize = 24.sp,
                                 color = RedBoxTextPrimary,
                                 fontWeight = FontWeight.Black,
@@ -309,7 +309,7 @@ fun RedBoxPremiumLibrary(
                 singleLine = true,
                 placeholder = {
                     Text(
-                        text = "Tìm theo tên, kiến trúc, ổ đĩa...",
+                        text = "Search by name, architecture, disk...",
                         color = RedBoxTextMuted,
                         fontSize = 13.sp
                     )
@@ -368,7 +368,7 @@ fun RedBoxPremiumLibrary(
         }
 
         // ====================================================================
-        // 5. MÁY ẢO LIST OR EMPTY STATE
+        // 5. MACHINE LIST OR EMPTY STATE
         // ====================================================================
         if (visible.isEmpty()) {
             item {
@@ -402,7 +402,7 @@ fun RedBoxPremiumLibrary(
                         Spacer(Modifier.height(16.dp))
 
                         Text(
-                            text = if (savedVMs.isEmpty()) "No Máy tính ảos Found" else "No Matching Profiles",
+                            text = if (savedVMs.isEmpty()) "No Virtual PCs Found" else "No Matching Profiles",
                             fontWeight = FontWeight.Black,
                             fontSize = 17.sp,
                             color = RedBoxTextPrimary
@@ -429,7 +429,7 @@ fun RedBoxPremiumLibrary(
                                 Icon(Icons.Filled.Add, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = "TẠO MÁY ẢO ĐẦU TIÊN",
+                                    text = "CREATE YOUR FIRST VM",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -622,7 +622,7 @@ fun RedBoxPremiumLibrary(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "CHẠM ĐỂ CẤU HÌNH",
+                                    text = "TAP TO CONFIGURE",
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 1.sp,

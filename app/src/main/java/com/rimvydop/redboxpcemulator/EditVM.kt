@@ -52,10 +52,10 @@ import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditMÁY ẢOScreen(
-    vm: MÁY ẢOModel,
+fun EditVMScreen(
+    vm: VMModel,
     onBack: () -> Unit,
-    onSave: (MÁY ẢOModel) -> Unit
+    onSave: (VMModel) -> Unit
 ) {
     val context = LocalContext.current
     val ioScope = rememberCoroutineScope()
@@ -341,7 +341,7 @@ fun EditMÁY ẢOScreen(
         val cleanName = name.trim()
         if (cleanName.isNotEmpty()) {
             onSave(
-                MÁY ẢOModel(
+                VMModel(
                     name = cleanName,
                     architecture = architecture,
                     ram = ram,
@@ -405,14 +405,14 @@ fun EditMÁY ẢOScreen(
             shape = RoundedCornerShape(22.dp),
             containerColor = RedBoxSurfaceElevated,
             title = {
-                Text("Tạo ổ đĩa ảo", fontWeight = FontWeight.Black, color = RedBoxTextPrimary, fontSize = 18.sp)
+                Text("Create Virtual Disk", fontWeight = FontWeight.Black, color = RedBoxTextPrimary, fontSize = 18.sp)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     OutlinedTextField(
                         value = newDiskName,
                         onValueChange = { newDiskName = it },
-                        label = { Text("Tên ổ đĩa (.img / .vhd / .qcow2)") },
+                        label = { Text("Disk Name (.img / .vhd / .qcow2)") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
@@ -424,7 +424,7 @@ fun EditMÁY ẢOScreen(
                         )
                     )
 
-                    Text("Dung lượng lưu trữ", fontWeight = FontWeight.Bold, color = RedBoxTextSecondary, fontSize = 12.sp)
+                    Text("Storage Capacity", fontWeight = FontWeight.Bold, color = RedBoxTextSecondary, fontSize = 12.sp)
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         listOf(16, 32, 64, 128).forEach { size ->
@@ -450,7 +450,7 @@ fun EditMÁY ẢOScreen(
                     }
 
                     Text(
-                        "Ổ đĩa dạng thưa, chỉ tăng dung lượng thực tế khi hệ điều hành ảo ghi dữ liệu.",
+                        "Created as a sparse file that grows dynamically on device storage as the guest writes data.",
                         fontSize = 11.sp,
                         color = RedBoxTextMuted
                     )
@@ -468,12 +468,12 @@ fun EditMÁY ẢOScreen(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = RedBoxCrimson)
                 ) {
-                    Text("TẠO Ổ ĐĨA", fontWeight = FontWeight.Black, fontSize = 11.sp)
+                    Text("CREATE DISK", fontWeight = FontWeight.Black, fontSize = 11.sp)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showCreateDiskDialog = false }) {
-                    Text("HỦY", color = RedBoxTextSecondary, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text("CANCEL", color = RedBoxTextSecondary, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 }
             }
         )
@@ -486,7 +486,7 @@ fun EditMÁY ẢOScreen(
             shape = RoundedCornerShape(22.dp),
             containerColor = RedBoxSurfaceElevated,
             title = {
-                Text("Chọn bộ nhớ hệ thống", fontWeight = FontWeight.Black, color = RedBoxTextPrimary, fontSize = 18.sp)
+                Text("Select System Memory", fontWeight = FontWeight.Black, color = RedBoxTextPrimary, fontSize = 18.sp)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -526,7 +526,7 @@ fun EditMÁY ẢOScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showCustomRamDialog = false }) {
-                    Text("ĐÓNG", color = RedBoxTextSecondary, fontWeight = FontWeight.Bold)
+                    Text("CLOSE", color = RedBoxTextSecondary, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -549,7 +549,7 @@ fun EditMÁY ẢOScreen(
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "SỬA",
+                                text = "EDIT",
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Black,
                                 letterSpacing = 2.sp,
@@ -557,7 +557,7 @@ fun EditMÁY ẢOScreen(
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = "MÁY ẢO",
+                                text = "VM",
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Black,
                                 letterSpacing = 2.sp,
@@ -565,7 +565,7 @@ fun EditMÁY ẢOScreen(
                             )
                         }
                         Text(
-                            text = "${name.ifBlank { vm.name }} · Tinh chỉnh phần cứng",
+                            text = "${name.ifBlank { vm.name }} · Hardware Tuning",
                             fontSize = 11.sp,
                             color = RedBoxTextSecondary,
                             maxLines = 1,
@@ -594,7 +594,7 @@ fun EditMÁY ẢOScreen(
                     ) {
                         Icon(Icons.Filled.Check, null, modifier = Modifier.size(16.dp), tint = Color.White)
                         Spacer(Modifier.width(6.dp))
-                        Text("LƯU", fontWeight = FontWeight.Black, fontSize = 11.sp, letterSpacing = 1.sp)
+                        Text("SAVE", fontWeight = FontWeight.Black, fontSize = 11.sp, letterSpacing = 1.sp)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -625,7 +625,7 @@ fun EditMÁY ẢOScreen(
                         shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(1.dp, RedBoxCardBorder)
                     ) {
-                        Text("HỦY", color = RedBoxTextSecondary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("CANCEL", color = RedBoxTextSecondary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
 
                     Button(
@@ -640,7 +640,7 @@ fun EditMÁY ẢOScreen(
                         Icon(Icons.Filled.Check, null, modifier = Modifier.size(16.dp), tint = Color.White)
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            if (storageBusyMessage != null) "FINISHING STORAGE..." else "LƯU CHANGES",
+                            if (storageBusyMessage != null) "FINISHING STORAGE..." else "SAVE CHANGES",
                             fontWeight = FontWeight.Black,
                             fontSize = 12.sp,
                             letterSpacing = 1.sp
@@ -729,7 +729,7 @@ fun EditMÁY ẢOScreen(
 
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    text = "THÔNG TIN MÁY ẢO",
+                                    text = "VIRTUAL MACHINE PROFILE",
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 2.sp,
@@ -747,11 +747,11 @@ fun EditMÁY ẢOScreen(
 
                         Spacer(Modifier.height(16.dp))
 
-                        // MÁY ẢO Name TextField
+                        // VM Name TextField
                         OutlinedTextField(
                             value = name,
                             onValueChange = { name = it },
-                            label = { Text("Tên máy ảo") },
+                            label = { Text("Machine Name") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
@@ -768,7 +768,7 @@ fun EditMÁY ẢOScreen(
                         Spacer(Modifier.height(14.dp))
 
                         // Target Architecture Selector
-                        Text("Kiến trúc hệ điều hành khách", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = RedBoxTextSecondary)
+                        Text("Guest Architecture", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = RedBoxTextSecondary)
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             listOf("x86_64", "x86").forEach { arch ->
@@ -861,7 +861,7 @@ fun EditMÁY ẢOScreen(
                         )
                     }
                 },
-                label = "EditMÁY ẢOTabs"
+                label = "EditVMTabs"
             ) { tabIndex ->
                 when (tabIndex) {
                     // --------------------------------------------------------
@@ -900,7 +900,7 @@ fun EditMÁY ẢOScreen(
 
                         // Memory Allocation Card
                         EditSectionCard(title = "RAM (Guest Memory)", icon = Icons.Filled.Memory, accent = RedBoxPurple) {
-                            Text("Bộ nhớ được cấp: $ram", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Allocated memory: $ram", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 listOf("512 MB", "1024 MB", "2048 MB", "4096 MB").forEach { size ->
@@ -1078,7 +1078,7 @@ fun EditMÁY ẢOScreen(
 
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 8.dp))
 
-                            Text("Dung lượng bộ nhớ đệm TCG:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("TCG Translation Cache Size:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                                 listOf("128 MB", "256 MB", "512 MB", "1024 MB", "2048 MB").forEach { cache ->
@@ -1153,7 +1153,7 @@ fun EditMÁY ẢOScreen(
                                         Spacer(Modifier.width(12.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(diskImageName, color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                            Text("Ổ cứng đã gắn", color = RedBoxTextSecondary, fontSize = 11.sp)
+                                            Text("Attached Hard Drive", color = RedBoxTextSecondary, fontSize = 11.sp)
                                         }
                                         IconButton(onClick = {
                                             diskImage = ""
@@ -1175,7 +1175,7 @@ fun EditMÁY ẢOScreen(
                                 ) {
                                     Icon(Icons.Filled.Folder, null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("CHỌN Ổ ĐĨA", fontSize = 11.sp, fontWeight = FontWeight.Black)
+                                    Text("SELECT DISK", fontSize = 11.sp, fontWeight = FontWeight.Black)
                                 }
 
                                 OutlinedButton(
@@ -1186,7 +1186,7 @@ fun EditMÁY ẢOScreen(
                                 ) {
                                     Icon(Icons.Filled.Add, null, modifier = Modifier.size(16.dp), tint = RedBoxTextPrimary)
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Ổ ĐĨA MỚI", fontSize = 11.sp, fontWeight = FontWeight.Black, color = RedBoxTextPrimary)
+                                    Text("NEW DISK", fontSize = 11.sp, fontWeight = FontWeight.Black, color = RedBoxTextPrimary)
                                 }
                             }
                         }
@@ -1242,7 +1242,7 @@ fun EditMÁY ẢOScreen(
 
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
 
-                            Text("Chế độ bộ nhớ đệm ổ đĩa:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Disk Cache Mode (v1.5):", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 SelectChip(
@@ -1286,7 +1286,7 @@ fun EditMÁY ẢOScreen(
                                         Spacer(Modifier.width(12.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(isoImageName, color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                            Text("Đĩa quang đang gắn", color = RedBoxTextSecondary, fontSize = 11.sp)
+                                            Text("Mounted Optical Disc", color = RedBoxTextSecondary, fontSize = 11.sp)
                                         }
                                         IconButton(onClick = {
                                             isoImage = ""
@@ -1328,7 +1328,7 @@ fun EditMÁY ẢOScreen(
                                         Spacer(Modifier.width(12.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(driverIsoImageName, color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                            Text("Đĩa trình điều khiển VirtIO", color = RedBoxTextSecondary, fontSize = 11.sp)
+                                            Text("VirtIO Driver Disc", color = RedBoxTextSecondary, fontSize = 11.sp)
                                         }
                                         IconButton(onClick = {
                                             driverIsoImage = ""
@@ -1372,13 +1372,13 @@ fun EditMÁY ẢOScreen(
                                 ) {
                                     Icon(Icons.Filled.Add, null, modifier = Modifier.size(15.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("NHẬP TỆP VÀO THƯ MỤC CHIA SẺ", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Text("IMPORT FILE TO SHARED FOLDER", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
 
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
 
-                            Text("Ảnh ổ cứng phụ:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Secondary Hard Disk Image:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             if (sharedDiskImageName.isNotBlank()) {
                                 Text(sharedDiskImageName, color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -1397,7 +1397,7 @@ fun EditMÁY ẢOScreen(
 
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
 
-                            Text("USB ảo:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Virtual USB Flash Drive (v1.5):", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             if (usbDriveImageName.isNotBlank()) {
                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -1429,7 +1429,7 @@ fun EditMÁY ẢOScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 listOf(
                                     listOf("Standard VGA", "Bochs Display"),
-                                    listOf("VirtIO VGA", "MÁY ẢOware SVGA-II"),
+                                    listOf("VirtIO VGA", "VMware SVGA-II"),
                                     listOf("QXL VGA", "Cirrus VGA")
                                 ).forEach { row ->
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -1451,7 +1451,7 @@ fun EditMÁY ẢOScreen(
                             Text(
                                 text = when (displayAdapter) {
                                     "VirtIO VGA" -> "VirtIO VGA: High performance adapter. Supports 3D hardware acceleration via VirGL."
-                                    "MÁY ẢOware SVGA-II" -> "MÁY ẢOware SVGA-II: Crisp SVGA-II adapter with fast 2D blitting and broad driver support."
+                                    "VMware SVGA-II" -> "VMware SVGA-II: Crisp SVGA-II adapter with fast 2D blitting and broad driver support."
                                     "QXL VGA" -> "QXL VGA: High-res SPICE paravirtualized display adapter."
                                     "Bochs Display" -> "Bochs: Lightweight VBE adapter supporting arbitrary screen resolutions."
                                     "Cirrus VGA" -> "Cirrus: Recommended for older Windows 95, 98, and NT."
@@ -1463,7 +1463,7 @@ fun EditMÁY ẢOScreen(
 
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
 
-                            Text("Độ phân giải màn hình EDID:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("EDID Display Resolution (v1.5):", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 listOf(
@@ -1484,7 +1484,7 @@ fun EditMÁY ẢOScreen(
                             }
 
                             Spacer(Modifier.height(10.dp))
-                            Text("Bộ nhớ đồ họa (VRAM):", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Video RAM (VRAM):", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 listOf(16, 32, 64).forEach { mb ->
@@ -1597,7 +1597,7 @@ fun EditMÁY ẢOScreen(
                     3 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         // Boot & Firmware
                         EditSectionCard(title = "Firmware & Boot Priority", icon = Icons.Filled.SettingsSuggest, accent = RedBoxAmber) {
-                            Text("Thứ tự khởi động:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Boot Priority Order:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 SelectChip(
@@ -1617,7 +1617,7 @@ fun EditMÁY ẢOScreen(
 
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
 
-                            Text("Chế độ firmware:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Firmware Mode:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 SelectChip(
@@ -1665,7 +1665,7 @@ fun EditMÁY ẢOScreen(
 
                             if (networkEnabled) {
                                 Spacer(Modifier.height(10.dp))
-                                Text("Thiết bị mạng ảo:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                                Text("Virtual NIC Device:", fontSize = 11.sp, color = RedBoxTextSecondary)
                                 Spacer(Modifier.height(6.dp))
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
@@ -1695,7 +1695,7 @@ fun EditMÁY ẢOScreen(
                                 }
 
                                 HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
-                                Text("Chuyển tiếp cổng SLIRP (hostfwd):", fontSize = 11.sp, color = RedBoxTextSecondary)
+                                Text("SLIRP Port Forwarding (hostfwd):", fontSize = 11.sp, color = RedBoxTextSecondary)
                                 Spacer(Modifier.height(6.dp))
                                 OutlinedTextField(
                                     value = portForwards,
@@ -1712,13 +1712,13 @@ fun EditMÁY ẢOScreen(
                                     )
                                 )
                                 Spacer(Modifier.height(4.dp))
-                                Text("Định dạng: giao-thức:cổng-máy-chủ-cổng-máy-khách (cổng máy chủ ≥ 1024), phân cách bằng dấu phẩy.", fontSize = 10.sp, color = RedBoxTextMuted)
+                                Text("Format: proto:hostPort-guestPort (hostPort ≥ 1024). Comma-separated.", fontSize = 10.sp, color = RedBoxTextMuted)
                             }
                         }
 
                         // USB Controller & Touch Input
                         EditSectionCard(title = "USB Controller & Touch Input", icon = Icons.Filled.TouchApp, accent = RedBoxPurple) {
-                            Text("Bộ điều khiển USB:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("USB Host Controller:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 SelectChip(
@@ -1746,7 +1746,7 @@ fun EditMÁY ẢOScreen(
 
                             HorizontalDivider(color = RedBoxDivider, modifier = Modifier.padding(vertical = 10.dp))
 
-                            Text("Thiết bị con trỏ:", fontSize = 11.sp, color = RedBoxTextSecondary)
+                            Text("Pointer Device:", fontSize = 11.sp, color = RedBoxTextSecondary)
                             Spacer(Modifier.height(6.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 SelectChip(
@@ -1769,7 +1769,7 @@ fun EditMÁY ẢOScreen(
                             OutlinedTextField(
                                 value = biosDate,
                                 onValueChange = { biosDate = it },
-                                label = { Text("Ngày (ví dụ: 2005-01-01 hoặc Mặc định)") },
+                                label = { Text("Date (e.g. 2005-01-01 or Default)") },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
@@ -1781,7 +1781,7 @@ fun EditMÁY ẢOScreen(
                                 )
                             )
                             Spacer(Modifier.height(4.dp))
-                            Text("Ghi đè đồng hồ ảo. Hữu ích khi cài các phiên bản Windows cũ.", fontSize = 10.sp, color = RedBoxTextMuted)
+                            Text("Overrides the virtual clock. Helpful for installing legacy Windows versions.", fontSize = 10.sp, color = RedBoxTextMuted)
                         }
 
                         // Advanced QEMU Parameters
@@ -1789,7 +1789,7 @@ fun EditMÁY ẢOScreen(
                             OutlinedTextField(
                                 value = qemuParams,
                                 onValueChange = { qemuParams = it },
-                                label = { Text("Tham số dòng lệnh bổ sung (ví dụ: -usb -device ...)") },
+                                label = { Text("Extra command line arguments (e.g. -usb -device ...)") },
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -1802,7 +1802,7 @@ fun EditMÁY ẢOScreen(
                             if (qemuParams.isNotBlank()) {
                                 Spacer(Modifier.height(8.dp))
                                 TextButton(onClick = { qemuParams = "" }) {
-                                    Text("XÓA THAM SỐ", color = RedBoxCrimson, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                    Text("CLEAR ARGUMENTS", color = RedBoxCrimson, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                                 }
                             }
                         }
@@ -1816,7 +1816,7 @@ fun EditMÁY ẢOScreen(
 }
 
 // ============================================================================
-// MODULAR REUSABLE UI COMPONENTS FOR SỬA MÁY ẢO
+// MODULAR REUSABLE UI COMPONENTS FOR EDIT VM
 // ============================================================================
 
 @Composable

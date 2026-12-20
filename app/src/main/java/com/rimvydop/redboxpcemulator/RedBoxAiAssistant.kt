@@ -60,7 +60,7 @@ enum class RedBoxAiProvider(
 ) {
     OFFLINE(
         id = "offline",
-        displayName = "Built-in AI ORVEXA",
+        displayName = "Built-in RedBox AI",
         badge = "OFFLINE AI",
         description = "Instant, free, works offline & inspects your VMs locally"
     ),
@@ -107,7 +107,7 @@ data class RedBoxAiVmBlueprint(
 
 data class RedBoxAiRichReply(
     val text: String,
-    val sourceLabel: String = "AI ORVEXA • Offline",
+    val sourceLabel: String = "RedBox AI • Offline",
     val fixProposal: RedBoxAiVmFixProposal? = null,
     val vmBlueprint: RedBoxAiVmBlueprint? = null
 )
@@ -116,7 +116,7 @@ data class RedBoxChatMessage(
     val id: Long,
     val isUser: Boolean,
     val text: String,
-    val sourceLabel: String = "AI ORVEXA",
+    val sourceLabel: String = "RedBox AI",
     val timestamp: String = SimpleDateFormat("HH:mm", Locale.US).format(Date()),
     val fixProposal: RedBoxAiVmFixProposal? = null,
     val vmBlueprint: RedBoxAiVmBlueprint? = null
@@ -151,7 +151,7 @@ object RedBoxAiPrefs {
 }
 
 /**
- * Built-in VM-aware offline AI ORVEXA engine + cloud prompt builder.
+ * Built-in VM-aware offline RedBox AI engine + cloud prompt builder.
  * Pure Kotlin so it is fast, deterministic, privacy-safe, and unit-testable.
  */
 object RedBoxAiEngine {
@@ -161,7 +161,7 @@ object RedBoxAiEngine {
         focusedVM: VMModel?,
         deviceSummary: String
     ): String = buildString {
-        appendLine("You are Trợ lý AI ORVEXA v2 inside RedBox PC Emulator v1.5.0 for Android (QEMU 11.1.1 x86/x86_64 with RGE v2.2 Adaptive Idle-Throttle NEON graphics engine).")
+        appendLine("You are RedBox AI Assistant v2 inside RedBox PC Emulator v1.5.0 for Android (QEMU 11.1.1 x86/x86_64 with RGE v2.2 Adaptive Idle-Throttle NEON graphics engine).")
         appendLine("Help the user configure virtual machines, boost QEMU TCG performance, install VirtIO drivers, troubleshoot boot/BSOD/crash/network/audio/input issues, and use RedBox v1.5.0 features concisely and accurately.")
         appendLine("Key RedBox v1.5.0 features: RGE v2.2 Adaptive Idle-Throttle + Thermal Auto-Pacing, Custom EDID Display Resolution & VRAM (16/32/64 MB), VMware SVGA-II & QXL VGA, Playback-Only Intel HDA (hda-output) & VirtIO Sound, Turbo (No-Flush) Disk Cache, ISO-Only LiveCD Boot, BIOS Boot Menu, VirtIO Memory Balloon, Virtual USB Flash Drive, Retro CRT Scanlines / Amber / Green Display Filter, Quick & Custom Keyboard Macros, Upgraded FPS Sparkline + Device Temp + Uptime HUD, Marketplace 2.0 (1-tap Mount, 1-tap LiveCD VM, built-in ZIP ISO extractor, TinyCorePure64, SliTaz Core64, ReactOS 0.4.15 LiveCD), Device Readiness Lab, VM Notes & Favorites, Full .redbox-backup.json Backup & Restore, Direct Touch, SLIRP Port Forwarding, Two-Way Shared Folder.")
         if (deviceSummary.isNotBlank()) {
@@ -449,7 +449,7 @@ object RedBoxAiEngine {
                     disableHpet = false,
                     virtioIoThread = false,
                     bigCorePinning = true,
-                    notes = "Built by AI ORVEXA v2 for ReactOS LiveCD/Install ISO."
+                    notes = "Built by RedBox AI v2 for ReactOS LiveCD/Install ISO."
                 )
             )
 
@@ -487,7 +487,7 @@ object RedBoxAiEngine {
                         disableHpet = false,
                         virtioIoThread = false,
                         bigCorePinning = true,
-                        notes = "Built by AI ORVEXA v2. Tip: switch Disk Cache back to Writeback after OS setup if you want maximum crash-safety."
+                        notes = "Built by RedBox AI v2. Tip: switch Disk Cache back to Writeback after OS setup if you want maximum crash-safety."
                     )
                 )
             }
@@ -523,7 +523,7 @@ object RedBoxAiEngine {
                     disableHpet = false,
                     virtioIoThread = false,
                     bigCorePinning = true,
-                    notes = "Built by AI ORVEXA v2 with UHCI for built-in Windows 7 mouse/keyboard support."
+                    notes = "Built by RedBox AI v2 with UHCI for built-in Windows 7 mouse/keyboard support."
                 )
             )
 
@@ -558,7 +558,7 @@ object RedBoxAiEngine {
                     disableHpet = false,
                     virtioIoThread = false,
                     bigCorePinning = true,
-                    notes = "Built by AI ORVEXA v2 for Windows XP SP3 games & classic apps."
+                    notes = "Built by RedBox AI v2 for Windows XP SP3 games & classic apps."
                 )
             )
 
@@ -599,7 +599,7 @@ object RedBoxAiEngine {
                         disableHpet = false,
                         virtioIoThread = false,
                         bigCorePinning = true,
-                        notes = "Built by AI ORVEXA v2 for classic DOS / 9x software."
+                        notes = "Built by RedBox AI v2 for classic DOS / 9x software."
                     )
                 )
             }
@@ -638,7 +638,7 @@ object RedBoxAiEngine {
                         disableHpet = true,
                         virtioIoThread = false,
                         bigCorePinning = true,
-                        notes = "Built by AI ORVEXA v2. Ready for ISO-only LiveCD boot or QCOW2 installation!"
+                        notes = "Built by RedBox AI v2. Ready for ISO-only LiveCD boot or QCOW2 installation!"
                     )
                 )
             }
@@ -734,7 +734,7 @@ object RedBoxAiEngine {
         if (blueprint != null) {
             return RedBoxAiRichReply(
                 text = "I designed a tuned RedBox v1.5.0 blueprint for **${blueprint.title}**!\n\n${blueprint.summary}\n\nTap \"Create This VM\" below to add it directly to your Library (you can attach an ISO/disk or mount one in 1 tap from Market).",
-                sourceLabel = "AI ORVEXA v2 • VM Builder",
+                sourceLabel = "RedBox AI v2 • VM Builder",
                 vmBlueprint = blueprint
             )
         }
@@ -743,7 +743,7 @@ object RedBoxAiEngine {
         if (containsAny(lower, "diagnose last", "log doctor", "why did", "last run", "last crash", "support log", "crash log", "stopped vm")) {
             return RedBoxAiRichReply(
                 text = diagnoseSupportLog(supportLogReport, savedVMs),
-                sourceLabel = "AI ORVEXA v2 • Log Doctor"
+                sourceLabel = "RedBox AI v2 • Log Doctor"
             )
         }
 
@@ -760,7 +760,7 @@ object RedBoxAiEngine {
         }
         val targetVm = if (targetIdx in savedVMs.indices) savedVMs[targetIdx] else (focusedVM ?: savedVMs.firstOrNull())
 
-        // 3. Check for Audit / Auto-Tối ưu with 1-tap Fix Proposal
+        // 3. Check for Audit / Auto-Optimize with 1-tap Fix Proposal
         if (containsAny(lower, "audit", "analy", "check my vm", "my vm", "my config", "review my", "inspect", "auto-optim", "auto optim", "fix my vm", "optimize ")) {
             if (targetVm != null) {
                 val auditText = auditVm(targetVm)
@@ -770,7 +770,7 @@ object RedBoxAiEngine {
                 } else ""
                 return RedBoxAiRichReply(
                     text = auditText + suffix,
-                    sourceLabel = if (proposal != null) "AI ORVEXA v2 • Auto-Tối ưur" else "AI ORVEXA v2 • VM Audit",
+                    sourceLabel = if (proposal != null) "RedBox AI v2 • Auto-Optimizer" else "RedBox AI v2 • VM Audit",
                     fixProposal = proposal
                 )
             }
@@ -782,7 +782,7 @@ object RedBoxAiEngine {
             focusedVM = targetVm,
             deviceSummary = deviceSummary
         )
-        return RedBoxAiRichReply(text = plain, sourceLabel = "AI ORVEXA v2 • Offline")
+        return RedBoxAiRichReply(text = plain, sourceLabel = "RedBox AI v2 • Offline")
     }
 
     fun generateOfflineReply(
@@ -801,7 +801,7 @@ object RedBoxAiEngine {
         val targetVm = namedVm ?: focusedVM ?: savedVMs.firstOrNull()
 
         return when {
-            // 1. VM Audit / Inspect / Tối ưu my VM
+            // 1. VM Audit / Inspect / Optimize my VM
             containsAny(lower, "audit", "analy", "check my vm", "my vm", "my config", "diagnose", "review my", "inspect") -> {
                 if (targetVm != null) {
                     auditVm(targetVm)
@@ -901,7 +901,7 @@ object RedBoxAiEngine {
                 4. Mouse/Keyboard Not Responding in Windows 7/XP:
                    • Switch USB Controller from XHCI to UHCI in Edit VM.
                 5. Automatic Crash Diagnosis:
-                   • Tap the "Diagnose last run" chip below and AI ORVEXA v2 will scan your live Diagnostic Log automatically!
+                   • Tap the "Diagnose last run" chip below and RedBox AI v2 will scan your live Diagnostic Log automatically!
                 """.trimIndent()
             }
 
@@ -971,8 +971,8 @@ object RedBoxAiEngine {
                 • Version: v1.5.0 (Final Major 1.x Milestone — AI v2, Marketplace 2.0 & RGE v2.2!)
                 • Engine: Native QEMU 11.1.1 (x86 / x86_64) + RGE v2.2 Adaptive Idle-Throttle NEON + Thermal Auto-Pacing
                 • New Hardware: Custom EDID Resolution & VRAM, VMware SVGA-II, QXL VGA, VirtIO Sound, Playback-Only HDA, Turbo (No-Flush) Disk Cache, ISO-Only LiveCD Boot, BIOS Boot Menu, VirtIO Balloon, Virtual USB Drive
-                • New Tools: AI ORVEXA v2 (1-Tap Auto-Tối ưu, AI VM Builder, Crash Doctor), Marketplace 2.0 (1-Tap Mount, ZIP ISO Extractor, TinyCorePure64, SliTaz, ReactOS), CRT Filter, Custom Macros, FPS Sparkline + Temp HUD, Device Readiness Lab, Full Backup & Restore
-                • Lưud VMs on this device: ${savedVMs.size}$deviceLine
+                • New Tools: RedBox AI v2 (1-Tap Auto-Optimize, AI VM Builder, Crash Doctor), Marketplace 2.0 (1-Tap Mount, ZIP ISO Extractor, TinyCorePure64, SliTaz, ReactOS), CRT Filter, Custom Macros, FPS Sparkline + Temp HUD, Device Readiness Lab, Full Backup & Restore
+                • Saved VMs on this device: ${savedVMs.size}$deviceLine
                 • Cloud AI Mode: Tap the sliders icon at the top right to optionally connect your own Google Gemini or OpenAI-compatible API key!
                 • Support Development: Settings -> Community -> PayPal (paypal.me/RimvydopLTU) or Discord & YouTube.
                 """.trimIndent()
@@ -986,10 +986,10 @@ object RedBoxAiEngine {
                     "You have no VMs yet — try saying \"Build a Linux VM\" or \"Build a Windows XP VM\" and I'll generate one in 1 tap!"
                 }
                 """
-                Hi! I'm Trợ lý AI ORVEXA v2. $vmStatus
+                Hi! I'm RedBox AI Assistant v2. $vmStatus
 
                 What I can do offline right now:
-                • 1-Tap Auto-Tối ưu your VM ("Auto-optimize my VM")
+                • 1-Tap Auto-Optimize your VM ("Auto-optimize my VM")
                 • AI VM Builder ("Build a Windows XP VM" / "Build a Linux VM" / "Build a Windows 10 VM")
                 • Crash & Log Doctor ("Diagnose last run")
                 • VirtIO Drivers, Best OS Settings, BSOD/lag fixes & RedBox v1.5.0 guides
@@ -1004,7 +1004,7 @@ object RedBoxAiEngine {
                     "\n\nQuick tip for '${targetVm.name}': ask \"Auto-optimize my VM\" for a personalized 1-tap upgrade card."
                 } else ""
                 """
-                I'm running in Built-in Offline AI ORVEXA v2 mode, specialized in RedBox PC Emulator & QEMU VMs.
+                I'm running in Built-in Offline RedBox AI v2 mode, specialized in RedBox PC Emulator & QEMU VMs.
 
                 Try asking:
                 • "Auto-optimize my VM" — audit & apply safe 1-tap fixes
@@ -1218,15 +1218,15 @@ fun RedBoxAiAssistantScreen(
                 id = 1L,
                 isUser = false,
                 text = RedBoxAiEngine.auditVm(liveFocusedVm),
-                sourceLabel = if (proposal != null) "AI ORVEXA v2 • Auto-Tối ưur" else "AI ORVEXA v2 • VM Audit",
+                sourceLabel = if (proposal != null) "RedBox AI v2 • Auto-Optimizer" else "RedBox AI v2 • VM Audit",
                 fixProposal = proposal
             )
         } else if (liveFocusedVm != null) {
             RedBoxChatMessage(
                 id = 1L,
                 isUser = false,
-                text = "Hi! I'm Trợ lý AI ORVEXA v2, focused on your VM \"${liveFocusedVm.name}\".\n\nTap \"Auto-optimize ${liveFocusedVm.name}\" for a 1-tap tuning card, \"Diagnose last run\" to scan your diagnostic logs, or ask me to build a brand-new VM!",
-                sourceLabel = "AI ORVEXA v2"
+                text = "Hi! I'm RedBox AI Assistant v2, focused on your VM \"${liveFocusedVm.name}\".\n\nTap \"Auto-optimize ${liveFocusedVm.name}\" for a 1-tap tuning card, \"Diagnose last run\" to scan your diagnostic logs, or ask me to build a brand-new VM!",
+                sourceLabel = "RedBox AI v2"
             )
         } else {
             val vmLine = if (savedVMs.isNotEmpty()) {
@@ -1237,8 +1237,8 @@ fun RedBoxAiAssistantScreen(
             RedBoxChatMessage(
                 id = 1L,
                 isUser = false,
-                text = "Hi! I'm Trợ lý AI ORVEXA v2.\n$vmLine\n\nI can auto-optimize your VMs in 1 tap, generate ready-to-add VM blueprints (\"Build a Linux VM\"), and diagnose crashes from your logs — 100% offline or with your own Gemini / OpenAI key!",
-                sourceLabel = "AI ORVEXA v2"
+                text = "Hi! I'm RedBox AI Assistant v2.\n$vmLine\n\nI can auto-optimize your VMs in 1 tap, generate ready-to-add VM blueprints (\"Build a Linux VM\"), and diagnose crashes from your logs — 100% offline or with your own Gemini / OpenAI key!",
+                sourceLabel = "RedBox AI v2"
             )
         }
     }
@@ -1323,14 +1323,14 @@ fun RedBoxAiAssistantScreen(
                         )
                         RedBoxAiRichReply(
                             text = cloud,
-                            sourceLabel = "AI ORVEXA v2 • ${activeSettings.provider.badge}",
+                            sourceLabel = "RedBox AI v2 • ${activeSettings.provider.badge}",
                             fixProposal = localHelper.fixProposal,
                             vmBlueprint = localHelper.vmBlueprint
                         )
                     } catch (error: Exception) {
                         localHelper.copy(
                             text = "(${activeSettings.provider.displayName} unavailable: ${error.message ?: "check API key / internet"} — showing Built-in Offline AI v2 answer)\n\n${localHelper.text}",
-                            sourceLabel = "AI ORVEXA v2 • Offline Fallback"
+                            sourceLabel = "RedBox AI v2 • Offline Fallback"
                         )
                     }
                 }
@@ -1354,7 +1354,7 @@ fun RedBoxAiAssistantScreen(
         RedBoxAiSettingsDialog(
             current = settings,
             onDismiss = { showSettingsDialog = false },
-            onLưu = { updated ->
+            onSave = { updated ->
                 settings = updated
                 RedBoxAiPrefs.save(context, updated)
                 showSettingsDialog = false
@@ -1392,7 +1392,7 @@ fun RedBoxAiAssistantScreen(
                         Spacer(Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "Trợ lý AI ORVEXA v2",
+                                text = "RedBox AI Assistant v2",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = RedBoxTextPrimary,
@@ -1443,7 +1443,7 @@ fun RedBoxAiAssistantScreen(
                                     id = nextId++,
                                     isUser = false,
                                     text = "Chat cleared! Ask me to auto-optimize a VM, build a new PC, or diagnose your last run.",
-                                    sourceLabel = "AI ORVEXA v2"
+                                    sourceLabel = "RedBox AI v2"
                                 )
                             )
                         }
@@ -1490,7 +1490,7 @@ fun RedBoxAiAssistantScreen(
                         Spacer(Modifier.width(8.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Máy ảo đang chọn: ${liveFocusedVm.name}",
+                                text = "VM Context: ${liveFocusedVm.name}",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = RedBoxTextPrimary,
@@ -1509,7 +1509,7 @@ fun RedBoxAiAssistantScreen(
                             onClick = { sendMessage("Auto-optimize ${liveFocusedVm.name}") },
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                         ) {
-                            Text("Tối ưu", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RedBoxCrimson)
+                            Text("Optimize", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RedBoxCrimson)
                         }
                     }
                 }
@@ -1531,7 +1531,7 @@ fun RedBoxAiAssistantScreen(
                         blueprintAlreadyCreated = msg.id in createdBlueprintMessageIds,
                         onCopy = {
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("AI ORVEXA", msg.text))
+                            clipboard.setPrimaryClip(ClipData.newPlainText("RedBox AI", msg.text))
                             Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
                         },
                         onApplyFix = { proposal ->
@@ -1568,7 +1568,7 @@ fun RedBoxAiAssistantScreen(
                             )
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                text = "AI ORVEXA is thinking...",
+                                text = "RedBox AI is thinking...",
                                 fontSize = 12.sp,
                                 color = RedBoxTextSecondary
                             )
@@ -1622,7 +1622,7 @@ fun RedBoxAiAssistantScreen(
                         modifier = Modifier.weight(1f),
                         placeholder = {
                             Text(
-                                text = "Hỏi về máy ảo, VirtIO, tốc độ hoặc lỗi...",
+                                text = "Ask about VMs, VirtIO, speed, errors...",
                                 fontSize = 13.sp,
                                 color = RedBoxTextSecondary
                             )
@@ -1713,7 +1713,7 @@ private fun ChatMessageBubble(
                     color = if (message.isUser) Color.White else RedBoxTextPrimary
                 )
 
-                // Interactive 1-Tap Auto-Tối ưu Diff Card
+                // Interactive 1-Tap Auto-Optimize Diff Card
                 if (message.fixProposal != null) {
                     val proposal = message.fixProposal
                     Spacer(Modifier.height(10.dp))
@@ -1736,7 +1736,7 @@ private fun ChatMessageBubble(
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = "Sửa lỗi an toàn bằng một chạm (${proposal.changes.size})",
+                                    text = "1-Tap Safe Fixes (${proposal.changes.size})",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = RedBoxTextPrimary
@@ -1862,7 +1862,7 @@ private fun ChatMessageBubble(
 private fun RedBoxAiSettingsDialog(
     current: RedBoxAiSettings,
     onDismiss: () -> Unit,
-    onLưu: (RedBoxAiSettings) -> Unit
+    onSave: (RedBoxAiSettings) -> Unit
 ) {
     var provider by remember { mutableStateOf(current.provider) }
     var geminiKey by remember { mutableStateOf(current.geminiApiKey) }
@@ -1878,7 +1878,7 @@ private fun RedBoxAiSettingsDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = RedBoxCrimson)
                 Spacer(Modifier.width(8.dp))
-                Text("AI ORVEXA Provider")
+                Text("RedBox AI Provider")
             }
         },
         text = {
@@ -1889,7 +1889,7 @@ private fun RedBoxAiSettingsDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Built-in AI ORVEXA works completely offline for free. Optionally connect your own cloud API key for general AI chat.",
+                    text = "Built-in RedBox AI works completely offline for free. Optionally connect your own cloud API key for general AI chat.",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1940,7 +1940,7 @@ private fun RedBoxAiSettingsDialog(
                     OutlinedTextField(
                         value = geminiKey,
                         onValueChange = { geminiKey = it },
-                        label = { Text("Khóa API Gemini") },
+                        label = { Text("Gemini API Key") },
                         singleLine = true,
                         visualTransformation = if (showKeys) VisualTransformation.None else PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
@@ -1948,7 +1948,7 @@ private fun RedBoxAiSettingsDialog(
                     OutlinedTextField(
                         value = geminiModel,
                         onValueChange = { geminiModel = it },
-                        label = { Text("Mô hình Gemini") },
+                        label = { Text("Gemini Model") },
                         placeholder = { Text("gemini-2.5-flash") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -1959,7 +1959,7 @@ private fun RedBoxAiSettingsDialog(
                     OutlinedTextField(
                         value = openAiUrl,
                         onValueChange = { openAiUrl = it },
-                        label = { Text("Địa chỉ API cơ sở") },
+                        label = { Text("API Base URL") },
                         placeholder = { Text("https://api.openai.com/v1") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -1967,7 +1967,7 @@ private fun RedBoxAiSettingsDialog(
                     OutlinedTextField(
                         value = openAiKey,
                         onValueChange = { openAiKey = it },
-                        label = { Text("Khóa API") },
+                        label = { Text("API Key") },
                         singleLine = true,
                         visualTransformation = if (showKeys) VisualTransformation.None else PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
@@ -1975,7 +1975,7 @@ private fun RedBoxAiSettingsDialog(
                     OutlinedTextField(
                         value = openAiModel,
                         onValueChange = { openAiModel = it },
-                        label = { Text("Mã mô hình") },
+                        label = { Text("Model ID") },
                         placeholder = { Text("gpt-4o-mini") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -1985,10 +1985,10 @@ private fun RedBoxAiSettingsDialog(
                 if (provider != RedBoxAiProvider.OFFLINE) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = showKeys, onCheckedChange = { showKeys = it })
-                        Text("Hiện khóa API", fontSize = 12.sp)
+                        Text("Show API key", fontSize = 12.sp)
                     }
                     Text(
-                        text = "Khóa API chỉ được lưu trên thiết bị này và được gửi trực tiếp đến nhà cung cấp bạn chọn.",
+                        text = "Your API key is stored only on this device and sent directly to your chosen provider.",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1998,7 +1998,7 @@ private fun RedBoxAiSettingsDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    onLưu(
+                    onSave(
                         RedBoxAiSettings(
                             provider = provider,
                             geminiApiKey = geminiKey,
@@ -2010,12 +2010,12 @@ private fun RedBoxAiSettingsDialog(
                     )
                 }
             ) {
-                Text("Lưu")
+                Text("Save")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Hủy")
+                Text("Cancel")
             }
         }
     )

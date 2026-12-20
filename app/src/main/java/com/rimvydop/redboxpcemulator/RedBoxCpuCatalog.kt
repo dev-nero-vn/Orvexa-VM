@@ -42,8 +42,8 @@ object RedBoxOsPresetCatalog {
     val presets: List<RedBoxOsPreset> = listOf(
         RedBoxOsPreset(
  id = "win10_11_turbo",
- title = "Windows 10 / 11 (Tăng tốc)",
- subtitle = "Haswell • 4 lõi • 3 GB • Q35 • XHCI • RGE v2.1",
+ title = "Windows 10 / 11 (Turbo)",
+ subtitle = "Haswell • 4C • 3 GB • Q35 • XHCI • RGE v2.1",
             osCategory = "Windows",
             architecture = "x86_64",
             ram = "3072 MB",
@@ -65,8 +65,8 @@ object RedBoxOsPresetCatalog {
         ),
         RedBoxOsPreset(
             id = "win7_fast",
-            title = "Windows 7 (Nhanh)",
-            subtitle = "SandyBridge • 4 lõi • AHCI • UHCI • Cảm ứng",
+            title = "Windows 7 (Fast)",
+            subtitle = "SandyBridge • 4C • AHCI • UHCI • Tablet",
             osCategory = "Windows",
             architecture = "x86_64",
             ram = "2048 MB",
@@ -89,7 +89,7 @@ object RedBoxOsPresetCatalog {
         RedBoxOsPreset(
             id = "winxp_classic",
             title = "Windows XP SP3",
-            subtitle = "Core 2 Duo • 2 lõi • IDE • AC97 • RTL8139",
+            subtitle = "Core 2 Duo • 2C • IDE • AC97 • RTL8139",
             osCategory = "Windows",
             architecture = "x86",
             ram = "1024 MB",
@@ -111,8 +111,8 @@ object RedBoxOsPresetCatalog {
         ),
         RedBoxOsPreset(
             id = "win98_retro",
-            title = "Windows 98 SE (Cổ điển)",
-            subtitle = "Atom N270 • 1 lõi • 256 MB • IDE • SB16",
+            title = "Windows 98 SE (Retro)",
+            subtitle = "Atom N270 • 1C • 256 MB • IDE • SB16",
             osCategory = "Windows",
             architecture = "x86",
             ram = "256 MB",
@@ -134,8 +134,8 @@ object RedBoxOsPresetCatalog {
         ),
         RedBoxOsPreset(
             id = "linux_turbo",
-            title = "Máy tính Linux (Tăng tốc)",
-            subtitle = "Skylake • 4 lõi • Q35 • VirtIO SCSI • XHCI",
+            title = "Linux Desktop (Turbo)",
+            subtitle = "Skylake • 4C • Q35 • VirtIO SCSI • XHCI",
             osCategory = "Linux",
             architecture = "x86_64",
             ram = "2048 MB",
@@ -157,8 +157,8 @@ object RedBoxOsPresetCatalog {
         ),
         RedBoxOsPreset(
             id = "android_x86_64_9",
-            title = "Android-x86 9.0 (Chạy trực tiếp)",
-            subtitle = "x86_64 • 1536 MB • 2 CPU ảo • BIOS PC • Cảm ứng",
+            title = "Android-x86 9.0 (Live)",
+            subtitle = "x86_64 • 1536 MB • 2 vCPU • PC BIOS • Touch",
             osCategory = "Android",
             architecture = "x86_64",
             ram = "1536 MB",
@@ -181,7 +181,7 @@ object RedBoxOsPresetCatalog {
         RedBoxOsPreset(
             id = "dos_freedos",
             title = "MS-DOS / FreeDOS",
-            subtitle = "Atom N270 • 1 lõi • 128 MB • SB16 • Cổ điển",
+            subtitle = "Atom N270 • 1C • 128 MB • SB16 • Retro",
             osCategory = "Other",
             architecture = "x86",
             ram = "128 MB",
@@ -282,27 +282,27 @@ object RedBoxPortForwardValidator {
 object RedBoxCpuCatalog {
     val models: List<RedBoxCpuModelSpec> = listOf(
         RedBoxCpuModelSpec("Default", "Default", "Auto", "QEMU automatic selection"),
-        RedBoxCpuModelSpec("n270", "Atom N270", "Cũ / Netbook", "Intel Atom N270 (x86 32-bit, SSE3/SSSE3)"),
-        RedBoxCpuModelSpec("coreduo", "Core Duo", "Cổ điển", "Intel Core Duo Yonah (x86 32-bit)"),
-        RedBoxCpuModelSpec("core2duo", "Core 2 Duo", "Cổ điển 64", "Intel Core 2 Duo (x86_64, broad XP/7 compat)"),
-        RedBoxCpuModelSpec("Penryn", "Penryn", "Cổ điển 64", "Intel Core 2 45nm (SSE4.1)"),
-        RedBoxCpuModelSpec("Nehalem", "Nehalem", "Intel hiện đại", "Intel Core 1st Gen (SSE4.2, POPCNT)"),
-        RedBoxCpuModelSpec("Westmere", "Westmere", "Intel hiện đại", "Intel Core 32nm (AES-NI)"),
-        RedBoxCpuModelSpec("SandyBridge", "SandyBridge", "Intel hiện đại", "Intel Core 2nd Gen (AVX)"),
-        RedBoxCpuModelSpec("IvyBridge", "IvyBridge", "Intel hiện đại", "Intel Core 3rd Gen (F16C, RDRAND)"),
-        RedBoxCpuModelSpec("Haswell", "Haswell", "Intel hiện đại", "Intel Core 4th Gen (AVX2, FMA, BMI2)"),
-        RedBoxCpuModelSpec("Broadwell", "Broadwell", "Intel hiện đại", "Intel Core 5th Gen (ADX, RDSEED)"),
-        RedBoxCpuModelSpec("Skylake-Client", "Skylake", "Intel hiệu năng cao", "Intel Core 6th Gen Desktop (Win 10/11)"),
-        RedBoxCpuModelSpec("Skylake-Server", "Skylake-Srv", "Intel hiệu năng cao", "Intel Xeon Scalable 1st Gen"),
-        RedBoxCpuModelSpec("Cascadelake-Server", "Cascadelake", "Intel hiệu năng cao", "Intel Xeon Scalable 2nd Gen"),
-        RedBoxCpuModelSpec("Icelake-Server", "Icelake", "Intel hiệu năng cao", "Intel Xeon Scalable 3rd Gen"),
-        RedBoxCpuModelSpec("SapphireRapids", "SapphireRapids", "Intel hiệu năng cao", "Intel Xeon Scalable 4th Gen"),
+        RedBoxCpuModelSpec("n270", "Atom N270", "Legacy / Netbook", "Intel Atom N270 (x86 32-bit, SSE3/SSSE3)"),
+        RedBoxCpuModelSpec("coreduo", "Core Duo", "Classic", "Intel Core Duo Yonah (x86 32-bit)"),
+        RedBoxCpuModelSpec("core2duo", "Core 2 Duo", "Classic 64", "Intel Core 2 Duo (x86_64, broad XP/7 compat)"),
+        RedBoxCpuModelSpec("Penryn", "Penryn", "Classic 64", "Intel Core 2 45nm (SSE4.1)"),
+        RedBoxCpuModelSpec("Nehalem", "Nehalem", "Modern Intel", "Intel Core 1st Gen (SSE4.2, POPCNT)"),
+        RedBoxCpuModelSpec("Westmere", "Westmere", "Modern Intel", "Intel Core 32nm (AES-NI)"),
+        RedBoxCpuModelSpec("SandyBridge", "SandyBridge", "Modern Intel", "Intel Core 2nd Gen (AVX)"),
+        RedBoxCpuModelSpec("IvyBridge", "IvyBridge", "Modern Intel", "Intel Core 3rd Gen (F16C, RDRAND)"),
+        RedBoxCpuModelSpec("Haswell", "Haswell", "Modern Intel", "Intel Core 4th Gen (AVX2, FMA, BMI2)"),
+        RedBoxCpuModelSpec("Broadwell", "Broadwell", "Modern Intel", "Intel Core 5th Gen (ADX, RDSEED)"),
+        RedBoxCpuModelSpec("Skylake-Client", "Skylake", "High-End Intel", "Intel Core 6th Gen Desktop (Win 10/11)"),
+        RedBoxCpuModelSpec("Skylake-Server", "Skylake-Srv", "High-End Intel", "Intel Xeon Scalable 1st Gen"),
+        RedBoxCpuModelSpec("Cascadelake-Server", "Cascadelake", "High-End Intel", "Intel Xeon Scalable 2nd Gen"),
+        RedBoxCpuModelSpec("Icelake-Server", "Icelake", "High-End Intel", "Intel Xeon Scalable 3rd Gen"),
+        RedBoxCpuModelSpec("SapphireRapids", "SapphireRapids", "High-End Intel", "Intel Xeon Scalable 4th Gen"),
         RedBoxCpuModelSpec("EPYC", "AMD EPYC", "AMD Zen", "AMD EPYC 1st Gen (Zen 1)"),
         RedBoxCpuModelSpec("EPYC-Rome", "EPYC Rome", "AMD Zen", "AMD EPYC 2nd Gen (Zen 2)"),
         RedBoxCpuModelSpec("EPYC-Milan", "EPYC Milan", "AMD Zen", "AMD EPYC 3rd Gen (Zen 3)"),
         RedBoxCpuModelSpec("EPYC-Genoa", "EPYC Genoa", "AMD Zen", "AMD EPYC 4th Gen (Zen 4)"),
-        RedBoxCpuModelSpec("qemu64", "qemu64", "Generic", "CPU ảo 64-bit tiêu chuẩn của QEMU"),
-        RedBoxCpuModelSpec("max", "max", "Generic", "Tất cả lệnh x86_64 được TCG hỗ trợ")
+        RedBoxCpuModelSpec("qemu64", "qemu64", "Generic", "QEMU standard 64-bit virtual CPU"),
+        RedBoxCpuModelSpec("max", "max", "Generic", "All TCG-supported x86_64 instructions")
     )
 
     val supportedIds: Set<String> = models.map { it.id }.toSet()
