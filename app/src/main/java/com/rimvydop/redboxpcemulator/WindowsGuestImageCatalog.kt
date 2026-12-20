@@ -9,7 +9,6 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
-import java.util.Properties
 
 internal data class WindowsGuestImageSpec(
     val id: String,
@@ -74,12 +73,6 @@ internal fun ensureWindowsGuestIso(
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    fun sha256Text(value: String): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        return digest.digest(value.toByteArray(Charsets.UTF_8))
-            .joinToString("") { "%02x".format(it) }
-    }
-
     val directory = File(context.filesDir, "os-images")
     if (!directory.exists() && !directory.mkdirs()) {
         throw IOException("Không thể tạo thư mục lưu bộ cài Windows.")
@@ -87,8 +80,6 @@ internal fun ensureWindowsGuestIso(
 
     val target = File(directory, spec.fileName)
     val partial = File(directory, spec.fileName + ".part")
-    val metadataFile = File(directory, spec.fileName + ".part.properties")
-    val requestedUrlDigest = sha256Text(rawUrl)
 
     if (target.isFile && target.length() > 1_000_000_000L) {
         if (sha256(target).equals(spec.expectedSha256, ignoreCase = true)) {
@@ -98,17 +89,8 @@ internal fun ensureWindowsGuestIso(
         if (!target.delete()) throw IOException("Không thể xóa ISO Windows cũ bị lỗi.")
     }
 
-    val metadata = Properties()
-    if (metadataFile.isFile) {
-        runCatching { metadataFile.inputStream().use { metadata.load(it) } }
-    }
-    if (metadata.getProperty("urlSha256") != requestedUrlDigest) {
-        partial.delete()
-        metadata.clear()
-        metadata.setProperty("urlSha256", requestedUrlDigest)
-        runCatching { metadataFile.outputStream().use { metadata.store(it, "ORVEXA temporary Windows link identity") } }
-    }
-
+    // Microsoft download URLs expire; a newly generated official URL may resume
+    // the same image. The final fixed SHA-256 check protects against wrong bytes.
     val estimatedRemaining = (7_000_000_000L - partial.length()).coerceAtLeast(128L * 1024L * 1024L)
     val initialFree = StatFs(context.filesDir.absolutePath).availableBytes
     if (initialFree < estimatedRemaining + 128L * 1024L * 1024L) {
@@ -137,13 +119,15 @@ internal fun ensureWindowsGuestIso(
             }
 
             val response = connection.responseCode
+            if (!isMicrosoftWindowsIsoUrl(connection.url.toString())) {
+                throw SecurityException("Máy chủ chuyển hướng ISO ra ngoài tên miền HTTPS của Microsoft.")
+            }
             if (response == 416 && partial.isFile &&
                 partial.length() > 1_000_000_000L &&
                 sha256(partial).equals(spec.expectedSha256, ignoreCase = true)
             ) {
                 if (target.exists()) target.delete()
                 if (!partial.renameTo(target)) throw IOException("Không thể lưu ISO Windows đã xác minh.")
-                metadataFile.delete()
                 onProgress(100)
                 return target
             }
@@ -234,7 +218,6 @@ internal fun ensureWindowsGuestIso(
             val actualHash = sha256(partial)
             if (!actualHash.equals(spec.expectedSha256, ignoreCase = true)) {
                 partial.delete()
-                metadataFile.delete()
                 throw SecurityException(
                     "SHA-256 không khớp với Windows 10 22H2 English International do Microsoft công bố. File đã bị xóa."
                 )
@@ -246,7 +229,6 @@ internal fun ensureWindowsGuestIso(
             if (!partial.renameTo(target)) {
                 throw IOException("Không thể lưu ISO Windows đã xác minh.")
             }
-            metadataFile.delete()
             onProgress(100)
             return target
         } catch (error: SecurityException) {
