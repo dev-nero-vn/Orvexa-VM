@@ -414,6 +414,14 @@ class MainActivity : SDLActivity() {
                     }
 
                     QemuIpc.MSG_VM_STOPPED -> {
+                        if (status == "NO_ACTIVE_VM") {
+                            // A status query may race with a new Start request; never cancel that session.
+                            if (qemuSessionEndedCallback == null) {
+                                qemuProcessActive.set(false)
+                                restoredQemuVmName.value = ""
+                            }
+                            return
+                        }
                         qemuProcessActive.set(false)
                         restoredQemuVmName.value = ""
                         liveRgeFps = 0
