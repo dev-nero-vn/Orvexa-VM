@@ -710,7 +710,7 @@ object RedBoxMarketplaceCatalog {
         ),
         MarketplaceItem(
  id = "putty-client",
- ame = "PuTTY SSH & Telnet",
+ name = "PuTTY SSH & Telnet",
  developer = "Simon Tatham",
             category = MarketplaceCategory.APPS,
  version = "0.81",
@@ -736,7 +736,7 @@ object RedBoxMarketplaceCatalog {
         ),
  MarketplaceItem(
  id = "android-x86-9-r2",
- ame = "Android-x86 9.0-r2 (x86_64)",
+ name = "Android-x86 9.0-r2 (x86_64)",
  developer = "Android-x86 Project",
             category = MarketplaceCategory.FREE_OS,
  version = "9.0-r2",
