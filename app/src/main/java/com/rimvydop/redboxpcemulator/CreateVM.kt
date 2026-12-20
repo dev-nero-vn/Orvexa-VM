@@ -1382,8 +1382,8 @@ fun CreateVMScreen(
                     Icon(Icons.Filled.Computer, contentDescription = null, tint = Color(0xFFDA9A36), modifier = Modifier.size(25.dp))
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("iOS • Thông tin tương thích", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        Text("Xem tình trạng mã nguồn và thiết bị hỗ trợ", color = secondaryText, fontSize = 10.sp)
+                        Text("iOS • iPhone và iPad cổ điển", color = RedBoxTextPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("Engine riêng đang được chuẩn bị tích hợp; chưa bật tạo máy", color = secondaryText, fontSize = 10.sp)
                     }
                     Text("XEM", color = Color(0xFFDA9A36), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                 }
@@ -1392,25 +1392,26 @@ fun CreateVMScreen(
             if (showIosInfoDialog) {
                 AlertDialog(
                     onDismissRequest = { showIosInfoDialog = false },
-                    title = { Text("Tình trạng hỗ trợ iOS", fontWeight = FontWeight.Bold) },
+                    title = { Text("Tình trạng tích hợp iOS", fontWeight = FontWeight.Bold) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("ioswine là lớp tương thích chạy ứng dụng iOS trên Android đã root bằng KernelSU. Đây không phải máy ảo QEMU; dự án còn thử nghiệm và mới được kiểm tra trên một mẫu Snapdragon 8 Gen 1 / Adreno 730 với Android 16. Không thể bảo đảm chạy trên điện thoại Android thông thường.")
-                            Text("vphone-windows tạo iPhone ảo iOS 27 trên máy tính Windows x64, không chạy trong APK Android. Dự án yêu cầu WSL2, GPU Vulkan tương thích, ít nhất 16 GB RAM và khoảng 150 GB dung lượng trống.")
-                            Text("ORVEXA chỉ bật tạo máy iOS khi có bộ máy tương thích thật. Hiện tại mục này chỉ cung cấp thông tin, không tạo máy giả.")
+                            Text("Nguồn khả thi hiện tại là Chestnut + qemu-ios: engine QEMU riêng cho iPhone, iPod touch và iPad đời cũ, chạy trên Android ARM64. Dự án đã thử nghiệm một số máy như iPod touch 2G/3G/4G, iPhone 3GS/4 và iPad đời đầu.")
+                            Text("Một số firmware đời cũ đã được kiểm thử; iPhone 5 với iOS 10.3.4 còn ở mức thử nghiệm. Đây không phải máy iOS hiện đại và không hỗ trợ chung iOS 11–17.")
+                            Text("Ứng dụng nguồn tự tải IPSW theo danh mục, kiểm tra checksum và chuẩn bị thiết bị. Link IPSW chỉ là firmware cho đúng mẫu máy, không phải ảnh ISO có thể khởi động trực tiếp.")
+                            Text("ORVEXA chưa đóng gói engine iOS và firmware kit vào APK, nên mục này hiện chỉ thông báo trạng thái. Nút tạo máy iOS sẽ chỉ được bật sau khi engine chạy trong cùng ứng dụng và qua kiểm thử khởi động, cảm ứng, lưu dữ liệu.")
                         }
                     },
                     confirmButton = {
                         TextButton(onClick = {
                             showIosInfoDialog = false
-                            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/dipa-studio/ioswine")))
-                        }) { Text("Mã nguồn iOS cho Android") }
+                            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/blake-lucas/Chestnut")))
+                        }) { Text("Mã nguồn Chestnut") }
                     },
                     dismissButton = {
                         Column(horizontalAlignment = Alignment.End) {
                             TextButton(onClick = {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/atomsprout/vphone-windows")))
-                            }) { Text("iOS Window cho Windows") }
+                                context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/blake-lucas/qemu-ios")))
+                            }) { Text("Engine QEMU-iOS") }
                             TextButton(onClick = { showIosInfoDialog = false }) { Text("Đóng") }
                         }
                     }
