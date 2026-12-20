@@ -2820,7 +2820,7 @@ fun RedBoxApp(
 
     if (showVMScreen && selectedVM != null) {
         VMScreen(
-            vm = selectedVM,
+            vm = selectedVM.withGuestInputMode(),
             darkTheme = darkTheme,
             themePack = activeThemePack,
             rgeLiveFps = rgeLiveFps,
@@ -2903,10 +2903,11 @@ fun RedBoxApp(
                     } else {
                         val launchedVmIndex = selectedVMIndex
                         val launchEpoch = System.currentTimeMillis()
+                        val launchVm = selectedVM.withGuestInputMode()
                         activeSessionStartEpochMs = launchEpoch
                         if (launchedVmIndex in savedVMs.indices) {
                             val stamped = savedVMs.toMutableList()
-                            stamped[launchedVmIndex] = stamped[launchedVmIndex].copy(lastRunEpochMs = launchEpoch)
+                            stamped[launchedVmIndex] = launchVm.copy(lastRunEpochMs = launchEpoch)
                             savedVMs = stamped
                             onVMLibrarySaved(stamped)
                         }
@@ -2921,7 +2922,7 @@ fun RedBoxApp(
                             "Starting VM '${selectedVM.name}': arch=${selectedVM.architecture}, RAM=${selectedVM.ram}, cores=${selectedVM.cpuCores}, machine=${selectedVM.machineType}, diskInterface=${selectedVM.diskInterface}, cache=${selectedVM.diskCacheMode}, display=${selectedVM.displayAdapter} (${selectedVM.displayResolution} ${selectedVM.vramMb}MB), disk=${selectedVM.diskImageName.ifBlank { "none" }}, ISO=${selectedVM.isoImageName.ifBlank { "none" }}, customQemu=${selectedVM.qemuParams.isNotBlank()}"
                         )
 
-                        onStartQemu(selectedVM) { result ->
+                        onStartQemu(launchVm) { result ->
                             qemuRuntimeStatus = result
                             isVMRunning = false
                             runningVMIndex = -1
@@ -3530,7 +3531,7 @@ fun RedBoxApp(
                                         else -> "VirtIO Network"
                                     },
                                     usbController = if (isX86Only || isAndroidX86) "UHCI" else "XHCI",
-                                    pointerMode = "Tablet",
+                                    pointerMode = if (isAndroidX86) "Tablet" else "Mouse",
                                     bootPriority = "CD/DVD ISO First",
                                     bootMenu = true,
                                     multiThreadedTcg = !isDos && !isReactOs,
