@@ -92,25 +92,120 @@ import kotlin.math.roundToInt
 
 import java.io.File
 
+
+/**
+ * Downloads and verifies the official Android-x86 9.0-r2 x86_64 live ISO.
+ * The ISO is cached in app-private storage so later Android VMs can reuse it.
+ */
+private fun ensureAndroidX86LiveIso(context: android.content.Context): File {
+    val expectedSha256 = "91cedb534ba095a0c9b3eceede4147967fd27beea9bba640776f787dc3555021"
+    val url = "https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download"
+    val directory = File(context.filesDir, "os-images")
+    if (!directory.exists() && !directory.mkdirs()) {
+        throw java.io.IOException("Could not create the Android image cache folder")
+    }
+    val target = File(directory, "android-x86_64-9.0-r2.iso")
+
+    fun sha256(file: File): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered().use { input ->
+            val buffer = ByteArray(128 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { byte -> "%02x".format(byte) }
+    }
+
+    if (target.isFile && target.length() > 900_000_000L && sha256(target) == expectedSha256) {
+        return target
+    }
+
+    val availableBytes = android.os.StatFs(context.filesDir.absolutePath).availableBytes
+    if (availableBytes < 1_150_000_000L) {
+        throw java.io.IOException("At least 1.2 GB of free app storage is needed to download Android-x86")
+    }
+
+    val partial = File(directory, target.name + ".part")
+    if (partial.exists() && !partial.delete()) {
+        throw java.io.IOException("Could not clear an incomplete Android download")
+    }
+
+    val connection = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+        requestMethod = "GET"
+        instanceFollowRedirects = true
+        connectTimeout = 30_000
+        readTimeout = 120_000
+        setRequestProperty("User-Agent", "ORVEXA-VM Android")
+        setRequestProperty("Accept", "application/octet-stream,*/*")
+    }
+
+    try {
+        val response = connection.responseCode
+        if (response !in 200..299) {
+            throw java.io.IOException("Android download server returned HTTP " + response)
+        }
+
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        var downloaded = 0L
+        connection.inputStream.buffered().use { input ->
+            partial.outputStream().buffered().use { output ->
+                val buffer = ByteArray(128 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    output.write(buffer, 0, read)
+                    digest.update(buffer, 0, read)
+                    downloaded += read
+                }
+                output.flush()
+            }
+        }
+
+        if (downloaded < 900_000_000L) {
+            throw java.io.IOException("The downloaded Android image is incomplete (" + downloaded + " bytes)")
+        }
+        val actualSha256 = digest.digest().joinToString("") { byte -> "%02x".format(byte) }
+        if (!actualSha256.equals(expectedSha256, ignoreCase = true)) {
+            throw java.io.IOException("Android ISO checksum verification failed")
+        }
+
+        if (target.exists() && !target.delete()) {
+            throw java.io.IOException("Could not replace the old Android ISO")
+        }
+        if (!partial.renameTo(target)) {
+            throw java.io.IOException("Could not save the verified Android ISO")
+        }
+        return target
+    } catch (error: Throwable) {
+        partial.delete()
+        throw error
+    } finally {
+        connection.disconnect()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateVMScreen(
     onBack: () -> Unit,
     onVMCreated: (VMModel) -> Unit
 ) {
-    var vmName by remember { mutableStateOf("") }
+    var vmName by remember { mutableStateOf("ORVEXA Android") }
     var architecture by remember { mutableStateOf("x86_64") }
     var ram by remember { mutableStateOf("1024 MB") }
     var cpuCores by remember { mutableStateOf("2 cores") }
 
     // Performance tuning
-    var performancePreset by remember { mutableStateOf("Balanced") }
-    var cpuModel by remember { mutableStateOf("Default") }
+    var performancePreset by remember { mutableStateOf("Compatibility") }
+    var cpuModel by remember { mutableStateOf("qemu64") }
     var cpuFlags by remember { mutableStateOf("") }
-    var tcgCache by remember { mutableStateOf("256 MB") }
+    var tcgCache by remember { mutableStateOf("128 MB") }
     var multiThreadedTcg by remember { mutableStateOf(true) }
     var machineType by remember { mutableStateOf("pc") }
-    var diskInterface by remember { mutableStateOf("AHCI") }
+    var diskInterface by remember { mutableStateOf("IDE") }
     var displayAdapter by remember { mutableStateOf("Standard VGA") }
     var threeDAcceleration by remember { mutableStateOf(false) }
     var graphicsEngine by remember { mutableStateOf("RGE") }
@@ -140,18 +235,18 @@ fun CreateVMScreen(
     var biosDate by remember { mutableStateOf("Default") }
     var soundCard by remember { mutableStateOf("Intel HDA") }
     var audioBackend by remember { mutableStateOf("Default") }
-    var bootPriority by remember { mutableStateOf("Hard Disk First") }
+    var bootPriority by remember { mutableStateOf("CD/DVD ISO First") }
     var firmwareMode by remember { mutableStateOf("Legacy BIOS") }
     var highPriority by remember { mutableStateOf(true) }
 
     // v1.4.2 Performance & Control options (safe crash-free defaults)
-    var usbController by remember { mutableStateOf("XHCI") }
+    var usbController by remember { mutableStateOf("UHCI") }
     var pointerMode by remember { mutableStateOf("Tablet") }
-    var disableHpet by remember { mutableStateOf(false) }
+    var disableHpet by remember { mutableStateOf(true) }
     var virtioIoThread by remember { mutableStateOf(false) }
     var bigCorePinning by remember { mutableStateOf(true) }
     var portForwards by remember { mutableStateOf("") }
-    var selectedPresetId by remember { mutableStateOf<String?>(null) }
+    var selectedPresetId by remember { mutableStateOf<String?>( "android_x86_64_9" ) }
 
     var diskImage by remember { mutableStateOf("") }
     var diskImageName by remember { mutableStateOf("") }
@@ -181,7 +276,7 @@ fun CreateVMScreen(
     val ioScope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
     var createStep by remember { mutableStateOf(0) }
-    var selectedOs by remember { mutableStateOf("Windows") }
+    var selectedOs by remember { mutableStateOf("Android") }
     var storageBusyMessage by remember { mutableStateOf<String?>(null) }
 
     fun persistSafUriReadWrite(uri: android.net.Uri) {
@@ -904,7 +999,7 @@ fun CreateVMScreen(
                                             biosDate = biosDate.trim().ifBlank { "Default" },
                                             soundCard = soundCard,
                                             audioBackend = audioBackend,
-                                            bootPriority = if (diskImage.isBlank() && isoImage.isNotBlank()) "CD/DVD ISO First" else bootPriority,
+                                            bootPriority = if (selectedOs.equals("Android", ignoreCase = true) && isoImage.isNotBlank()) "CD/DVD ISO First" else if (diskImage.isBlank() && isoImage.isNotBlank()) "CD/DVD ISO First" else bootPriority,
                                             firmwareMode = firmwareMode,
                                             highPriority = highPriority,
                                             usbController = usbController,
@@ -924,56 +1019,92 @@ fun CreateVMScreen(
                                         onVMCreated(newVM)
                                     }
 
-                                    if (diskImage.isNotBlank()) {
-                                        createVmWithDisk(diskImage, diskImageName)
-                                    } else {
-                                        storageBusyMessage = "Preparing a private 32 GB system disk..."
+                                    val prepareDiskAndCreateVm: () -> Unit = {
+                                        if (diskImage.isNotBlank()) {
+                                            createVmWithDisk(diskImage, diskImageName)
+                                        } else {
+                                            storageBusyMessage = "Preparing a private 32 GB system disk..."
+                                            ioScope.launch {
+                                                val diskResult: Pair<File?, String?> = withContext(Dispatchers.IO) {
+                                                    try {
+                                                        val safeVmName = vmName.trim()
+                                                            .replace(Regex("[^A-Za-z0-9._-]"), "_")
+                                                            .trim('_')
+                                                            .ifBlank { "OrvexaVM" }
+                                                        val diskDirectory = File(
+                                                            context.filesDir,
+                                                            "vm-disks/" + System.currentTimeMillis() + "-" + java.util.UUID.randomUUID().toString().take(8)
+                                                        )
+                                                        if (!diskDirectory.mkdirs() && !diskDirectory.isDirectory) {
+                                                            throw IllegalStateException("Could not create the VM storage folder")
+                                                        }
+                                                        val image = File(diskDirectory, "$safeVmName.img")
+                                                        java.io.RandomAccessFile(image, "rw").use { disk ->
+                                                            disk.setLength(32L * 1024L * 1024L * 1024L)
+                                                        }
+                                                        if (image.length() != 32L * 1024L * 1024L * 1024L) {
+                                                            throw IllegalStateException("Could not size the virtual disk")
+                                                        }
+                                                        Pair(image, null)
+                                                    } catch (error: Throwable) {
+                                                        Pair(null, error.message ?: error.javaClass.simpleName)
+                                                    }
+                                                }
+                                                storageBusyMessage = null
+                                                val createdDisk = diskResult.first
+                                                if (createdDisk != null) {
+                                                    diskImage = createdDisk.absolutePath
+                                                    diskImageName = createdDisk.name
+                                                    Toast.makeText(
+                                                        context,
+                                                        "Private system disk created: " + createdDisk.name + " (32 GB)",
+                                                        Toast.LENGTH_LONG
+                                                    ).show()
+                                                    createVmWithDisk(createdDisk.absolutePath, createdDisk.name)
+                                                } else {
+                                                    Toast.makeText(
+                                                        context,
+                                                        "Could not prepare the system disk: " + diskResult.second,
+                                                        Toast.LENGTH_LONG
+                                                    ).show()
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    if (selectedOs.equals("Android", ignoreCase = true) && isoImage.isBlank()) {
+                                        storageBusyMessage = "Downloading Android-x86 9.0 (about 966 MB)..."
                                         ioScope.launch {
-                                            val diskResult: Pair<File?, String?> = withContext(Dispatchers.IO) {
+                                            val isoResult: Pair<File?, String?> = withContext(Dispatchers.IO) {
                                                 try {
-                                                    val safeVmName = vmName.trim()
-                                                        .replace(Regex("[^A-Za-z0-9._-]"), "_")
-                                                        .trim('_')
-                                                        .ifBlank { "OrvexaVM" }
-                                                    val diskDirectory = File(
-                                                        context.filesDir,
-                                                        "vm-disks/${System.currentTimeMillis()}-${java.util.UUID.randomUUID().toString().take(8)}"
-                                                    )
-                                                    if (!diskDirectory.mkdirs() && !diskDirectory.isDirectory) {
-                                                        throw IllegalStateException("Could not create the VM storage folder")
-                                                    }
-                                                    val image = File(diskDirectory, "$safeVmName.img")
-                                                    java.io.RandomAccessFile(image, "rw").use { disk ->
-                                                        disk.setLength(32L * 1024L * 1024L * 1024L)
-                                                    }
-                                                    if (image.length() != 32L * 1024L * 1024L * 1024L) {
-                                                        throw IllegalStateException("Could not size the virtual disk")
-                                                    }
-                                                    Pair(image, null)
+                                                    Pair(ensureAndroidX86LiveIso(context), null)
                                                 } catch (error: Throwable) {
                                                     Pair(null, error.message ?: error.javaClass.simpleName)
                                                 }
                                             }
-                                            storageBusyMessage = null
-                                            val createdDisk = diskResult.first
-                                            if (createdDisk != null) {
-                                                diskImage = createdDisk.absolutePath
-                                                diskImageName = createdDisk.name
+                                            val downloadedIso = isoResult.first
+                                            if (downloadedIso == null) {
+                                                storageBusyMessage = null
                                                 Toast.makeText(
                                                     context,
-                                                    "Private system disk created: ${createdDisk.name} (32 GB)",
+                                                    "Android download failed: " + isoResult.second,
                                                     Toast.LENGTH_LONG
                                                 ).show()
-                                                createVmWithDisk(createdDisk.absolutePath, createdDisk.name)
                                             } else {
+                                                isoImage = downloadedIso.absolutePath
+                                                isoImageName = downloadedIso.name
+                                                bootPriority = "CD/DVD ISO First"
                                                 Toast.makeText(
                                                     context,
-                                                    "Could not prepare the system disk: ${diskResult.second}",
-                                                    Toast.LENGTH_LONG
+                                                    "Android-x86 ready. Preparing your VM...",
+                                                    Toast.LENGTH_SHORT
                                                 ).show()
+                                                prepareDiskAndCreateVm()
                                             }
                                         }
-                                    }
+                                    } else {
+                                        prepareDiskAndCreateVm()
+                                    }                                }
                                 },
                                 enabled = vmName.isNotBlank() && storageBusyMessage == null,
                                 modifier = Modifier
