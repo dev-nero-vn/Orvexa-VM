@@ -193,7 +193,7 @@ private fun ensureAndroidX86LiveIso(context: android.content.Context, onProgress
             }
 
             val response = connection.responseCode
-            if (response == java.net.HttpURLConnection.HTTP_REQUESTED_RANGE_NOT_SATISFIABLE) {
+            if (response == 416) {
                 if (partial.isFile && partial.length() >= minimumIsoBytes &&
                     sha256(partial).equals(expectedSha256, ignoreCase = true)
                 ) {
