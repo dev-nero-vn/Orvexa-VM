@@ -82,6 +82,17 @@ internal fun VMModel.isAndroidGuest(): Boolean {
     return identity.contains("android") || identity.contains("bliss")
 }
 
-/** Android guests use absolute direct-touch input; desktop guests use a mouse pointer. */
-internal fun VMModel.withGuestInputMode(): VMModel =
-    copy(pointerMode = if (isAndroidGuest()) "Tablet" else "Mouse")
+/** Android guests use direct touch. Android-x86 9.0-r2 boots through its EFI loader. */
+internal fun VMModel.withGuestInputMode(): VMModel {
+    val imageFileName = isoImageName.ifBlank {
+        isoImage.substringAfterLast('/').substringAfterLast('\\')
+    }
+    val requiresAndroidX86Uefi = imageFileName.equals(
+        "android-x86_64-9.0-r2.iso",
+        ignoreCase = true
+    )
+    return copy(
+        pointerMode = if (isAndroidGuest()) "Tablet" else "Mouse",
+        firmwareMode = if (requiresAndroidX86Uefi) "UEFI (EDK2)" else firmwareMode
+    )
+}
