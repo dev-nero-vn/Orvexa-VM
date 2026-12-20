@@ -1942,6 +1942,7 @@ fun RedBoxApp(
     var showEditVM by rememberSaveable { mutableStateOf(false) }
     var showVMDetails by rememberSaveable { mutableStateOf(false) }
     var showVMScreen by rememberSaveable { mutableStateOf(false) }
+    var autoStartNewVM by rememberSaveable { mutableStateOf(false) }
     var showAiAssistant by rememberSaveable { mutableStateOf(false) }
     var aiFocusSelectedVm by rememberSaveable { mutableStateOf(false) }
     var aiAutoAuditFocusedVm by rememberSaveable { mutableStateOf(false) }
@@ -2493,6 +2494,7 @@ fun RedBoxApp(
                     showCreateVM = false
                 },
                 onVMCreated = { vm ->
+                    autoStartNewVM = true
                     val updatedLibrary = savedVMs + vm
                     savedVMs = updatedLibrary
                     rememberSelectedVM(updatedLibrary.lastIndex)
@@ -2756,7 +2758,9 @@ fun RedBoxApp(
             },
             onBack = {
                 showVMDetails = false
-            }
+            },
+            autoStartOnOpen = autoStartNewVM,
+            onAutoStartConsumed = { autoStartNewVM = false }
         )
 
         if (showDuplicateVMDialog) {
@@ -3170,6 +3174,7 @@ fun RedBoxApp(
                                 savedVMs = updated
                                 onVMLibrarySaved(updated)
                                 rememberSelectedVM(updated.lastIndex)
+                                autoStartNewVM = true
                                 showVMDetails = true
                                 RedBoxSupportLog.add("Marketplace created VM '${newVm.name}' with persistent disk and ISO '$isoName'")
                                 Toast.makeText(
