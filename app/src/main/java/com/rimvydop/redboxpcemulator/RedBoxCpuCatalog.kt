@@ -63,7 +63,7 @@ object RedBoxOsPresetCatalog {
             soundCard = "Intel HDA",
             networkAdapter = "Intel E1000E",
             usbController = "XHCI",
-            pointerMode = "Tablet",
+            pointerMode = "Mouse",
             disableHpet = false, // Stable Windows multi-core TCG clock
             virtioIoThread = false,
             bigCorePinning = true,
@@ -86,7 +86,7 @@ object RedBoxOsPresetCatalog {
             soundCard = "Intel HDA",
             networkAdapter = "Intel E1000E",
             usbController = "XHCI",
-            pointerMode = "Tablet",
+            pointerMode = "Mouse",
             disableHpet = false, // Stable Windows multi-core TCG clock
             virtioIoThread = false,
             bigCorePinning = true,
@@ -109,7 +109,7 @@ object RedBoxOsPresetCatalog {
             soundCard = "Intel HDA",
             networkAdapter = "Intel E1000",
             usbController = "UHCI", // Win 7 SP1 lacks built-in USB 3.0 XHCI driver
-            pointerMode = "Tablet",
+            pointerMode = "Mouse",
             disableHpet = false,
             virtioIoThread = false,
             bigCorePinning = true,
@@ -132,7 +132,7 @@ object RedBoxOsPresetCatalog {
             soundCard = "AC97",
             networkAdapter = "Realtek RTL8139",
             usbController = "UHCI",
-            pointerMode = "Tablet",
+            pointerMode = "Mouse",
             disableHpet = false,
             virtioIoThread = false,
             bigCorePinning = true,
