@@ -689,23 +689,23 @@ object RedBoxMarketplaceCatalog {
             category = MarketplaceCategory.APPS,
             version = "3.0.21",
             sizeLabel = "~41 MB",
-            targetOs = "Win XP SP3 / 7 / 10",
-            baseRating = 4.8f,
-            baseDownloads = 18760,
-            shortSummary = "All-in-one offline audio & video player with built-in codecs",
-            description = "Play MP3, WAV, AVI, MP4, MKV, and DVD ISO media inside your virtual PC without hunting for codec packs. 32-bit build preserves compatibility across Windows XP SP3 through Windows 11.",
+ targetOs = "Win XP SP3 / 7 / 10",
+ baseRating = 4.8f,
+ baseDownloads = 18760,
+ shortSummary = "All-in-one offline audio & video player with built-in codecs",
+ description = "Play MP3, WAV, AVI, MP4, MKV, and DVD ISO media inside your virtual PC without hunting for codec packs. 32-bit build preserves compatibility across Windows XP SP3 through Windows 11.",
             highlights = listOf(
                 "All Codecs Built-In",
                 "Win XP SP3 to Win 11",
                 "Great AC97 / HDA Audio Test"
             ),
-            tags = listOf("Media", "Video", "Audio", "Open Source"),
-            fileName = "vlc-3.0.21-win32.exe",
-            downloadUrl = "https://get.videolan.org/vlc/3.0.21/win32/vlc-3.0.21-win32.exe",
-            accentHex = 0xFFFB8C00,
-            iconKey = "app_media",
+ tags = listOf("Media", "Video", "Audio", "Open Source"),
+ fileName = "vlc-3.0.21-win32.exe",
+ downloadUrl = "https://get.videolan.org/vlc/3.0.21/win32/vlc-3.0.21-win32.exe",
+ accentHex = 0xFFFB8C00,
+ iconKey = "app_media",
             defaultReviews = listOf(
-                MarketplaceReview("AudioCheck", 5, "Nov 2026", "Played MP3s and classic AVI clips with Intel HDA audio cleanly.")
+ MarketplaceReview("AudioCheck", 5, "Nov 2026", "Played MP3s and classic AVI clips with Intel HDA audio cleanly.")
             )
         ),
         MarketplaceItem(
