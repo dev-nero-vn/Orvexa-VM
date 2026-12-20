@@ -60,21 +60,21 @@ enum class RedBoxAiProvider(
 ) {
     OFFLINE(
         id = "offline",
-        displayName = "Built-in RedBox AI",
-        badge = "OFFLINE AI",
-        description = "Instant, free, works offline & inspects your VMs locally"
+        displayName = "Trợ lý ORVEXA tích hợp",
+        badge = "AI NGOẠI TUYẾN",
+        description = "Miễn phí, chạy ngoại tuyến và kiểm tra máy ảo ngay trên thiết bị"
     ),
     GEMINI(
         id = "gemini",
-        displayName = "Google Gemini API",
+        displayName = "API Google Gemini",
         badge = "GEMINI",
-        description = "Bring your own Gemini API key (Google AI Studio)"
+        description = "Kết nối bằng khóa API Gemini từ Google AI Studio"
     ),
     OPENAI_COMPAT(
         id = "openai",
-        displayName = "OpenAI-Compatible API",
+        displayName = "API tương thích OpenAI",
         badge = "CLOUD AI",
-        description = "Works with OpenAI, Groq, OpenRouter, DeepSeek, or Ollama"
+        description = "Hỗ trợ OpenAI, Groq, OpenRouter, DeepSeek hoặc Ollama"
     );
 
     companion object {
@@ -107,7 +107,7 @@ data class RedBoxAiVmBlueprint(
 
 data class RedBoxAiRichReply(
     val text: String,
-    val sourceLabel: String = "RedBox AI • Offline",
+    val sourceLabel: String = "ORVEXA AI • Ngoại tuyến",
     val fixProposal: RedBoxAiVmFixProposal? = null,
     val vmBlueprint: RedBoxAiVmBlueprint? = null
 )
@@ -161,22 +161,24 @@ object RedBoxAiEngine {
         focusedVM: VMModel?,
         deviceSummary: String
     ): String = buildString {
-        appendLine("You are RedBox AI Assistant v2 inside RedBox PC Emulator v1.5.0 for Android (QEMU 11.1.1 x86/x86_64 with RGE v2.2 Adaptive Idle-Throttle NEON graphics engine).")
-        appendLine("Help the user configure virtual machines, boost QEMU TCG performance, install VirtIO drivers, troubleshoot boot/BSOD/crash/network/audio/input issues, and use RedBox v1.5.0 features concisely and accurately.")
-        appendLine("Key RedBox v1.5.0 features: RGE v2.2 Adaptive Idle-Throttle + Thermal Auto-Pacing, Custom EDID Display Resolution & VRAM (16/32/64 MB), VMware SVGA-II & QXL VGA, Playback-Only Intel HDA (hda-output) & VirtIO Sound, Turbo (No-Flush) Disk Cache, ISO-Only LiveCD Boot, BIOS Boot Menu, VirtIO Memory Balloon, Virtual USB Flash Drive, Retro CRT Scanlines / Amber / Green Display Filter, Quick & Custom Keyboard Macros, Upgraded FPS Sparkline + Device Temp + Uptime HUD, Marketplace 2.0 (1-tap Mount, 1-tap LiveCD VM, built-in ZIP ISO extractor, TinyCorePure64, SliTaz Core64, ReactOS 0.4.15 LiveCD), Device Readiness Lab, VM Notes & Favorites, Full .redbox-backup.json Backup & Restore, Direct Touch, SLIRP Port Forwarding, Two-Way Shared Folder.")
+        appendLine("Bạn là Trợ lý AI ORVEXA v2 tích hợp trong ứng dụng ORVEXA trên Android, sử dụng QEMU 11.1.1 để chạy máy ảo x86/x86_64.")
+        appendLine("BẮT BUỘC trả lời toàn bộ nội dung bằng tiếng Việt tự nhiên, dễ hiểu. Giữ nguyên tên công nghệ, lệnh, mã lỗi và thông số kỹ thuật cần thiết nhưng phải giải thích bằng tiếng Việt.")
+        appendLine("Không tự nhận máy đã được tạo, khởi động hoặc chạy thành công khi ứng dụng chưa xác nhận. Phân biệt bản cấu hình đề xuất với máy ảo đã được tạo và đang chạy.")
+        appendLine("Hỗ trợ cấu hình máy ảo, tối ưu QEMU TCG, cài driver VirtIO và xử lý lỗi khởi động, màn hình xanh, treo/crash, mạng, âm thanh, chuột và bàn phím. Cảnh báo khi thay đổi có thể khiến hệ điều hành đã cài không khởi động.")
+        appendLine("Các tính năng ORVEXA gồm RGE v2.2, EDID và VRAM tùy chỉnh, VMware SVGA-II, QXL VGA, âm thanh Intel HDA và VirtIO, bộ nhớ đệm ổ đĩa, khởi động LiveCD từ ISO, BIOS Boot Menu, bộ nhớ VirtIO Balloon, USB ảo, bộ lọc CRT, macro bàn phím, HUD FPS/nhiệt độ/thời gian chạy, Marketplace, Device Readiness Lab, ghi chú máy ảo, sao lưu/khôi phục, chạm trực tiếp, chuyển tiếp cổng SLIRP và thư mục chia sẻ hai chiều.")
         if (deviceSummary.isNotBlank()) {
-            appendLine("Host device: $deviceSummary")
+            appendLine("Thiết bị chủ: $deviceSummary")
         }
         if (focusedVM != null) {
-            appendLine("Currently focused VM: ${summarizeVm(focusedVM)}")
+            appendLine("Máy ảo đang chọn: ${summarizeVm(focusedVM)}")
         }
         if (savedVMs.isNotEmpty()) {
-            appendLine("User's saved VMs (${savedVMs.size}):")
+            appendLine("Danh sách máy ảo đã lưu (${savedVMs.size}):")
             savedVMs.take(8).forEachIndexed { idx, vm ->
                 appendLine("${idx + 1}. ${summarizeVm(vm)}")
             }
         } else {
-            appendLine("User currently has 0 saved VMs.")
+            appendLine("Hiện chưa có máy ảo nào được lưu.")
         }
     }
 
@@ -206,103 +208,103 @@ object RedBoxAiEngine {
 
         // 1. Storage media check
         if (vm.diskImage.isBlank() && vm.isoImage.isBlank()) {
-            findings.add("No Disk Image or ISO attached yet — attach a disk (.qcow2/.img/.vhd) or a LiveCD ISO (v1.5.0 supports ISO-only LiveCD boot with zero disk setup!).")
+            findings.add("Chưa gắn ổ đĩa hoặc file ISO. Hãy gắn ổ đĩa (.qcow2/.img/.vhd) hoặc ISO LiveCD để khởi động hệ điều hành.")
             score -= 15
         }
 
         // 2. CPU check
         if ((isWin10Or11 || isLinux) && vm.cpuModel in listOf("n270", "coreduo", "Default")) {
             val targetCpu = if (isLinux) "Skylake-Client" else "Haswell"
-            findings.add("CPU '${vm.cpuModel}' limits modern 64-bit OS performance. Switch CPU Model to '$targetCpu' for SSE4.2/AVX acceleration.")
+            findings.add("CPU ${vm.cpuModel} có thể hạn chế hiệu năng hệ điều hành 64-bit mới. Có thể đổi sang ${targetCpu} nếu hệ điều hành tương thích tập lệnh cần thiết.")
             score -= 18
         }
         if (isWin98OrDos && cores > 1) {
-            findings.add("Retro OS '${vm.name}' runs best on 1 CPU core with MTTCG Off and Atom N270.")
+            findings.add("Hệ điều hành cổ điển ${vm.name} thường ổn định hơn với 1 lõi CPU, tắt MTTCG và dùng Atom N270.")
             score -= 10
         }
 
         // 3. Disk bus check (advisory only for Windows — never auto-flipped to avoid BSOD 0x7B)
         if ((isWin10Or11 || isLinux) && vm.diskInterface.equals("IDE", ignoreCase = true)) {
             val recommendedBus = if (isLinux) "VirtIO SCSI" else "AHCI (or VirtIO SCSI after installing VirtIO drivers — don't switch on an already-installed Windows disk without drivers!)"
-            findings.add("Disk Bus is set to legacy IDE, which bottlenecks boot and app loading. Recommended for fresh installs: $recommendedBus.")
+            findings.add("Chuẩn kết nối ổ đĩa đang là IDE cũ, có thể làm chậm khởi động. Đề xuất cho bản cài mới: $recommendedBus.")
             score -= 12
         }
 
         // 4. Machine type check
         if ((isWin10Or11 || isLinux) && vm.machineType == "pc") {
-            findings.add("Machine Type is 'pc' (i440FX). Modern Windows 10/11 and Linux run smoother on 'q35' (PCIe chipset).")
+            findings.add("Loại máy đang là pc (i440FX). Windows 10/11 và Linux mới thường phù hợp hơn với q35 (chipset PCIe).")
             score -= 6
         }
 
         // 5. USB controller compatibility & performance
         if ((isWin7 || isWinXp || isWin98OrDos) && vm.usbController.equals("XHCI", ignoreCase = true)) {
-            findings.add("Windows 7/XP/98 lack built-in USB 3.0 XHCI drivers — mouse/keyboard may not respond! Switch USB Controller to 'UHCI'.")
+            findings.add("Windows 7/XP/98 thường không có sẵn trình điều khiển USB 3.0 XHCI; chuột hoặc bàn phím có thể không hoạt động. Hãy dùng bộ điều khiển USB UHCI.")
             score -= 15
         } else if ((isWin10Or11 || isLinux) && vm.usbController.equals("UHCI", ignoreCase = true)) {
-            findings.add("USB Controller is UHCI (1,000 Hz polling overhead). Switch to 'XHCI' (USB 3.0) to free up CPU cycles.")
+            findings.add("Bộ điều khiển USB đang là UHCI. Với Windows 10/11 hoặc Linux, có thể chuyển sang XHCI nếu hệ điều hành đã có trình điều khiển phù hợp.")
             score -= 10
         }
 
         // 6. RAM sizing
         if (isWin10Or11 && ramMb < 3072) {
-            findings.add("RAM is ${ramMb} MB. Windows 10/11 swaps heavily under 3 GB — raising RAM to 4096 MB makes it snappier if your device has 8 GB+ RAM.")
+            findings.add("RAM hiện tại là ${ramMb} MB. Windows 10/11 có thể thiếu bộ nhớ khi dưới 3 GB. Chỉ tăng RAM khi thiết bị chủ còn đủ bộ nhớ trống.")
             score -= 10
         }
         if (isWin98OrDos && ramMb > 512) {
-            findings.add("Windows 98/DOS can crash with more than 512 MB RAM. Lower RAM to 128–256 MB.")
+            findings.add("Windows 98/DOS có thể gặp lỗi với hơn 512 MB RAM. Nên thử mức 128–256 MB.")
             score -= 12
         }
 
         // 7. TCG, Stability & v1.5.0 Hardware tuning
         if (cores >= 2 && !isWin98OrDos && !vm.multiThreadedTcg) {
-            findings.add("Multi-Threaded TCG (MTTCG) is OFF with $cores cores. Enable MTTCG so each vCPU runs on its own thread.")
+            findings.add("MTTCG đang tắt dù máy có $cores lõi CPU. Có thể bật để mỗi vCPU chạy trên luồng riêng, nhưng cần kiểm tra độ ổn định trên thiết bị.")
             score -= 12
         }
         if (tcgMb >= 1024) {
-            findings.add("TCG Cache is ${tcgMb} MB — on Android this reserves excessive native RAM and risks LMK kills. 256 MB is the sweet spot for speed + stability.")
+            findings.add("TCG Cache đang ở mức ${tcgMb} MB. Mức này có thể chiếm nhiều RAM Android và khiến tiến trình bị dừng. Hãy cân nhắc mức 128–256 MB.")
             score -= 10
         } else if (cores >= 4 && tcgMb < 256) {
-            findings.add("TCG Cache is ${tcgMb} MB. Raise to 256 MB to reduce JIT code flushes.")
+            findings.add("TCG Cache đang ở mức ${tcgMb} MB. Có thể tăng lên 256 MB để giảm số lần xóa mã JIT nếu thiết bị đủ RAM.")
             score -= 6
         }
         if ((isWin10Or11 || isWin7) && cores >= 2 && vm.disableHpet) {
-            findings.add("'Disable HPET' is ON for multi-core Windows, which can cause TSC clock drift or hangs. Keep HPET enabled on Windows.")
+            findings.add("Tùy chọn tắt HPET đang bật trên Windows nhiều lõi; điều này có thể gây lệch đồng hồ hoặc treo. Nên giữ HPET bật nếu gặp lỗi.")
             score -= 8
         } else if (isLinux && !vm.disableHpet) {
-            findings.add("On Linux, enabling 'Disable HPET' reduces timer emulation traps.")
+            findings.add("Trên Linux, bật tùy chọn tắt HPET có thể giảm chi phí mô phỏng bộ định thời; hãy thử và kiểm tra độ ổn định.")
             score -= 5
         }
         if (vm.virtioIoThread) {
-            findings.add("'VirtIO Disk IOThread' adds extra thread contention on mobile ARM64 CPUs; turning it OFF improves stability.")
+            findings.add("VirtIO Disk IOThread có thể tăng tranh chấp luồng trên CPU ARM64 di động. Tắt tùy chọn này có thể giúp ổn định hơn.")
             score -= 5
         }
         if (vm.graphicsEngine != "RGE") {
-            findings.add("Switch Graphics Engine to 'RGE' (RGE v2.2 Adaptive Idle-Throttle NEON) for smoother frame pacing, lower heat, and live FPS telemetry.")
+            findings.add("Có thể chuyển bộ máy đồ họa sang RGE (RGE v2.2 Adaptive Idle-Throttle NEON) để thử cải thiện nhịp khung hình, nhiệt độ và theo dõi FPS.")
             score -= 10
         }
         if ((isWin10Or11 || isWin7 || isLinux) && vm.displayResolution == "Auto") {
-            findings.add("Set Custom EDID Resolution to '1280x720' (with 32 MB VRAM) so the guest OS boots straight into crisp widescreen HD.")
+            findings.add("Có thể đặt độ phân giải EDID thành 1280x720 và VRAM 32 MB để dùng màn hình HD rộng.")
             score -= 5
         }
         if (vm.vramMb < 32 && (isWin10Or11 || isWin7 || isLinux)) {
-            findings.add("Video RAM is ${vm.vramMb} MB — bumping VRAM to 32 MB improves desktop compositing and widescreen modes.")
+            findings.add("VRAM hiện tại là ${vm.vramMb} MB. Có thể tăng lên 32 MB để cải thiện hiển thị màn hình rộng nếu máy ảo hỗ trợ.")
             score -= 4
         }
         if ((isWin10Or11 || isWin7 || isWinXp) && vm.displayAdapter == "VirtIO VGA" && vm.threeDAcceleration) {
-            findings.add("VirGL 3D Acceleration is only supported on Linux guests; disable 3D Acceleration for Windows guests to avoid black screens.")
+            findings.add("Tăng tốc 3D VirGL chỉ hỗ trợ khách Linux trong cấu hình hiện tại. Hãy tắt tăng tốc 3D trên Windows để tránh màn hình đen.")
             score -= 10
         }
 
         val clampedScore = score.coerceIn(20, 100)
         return buildString {
-            appendLine("VM Audit: ${vm.name}")
-            appendLine("Optimization Score: $clampedScore / 100")
-            appendLine("Specs: ${vm.architecture} • ${vm.ram} • ${vm.cpuCores} (${vm.cpuModel}) • ${vm.machineType.uppercase(Locale.US)} • ${vm.diskInterface} (${vm.diskCacheMode}) • ${vm.displayAdapter} ${vm.displayResolution} (${vm.vramMb}MB) • ${vm.usbController} • ${vm.graphicsEngine}")
+            appendLine("BÁO CÁO KIỂM TRA MÁY ẢO: ${vm.name}")
+            appendLine("Điểm tối ưu: $clampedScore / 100")
+            appendLine("Cấu hình: ${vm.architecture} • ${vm.ram} • ${vm.cpuCores} (${vm.cpuModel}) • ${vm.machineType.uppercase(Locale.US)} • ${vm.diskInterface} (${vm.diskCacheMode}) • ${vm.displayAdapter} ${vm.displayResolution} (${vm.vramMb}MB) • ${vm.usbController} • ${vm.graphicsEngine}")
             appendLine()
             if (findings.isEmpty()) {
-                appendLine("This VM is already tuned cleanly for RedBox v1.5.0! Pro tip: use 'Turbo (No-Flush)' Disk Cache while installing Windows for 2x–4x faster setup, or set Sound Card to 'None (Max Speed)' when you don't need audio.")
+                appendLine("Máy ảo hiện không phát hiện vấn đề cấu hình nổi bật. Lưu ý: Turbo (No-Flush) có thể tăng tốc cài đặt nhưng làm tăng nguy cơ mất dữ liệu khi tắt đột ngột; hãy sao lưu trước. Có thể chọn None nếu không cần âm thanh.")
             } else {
-                appendLine("Recommended Upgrades:")
+                appendLine("Đề xuất cải thiện:")
                 findings.forEachIndexed { idx, tip ->
                     appendLine("${idx + 1}. $tip")
                 }
@@ -333,67 +335,67 @@ object RedBoxAiEngine {
         val changes = mutableListOf<String>()
 
         if (next.graphicsEngine != "RGE") {
-            changes.add("Graphics Engine: ${next.graphicsEngine} -> RGE (v2.2 Adaptive NEON)")
+            changes.add("Bộ máy đồ họa: ${next.graphicsEngine} → RGE (Adaptive NEON v2.2)")
             next = next.copy(graphicsEngine = "RGE")
         }
 
         if ((isWin10Or11 || isLinux) && next.cpuModel in listOf("n270", "coreduo", "Default")) {
             val targetCpu = if (isLinux) "Skylake-Client" else "Haswell"
-            changes.add("CPU Model: ${next.cpuModel} -> $targetCpu")
+            changes.add("Mẫu CPU: ${next.cpuModel} → $targetCpu")
             next = next.copy(cpuModel = targetCpu)
         }
 
         if ((isWin7 || isWinXp || isWin98OrDos) && next.usbController.equals("XHCI", ignoreCase = true)) {
-            changes.add("USB Controller: XHCI -> UHCI (Windows 7/XP/98 input compatibility)")
+            changes.add("Bộ điều khiển USB: XHCI → UHCI (tương thích Windows 7/XP/98)")
             next = next.copy(usbController = "UHCI")
         } else if ((isWin10Or11 || isLinux) && next.usbController.equals("UHCI", ignoreCase = true)) {
-            changes.add("USB Controller: UHCI -> XHCI (lower polling CPU overhead)")
+            changes.add("Bộ điều khiển USB: UHCI → XHCI (USB 3.0)")
             next = next.copy(usbController = "XHCI")
         }
 
         if (tcgMb >= 1024 || (cores >= 4 && tcgMb < 256)) {
-            changes.add("TCG Cache: ${next.tcgCache} -> 256 MB (safe zero-OOM sweet spot)")
+            changes.add("TCG Cache: ${next.tcgCache} → 256 MB (cân bằng hiệu năng và RAM)")
             next = next.copy(tcgCache = "256 MB")
         }
 
         if (isWin98OrDos && next.multiThreadedTcg) {
-            changes.add("MTTCG: ON -> OFF (retro single-core stability)")
+            changes.add("MTTCG: bật → tắt (ổn định hệ điều hành cổ điển)")
             next = next.copy(multiThreadedTcg = false)
         } else if (!isWin98OrDos && cores >= 2 && !next.multiThreadedTcg) {
-            changes.add("MTTCG: OFF -> ON ($cores cores parallel execution)")
+            changes.add("MTTCG: tắt → bật ($cores lõi CPU chạy song song)")
             next = next.copy(multiThreadedTcg = true)
         }
 
         if ((isWin10Or11 || isWin7) && cores >= 2 && next.disableHpet) {
-            changes.add("Disable HPET: ON -> OFF (prevents multi-core Windows hangs)")
+            changes.add("Tắt HPET: bật → tắt (giảm nguy cơ treo Windows nhiều lõi)")
             next = next.copy(disableHpet = false)
         } else if (isLinux && !next.disableHpet) {
-            changes.add("Disable HPET: OFF -> ON (faster Linux timers)")
+            changes.add("Tắt HPET: tắt → bật (thử tối ưu bộ định thời Linux)")
             next = next.copy(disableHpet = true)
         }
 
         if (next.virtioIoThread) {
-            changes.add("VirtIO IOThread: ON -> OFF (reduces mobile thread contention)")
+            changes.add("VirtIO IOThread: bật → tắt (giảm tranh chấp luồng)")
             next = next.copy(virtioIoThread = false)
         }
 
         if ((isWin10Or11 || isWin7 || isWinXp) && next.threeDAcceleration) {
-            changes.add("3D Acceleration: ON -> OFF (VirGL is Linux-only)")
+            changes.add("Tăng tốc 3D: bật → tắt (VirGL hiện chỉ dành cho Linux)")
             next = next.copy(threeDAcceleration = false)
         }
 
         if ((isWin10Or11 || isWin7 || isLinux) && next.displayResolution == "Auto") {
-            changes.add("Display Resolution: Auto -> 1280x720 (crisp EDID HD)")
+            changes.add("Độ phân giải: Auto → 1280x720 (EDID HD)")
             next = next.copy(displayResolution = "1280x720")
         }
 
         if ((isWin10Or11 || isWin7 || isLinux) && next.vramMb < 32) {
-            changes.add("Video RAM: ${next.vramMb} MB -> 32 MB")
+            changes.add("VRAM: ${next.vramMb} MB → 32 MB")
             next = next.copy(vramMb = 32)
         }
 
         if (!next.bigCorePinning) {
-            changes.add("Performance Tuning (ADPF): OFF -> ON")
+            changes.add("Tối ưu hiệu năng ADPF: tắt → bật")
             next = next.copy(bigCorePinning = true)
         }
 
@@ -414,12 +416,46 @@ object RedBoxAiEngine {
         val wantsCreate = containsAny(
             lower,
             "build a", "build me", "create a", "create me", "make a", "make me",
-            "new vm", "generate vm", "setup a", "set up a", "design a"
+            "new vm", "generate vm", "setup a", "set up a", "design a", "tạo máy ảo", "tạo máy", "tạo vm", "dựng máy ảo", "khởi tạo máy ảo", "làm máy ảo"
         )
         if (!wantsCreate) return null
 
         return when {
-            containsAny(lower, "reactos") -> RedBoxAiVmBlueprint(
+            containsAny(lower, "android", "adr", "máy ảo android", "máy ảo adr", "điện thoại android") -> RedBoxAiVmBlueprint(
+                title = "Android-x86 9",
+                summary = "Android 9 • x86_64 • RAM 1536 MB • 2 lõi CPU • ổ đĩa 16 GB • tự tải và xác minh bộ cài",
+                vm = VMModel(
+                    name = "ORVEXA Android 9",
+                    architecture = "x86_64",
+                    ram = "1536 MB",
+                    cpuCores = "2 cores",
+                    cpuModel = "qemu64",
+                    machineType = "pc",
+                    diskInterface = "IDE",
+                    displayAdapter = "Standard VGA",
+                    displayResolution = "Auto",
+                    diskCapacityGb = 16,
+                    vramMb = 32,
+                    graphicsEngine = "RGE",
+                    soundCard = "Intel HDA",
+                    networkAdapter = "Realtek RTL8139",
+                    usbController = "UHCI",
+                    pointerMode = "Tablet",
+                    bootPriority = "CD/DVD ISO First",
+                    diskImage = "",
+                    diskImageName = "",
+                    isoImage = "",
+                    isoImageName = "",
+                    multiThreadedTcg = true,
+                    tcgCache = "128 MB",
+                    disableHpet = true,
+                    virtioIoThread = false,
+                    bigCorePinning = true,
+                    notes = "Cấu hình Android-x86 9. ORVEXA sẽ tự tải bộ cài và xác minh SHA-256 trước khi khởi động."
+                )
+            )
+
+containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
                 title = "ReactOS 0.4.15 PC",
                 summary = "x86 • 1024 MB • 1 Core • PC • IDE • Standard VGA 1024x768 • AC97 • RTL8139 • UHCI",
                 vm = VMModel(
@@ -437,7 +473,7 @@ object RedBoxAiEngine {
                     soundCard = "AC97",
                     networkAdapter = "Realtek RTL8139",
                     usbController = "UHCI",
-                    pointerMode = "Tablet",
+                    pointerMode = "Mouse",
                     bootPriority = "CD/DVD ISO First",
                     diskImage = "",
                     diskImageName = "",
@@ -449,7 +485,7 @@ object RedBoxAiEngine {
                     disableHpet = false,
                     virtioIoThread = false,
                     bigCorePinning = true,
-                    notes = "Built by RedBox AI v2 for ReactOS LiveCD/Install ISO."
+                    notes = "Built by ORVEXA AI v2 for ReactOS LiveCD/Install ISO."
                 )
             )
 
@@ -475,7 +511,7 @@ object RedBoxAiEngine {
                         soundCard = "Intel HDA",
                         networkAdapter = "Intel E1000E",
                         usbController = "XHCI",
-                        pointerMode = "Tablet",
+                        pointerMode = "Mouse",
                         bootPriority = "CD/DVD ISO First",
                     diskImage = "",
                     diskImageName = "",
@@ -487,7 +523,7 @@ object RedBoxAiEngine {
                         disableHpet = false,
                         virtioIoThread = false,
                         bigCorePinning = true,
-                        notes = "Built by RedBox AI v2. Tip: switch Disk Cache back to Writeback after OS setup if you want maximum crash-safety."
+                        notes = "Built by ORVEXA AI v2. Tip: switch Disk Cache back to Writeback after OS setup if you want maximum crash-safety."
                     )
                 )
             }
@@ -511,7 +547,7 @@ object RedBoxAiEngine {
                     soundCard = "Intel HDA",
                     networkAdapter = "Intel E1000",
                     usbController = "UHCI",
-                    pointerMode = "Tablet",
+                    pointerMode = "Mouse",
                     bootPriority = "CD/DVD ISO First",
                     diskImage = "",
                     diskImageName = "",
@@ -523,7 +559,7 @@ object RedBoxAiEngine {
                     disableHpet = false,
                     virtioIoThread = false,
                     bigCorePinning = true,
-                    notes = "Built by RedBox AI v2 with UHCI for built-in Windows 7 mouse/keyboard support."
+                    notes = "Built by ORVEXA AI v2 with UHCI for built-in Windows 7 mouse/keyboard support."
                 )
             )
 
@@ -546,7 +582,7 @@ object RedBoxAiEngine {
                     soundCard = "AC97",
                     networkAdapter = "Realtek RTL8139",
                     usbController = "UHCI",
-                    pointerMode = "Tablet",
+                    pointerMode = "Mouse",
                     bootPriority = "CD/DVD ISO First",
                     diskImage = "",
                     diskImageName = "",
@@ -558,7 +594,7 @@ object RedBoxAiEngine {
                     disableHpet = false,
                     virtioIoThread = false,
                     bigCorePinning = true,
-                    notes = "Built by RedBox AI v2 for Windows XP SP3 games & classic apps."
+                    notes = "Built by ORVEXA AI v2 for Windows XP SP3 games & classic apps."
                 )
             )
 
@@ -599,7 +635,7 @@ object RedBoxAiEngine {
                         disableHpet = false,
                         virtioIoThread = false,
                         bigCorePinning = true,
-                        notes = "Built by RedBox AI v2 for classic DOS / 9x software."
+                        notes = "Built by ORVEXA AI v2 for classic DOS / 9x software."
                     )
                 )
             }
@@ -625,7 +661,7 @@ object RedBoxAiEngine {
                         soundCard = "VirtIO Sound",
                         networkAdapter = "VirtIO Network",
                         usbController = "XHCI",
-                        pointerMode = "Tablet",
+                        pointerMode = "Mouse",
                         bootPriority = "CD/DVD ISO First",
                     diskImage = "",
                     diskImageName = "",
@@ -638,7 +674,7 @@ object RedBoxAiEngine {
                         disableHpet = true,
                         virtioIoThread = false,
                         bigCorePinning = true,
-                        notes = "Built by RedBox AI v2. Ready for ISO-only LiveCD boot or QCOW2 installation!"
+                        notes = "Built by ORVEXA AI v2. Ready for ISO-only LiveCD boot or QCOW2 installation!"
                     )
                 )
             }
@@ -654,12 +690,12 @@ object RedBoxAiEngine {
         val clean = reportText.trim()
         if (clean.isBlank()) {
             return """
-            Crash & Log Doctor:
-            No diagnostic log entries have been captured in this session yet.
+                CHẨN ĐOÁN NHẬT KÝ MÁY ẢO
 
-            To capture a trace:
-            1. Start your VM (if it stops, lags, or fails to boot, RedBox automatically records events).
-            2. Come back here and tap "Diagnose last run", or open Settings -> Diagnostic Log to export the full report.
+                Phiên này chưa có bản ghi chẩn đoán.
+                1. Hãy thử khởi động máy ảo.
+                2. Nếu máy dừng, chậm hoặc không khởi động, ORVEXA sẽ ghi lại một số sự kiện.
+                3. Quay lại đây và chọn “Chẩn đoán lần chạy gần nhất”, hoặc mở Cài đặt → Nhật ký chẩn đoán.
             """.trimIndent()
         }
 
@@ -667,25 +703,25 @@ object RedBoxAiEngine {
         val clues = mutableListOf<String>()
 
         if (containsAny(lower, "out of memory", "oom", "cannot allocate", "enomem", "memory guard", "clamped", "low memory")) {
-            clues.add("Memory Pressure / Android LMK: Your VM RAM + TCG Cache exceeded safe Android free memory. Lower VM RAM by 512–1024 MB and set TCG Cache to 256 MB (or enable VirtIO Memory Balloon on Linux).")
+            clues.add("Thiếu bộ nhớ: RAM máy ảo và TCG Cache có thể vượt quá bộ nhớ trống của Android. Hãy giảm RAM máy ảo, giảm TCG Cache về khoảng 128–256 MB và kiểm tra Device Readiness Lab.")
         }
         if (containsAny(lower, "died", "service disconnected", "killed", "sigkill", "sigsegv", "terminated unexpectedly")) {
-            clues.add("VM Process Stopped Unexpectedly: Usually caused by Android killing the :qemu process for high RAM or an incompatible guest driver. Check Device Readiness Lab for safe RAM limits, keep TCG Cache at 256 MB, and disable 3D Acceleration on Windows.")
+            clues.add("Tiến trình máy ảo dừng bất ngờ: có thể Android đã dừng tiến trình QEMU do thiếu RAM hoặc driver khách không tương thích. Hãy kiểm tra giới hạn RAM, thử tắt tăng tốc 3D trên Windows và xem nhật ký đầy đủ.")
         }
         if (containsAny(lower, "eacces", "permission", "fd failed", "get_fd", "could not open", "no such file")) {
-            clues.add("Storage / File Access Error: Android's storage permission for your disk or ISO expired or the file was moved. Re-select your Disk Image / ISO in Edit VM.")
+            clues.add("Lỗi quyền truy cập tệp: quyền đọc ổ đĩa hoặc ISO có thể đã hết hiệu lực, hoặc tệp đã bị di chuyển. Hãy chọn lại ổ đĩa/ISO trong phần Sửa máy.")
         }
         if (containsAny(lower, "no bootable", "boot failed", "cannot find boot")) {
-            clues.add("No Bootable Media: Verify your ISO or Disk Image is attached, set Boot Priority to 'CD-ROM First' when installing, or enable BIOS Boot Menu (v1.5.0) to pick the boot device manually.")
+            clues.add("Không tìm thấy thiết bị khởi động: kiểm tra đã gắn ISO hoặc ổ đĩa chưa. Khi cài hệ điều hành, đặt ưu tiên CD/DVD trước hoặc mở BIOS Boot Menu để chọn thiết bị.")
         }
         if (containsAny(lower, "thermal", "throttl", "severe", "critical")) {
-            clues.add("Thermal Throttling Detected: Your device got warm. RGE v2.2 auto-paces FPS when warm — capping FPS to 30 Hz and using 2–4 cores helps keep temperatures cool.")
+            clues.add("Thiết bị quá nóng: hãy giảm FPS, độ phân giải hoặc số lõi CPU, đồng thời đóng các ứng dụng nặng khác.")
         }
         if (containsAny(lower, "audio", "aaudio", "opensl", "snd")) {
-            clues.add("Audio Subsystem Notice: If audio crackles or stalls a VM, try 'VirtIO Sound' (Linux/Win+VirtIO), 'Intel HDA' (playback-only in v1.5.0), or 'None (Max Speed)'.")
+            clues.add("Vấn đề âm thanh: thử Intel HDA, VirtIO Sound nếu hệ điều hành đã có driver, hoặc tắt âm thanh nếu không cần.")
         }
         if (containsAny(lower, "xhci", "usb")) {
-            clues.add("USB Controller Notice: Windows 7 SP1, XP, and 98 require USB Controller = 'UHCI' instead of XHCI.")
+            clues.add("Bộ điều khiển USB: Windows 7 SP1, XP và 98 thường cần UHCI thay vì XHCI.")
         }
 
         val recentLines = clean.lines()
@@ -693,26 +729,24 @@ object RedBoxAiEngine {
             .takeLast(6)
 
         return buildString {
-            appendLine("Crash & Log Doctor Report")
-            appendLine("VMs inspected: ${savedVMs.size}")
+            appendLine("BÁO CÁO CHẨN ĐOÁN")
+            appendLine("Số máy ảo trong thư viện: " + savedVMs.size)
             appendLine()
             if (clues.isEmpty()) {
-                appendLine("No critical crash signatures found in the recent log buffer.")
-                appendLine("If a VM feels sluggish or freezes inside Windows/Linux:")
-                appendLine("1. Ask me \"Auto-optimize my VM\" for a 1-tap safe tuning card.")
-                appendLine("2. Check Settings -> Device Readiness Lab to verify safe RAM & thermal headroom.")
-                appendLine("3. Try 'Turbo (No-Flush)' Disk Cache during OS installation.")
+                appendLine("Chưa tìm thấy dấu hiệu lỗi nghiêm trọng trong phần nhật ký gần đây.")
+                appendLine("Nếu máy ảo bị chậm hoặc treo, hãy yêu cầu “Tối ưu máy ảo” và kiểm tra Device Readiness Lab.")
+                appendLine("Turbo (No-Flush) có thể tăng tốc nhưng rủi ro mất dữ liệu khi tắt đột ngột; hãy sao lưu trước.")
             } else {
-                appendLine("Detected Issues & Fixes:")
+                appendLine("VẤN ĐỀ CÓ THỂ GẶP VÀ CÁCH XỬ LÝ:")
                 clues.forEachIndexed { i, clue ->
-                    appendLine("${i + 1}. $clue")
+                    appendLine((i + 1).toString() + ". " + clue)
                 }
             }
             if (recentLines.isNotEmpty()) {
                 appendLine()
-                appendLine("Recent Log Tail:")
+                appendLine("MỘT SỐ DÒNG NHẬT KÝ GẦN NHẤT:")
                 recentLines.forEach { line ->
-                    appendLine("• ${line.take(120)}")
+                    appendLine("• " + line.take(120))
                 }
             }
         }.trim()
@@ -733,17 +767,17 @@ object RedBoxAiEngine {
         val blueprint = buildVmFromPrompt(q)
         if (blueprint != null) {
             return RedBoxAiRichReply(
-                text = "I designed a tuned RedBox v1.5.0 blueprint for **${blueprint.title}**!\n\n${blueprint.summary}\n\nTap \"Create This VM\" below to add it directly to your Library (you can attach an ISO/disk or mount one in 1 tap from Market).",
-                sourceLabel = "RedBox AI v2 • VM Builder",
+                text = "Mình đã chuẩn bị cấu hình cho **${blueprint.title}**.\n\n${blueprint.summary}\n\nNhấn \"Tiếp tục tạo máy thật\" bên dưới để mở trình tạo máy. ORVEXA sẽ chuẩn bị bộ cài và ổ đĩa trước khi lưu máy rồi khởi động QEMU.",
+                sourceLabel = "ORVEXA AI • Tạo máy",
                 vmBlueprint = blueprint
             )
         }
 
         // 2. Check for Crash & Log Doctor
-        if (containsAny(lower, "diagnose last", "log doctor", "why did", "last run", "last crash", "support log", "crash log", "stopped vm")) {
+        if (containsAny(lower, "diagnose last", "log doctor", "why did", "last run", "last crash", "support log", "crash log", "stopped vm", "chẩn đoán", "nhật ký", "lỗi lần chạy", "máy bị dừng")) {
             return RedBoxAiRichReply(
                 text = diagnoseSupportLog(supportLogReport, savedVMs),
-                sourceLabel = "RedBox AI v2 • Log Doctor"
+                sourceLabel = "ORVEXA AI • Chẩn đoán lỗi"
             )
         }
 
@@ -761,16 +795,16 @@ object RedBoxAiEngine {
         val targetVm = if (targetIdx in savedVMs.indices) savedVMs[targetIdx] else (focusedVM ?: savedVMs.firstOrNull())
 
         // 3. Check for Audit / Auto-Optimize with 1-tap Fix Proposal
-        if (containsAny(lower, "audit", "analy", "check my vm", "my vm", "my config", "review my", "inspect", "auto-optim", "auto optim", "fix my vm", "optimize ")) {
+        if (containsAny(lower, "audit", "analy", "check my vm", "my vm", "my config", "review my", "inspect", "auto-optim", "auto optim", "fix my vm", "optimize ", "kiểm tra", "phân tích", "tối ưu", "xem cấu hình", "sửa máy ảo")) {
             if (targetVm != null) {
                 val auditText = auditVm(targetVm)
                 val proposal = if (targetIdx >= 0) buildOptimizationProposal(targetVm, targetIdx) else null
                 val suffix = if (proposal != null) {
-                    "\n\nI prepared ${proposal.changes.size} safe 1-tap fix${if (proposal.changes.size == 1) "" else "es"} below (your disk bus is left untouched so existing Windows installs stay bootable)."
+                    "\n\nMình đã chuẩn bị ${proposal.changes.size} đề xuất tối ưu an toàn bên dưới. Bộ điều khiển ổ đĩa được giữ nguyên để tránh làm Windows đã cài không khởi động được."
                 } else ""
                 return RedBoxAiRichReply(
                     text = auditText + suffix,
-                    sourceLabel = if (proposal != null) "RedBox AI v2 • Auto-Optimizer" else "RedBox AI v2 • VM Audit",
+                    sourceLabel = if (proposal != null) "ORVEXA AI • Tối ưu máy" else "ORVEXA AI • Kiểm tra máy",
                     fixProposal = proposal
                 )
             }
@@ -782,7 +816,7 @@ object RedBoxAiEngine {
             focusedVM = targetVm,
             deviceSummary = deviceSummary
         )
-        return RedBoxAiRichReply(text = plain, sourceLabel = "RedBox AI v2 • Offline")
+        return RedBoxAiRichReply(text = plain, sourceLabel = "ORVEXA AI • Ngoại tuyến")
     }
 
     fun generateOfflineReply(
@@ -791,231 +825,188 @@ object RedBoxAiEngine {
         focusedVM: VMModel? = null,
         deviceSummary: String = ""
     ): String {
-        val q = prompt.trim()
-        val lower = q.lowercase(Locale.US)
-
-        // Check if user mentioned a specific saved VM by name
+        val lower = prompt.trim().lowercase(Locale.US)
         val namedVm = savedVMs.firstOrNull { vm ->
             vm.name.length >= 3 && lower.contains(vm.name.lowercase(Locale.US))
         }
         val targetVm = namedVm ?: focusedVM ?: savedVMs.firstOrNull()
 
         return when {
-            // 1. VM Audit / Inspect / Optimize my VM
-            containsAny(lower, "audit", "analy", "check my vm", "my vm", "my config", "diagnose", "review my", "inspect") -> {
-                if (targetVm != null) {
-                    auditVm(targetVm)
-                } else {
-                    "You haven't created any VMs yet!\n\nSay \"Build a Windows XP VM\" or \"Build a Linux VM\" right here for 1-tap creation, or tap 'New Machine' on Home -> pick an OS Quick-Setup Template!"
-                }
+            containsAny(lower, "kiểm tra", "phân tích", "tối ưu", "xem cấu hình", "audit", "inspect", "auto-optimize", "auto optim") -> {
+                if (targetVm != null) auditVm(targetVm)
+                else "Bạn chưa có máy ảo nào. Hãy nhập “Tạo máy ảo Android” hoặc mở mục “Tạo máy” để chọn hệ điều hành và bộ cài."
             }
 
-            // 2. VirtIO Drivers guide
-            containsAny(lower, "virtio", "driver", "viostor", "vioscsi", "netkvm") -> {
-                """
-                VirtIO Drivers Installation Guide (RedBox v1.5.0):
-                1. Open the Market tab -> Drivers -> download "VirtIO-Win Stable Drivers ISO" (Windows 10/11) or "VirtIO-Win Legacy ISO" (Windows XP/7).
-                   Tip: For an already-installed Windows VM, the lightweight ~28 MB "VirtIO Guest Tools (64-bit)" MSI can be copied straight to your Shared Folder!
-                2. In Marketplace 2.0, tap "Mount on VM..." right inside the item card to attach it as Driver ISO (CD-ROM 2) in 1 tap!
-                3. Inside Windows Setup ("Load Driver") or Device Manager, browse the VirtIO CD drive:
-                   • Storage (VirtIO SCSI): vioscsi\<winver>\amd64
-                   • Storage (VirtIO Block): viostor\<winver>\amd64
-                   • Network: NetKVM\<winver>\amd64
-                   • Display: viogpu\<winver>\amd64
-                   • Sound (new in v1.5.0!): viosnd\<winver>\amd64
-                4. Once installed, switch your VM to VirtIO SCSI + VirtIO Network + VirtIO Sound for maximum speed!
-                """.trimIndent()
-            }
+            containsAny(lower, "virtio", "driver", "trình điều khiển", "cài driver", "viostor", "vioscsi", "netkvm") -> """
+                HƯỚNG DẪN CÀI TRÌNH ĐIỀU KHIỂN VIRTIO
 
-            // 3. Windows 10 / 11 guide
+                1. Mở Chợ ứng dụng → Trình điều khiển. Windows 10/11: chọn “VirtIO-Win Stable Drivers ISO”; Windows XP/7: chọn “VirtIO-Win Legacy ISO”.
+                2. Gắn ISO đó vào máy ảo bằng chức năng gắn ISO trình điều khiển.
+                3. Trong Windows Setup, chọn “Load Driver”; hoặc mở Device Manager sau khi cài Windows.
+                4. Chọn đúng thư mục trong ổ CD VirtIO:
+                   • Ổ đĩa SCSI: vioscsi / <winver> / amd64
+                   • Ổ đĩa Block: viostor / <winver> / amd64
+                   • Mạng: NetKVM / <winver> / amd64
+                   • Hiển thị: viogpu / <winver> / amd64
+                   • Âm thanh: viosnd / <winver> / amd64
+                5. Chỉ chuyển sang VirtIO sau khi đã cài đúng trình điều khiển. Không đổi bộ điều khiển ổ đĩa của Windows đang cài nếu chưa có driver tương ứng vì có thể gây lỗi 0x7B.
+            """.trimIndent()
+
             containsAny(lower, "windows 11", "win 11", "win11", "windows 10", "win 10", "win10") -> {
                 val auditNote = if (targetVm != null && ("10" in targetVm.name || "11" in targetVm.name)) {
                     "\n\n---\n" + auditVm(targetVm)
                 } else ""
                 """
-                Best Settings for Windows 10 / 11 (RedBox v1.5.0):
-                • Architecture: x86_64 • Machine Type: Q35
-                • RAM: 4096 MB (check Device Readiness Lab for your device's safe max!)
-                • CPU: 4 Cores • Model: Haswell • MTTCG: ON • TCG Cache: 256 MB (zero-OOM sweet spot)
-                • Disk Bus: AHCI • Disk Cache: "Turbo (No-Flush)" during setup for 2x–4x faster installs!
-                • USB Controller: XHCI (USB 3.0) • Pointer: Tablet (Direct Touch)
-                • Display: Standard VGA • Resolution: 1280x720 • VRAM: 32 MB • Graphics Engine: RGE v2.2 (3D Accel OFF)
-                • Network: Intel E1000E (built-in) or VirtIO Network
-                • Audio: Intel HDA (playback-only hda-output in v1.5.0) or "None (Max Speed)"
-                • Stability: Keep Disable HPET = OFF on multi-core Windows.$auditNote
-                """.trimIndent()
+                CẤU HÌNH GỢI Ý CHO WINDOWS 10 / 11
+
+                • Kiến trúc: x86_64 • Loại máy: Q35
+                • RAM: bắt đầu từ 2048–3072 MB; kiểm tra Device Readiness Lab trước khi tăng.
+                • CPU: 2–4 lõi • Haswell • MTTCG bật • TCG Cache khoảng 256 MB nếu thiết bị đủ RAM.
+                • Ổ đĩa: AHCI cho bản cài mới. Không đổi IDE/AHCI/VirtIO sau khi cài nếu chưa có driver.
+                • USB: XHCI • Điều khiển con trỏ: Chuột/Trackpad; có thể dùng chuột và bàn phím vật lý.
+                • Hiển thị: Standard VGA • 1280x720 • VRAM 32 MB • RGE; tắt tăng tốc 3D nếu gặp màn hình đen.
+                • Mạng: Intel E1000E hoặc VirtIO Network sau khi cài driver.
+                • Âm thanh: Intel HDA hoặc None nếu cần giảm tải.
+                • Kiểm tra khả năng của điện thoại trước khi cấp nhiều RAM/lõi CPU.
+                """.trimIndent() + auditNote
             }
 
-            // 4. Windows 7 guide
-            containsAny(lower, "windows 7", "win 7", "win7") -> {
+            containsAny(lower, "windows 7", "win 7", "win7") -> """
+                CẤU HÌNH GỢI Ý CHO WINDOWS 7 SP1
+
+                • Kiến trúc: x86_64 hoặc x86 tùy file ISO.
+                • RAM: khoảng 2048 MB • CPU: 2–4 lõi • SandyBridge • TCG Cache 256 MB.
+                • Loại máy: PC (i440FX) • Ổ đĩa: AHCI cho bản cài mới.
+                • USB: UHCI vì Windows 7 SP1 thường không có sẵn driver XHCI.
+                • Hiển thị: Standard VGA • 1280x720 • VRAM 32 MB.
+                • Mạng: Intel E1000 • Âm thanh: Intel HDA.
+                • Muốn dùng VirtIO, hãy cài driver tương ứng trước khi đổi thiết bị.
+            """.trimIndent()
+
+            containsAny(lower, "windows xp", "win xp", "winxp", "windows 98", "win98", "win 98", "freedos", "ms-dos", "dos", "retro", "reactos", "crt") -> """
+                CẤU HÌNH GỢI Ý CHO HỆ ĐIỀU HÀNH CỔ ĐIỂN
+
+                • Windows XP SP3: x86 • RAM 1024 MB • 2 lõi • core2duo • PC • IDE • Standard VGA • AC97 • RTL8139 • UHCI.
+                • Windows 98 SE: x86 • RAM 128–256 MB • 1 lõi • n270 • IDE • Cirrus VGA • Sound Blaster 16 • UHCI.
+                • FreeDOS / ReactOS: cần file ISO/LiveCD hợp lệ để khởi động.
+                • Có thể bật bộ lọc CRT, màu hổ phách hoặc xanh cổ điển trong menu Hiển thị.
+            """.trimIndent()
+
+            containsAny(lower, "linux", "ubuntu", "alpine", "tinycore", "slitaz", "debian", "arch", "mint") -> """
+                CẤU HÌNH GỢI Ý CHO LINUX
+
+                • Kiến trúc: x86_64 • Loại máy: Q35.
+                • CPU: 2–4 lõi • Skylake-Client • MTTCG bật.
+                • TCG Cache: khoảng 256 MB nếu thiết bị đủ RAM.
+                • Ổ đĩa: VirtIO SCSI; chỉ dùng sau khi hệ điều hành có driver tương ứng.
+                • Mạng: VirtIO Network • Âm thanh: VirtIO Sound • USB: XHCI.
+                • Hiển thị: Standard VGA hoặc VirtIO VGA • 1280x720.
+                • Muốn chạy LiveCD, hãy gắn ISO Linux hợp lệ và chọn khởi động từ CD/DVD.
+            """.trimIndent()
+
+            containsAny(lower, "bsod", "blue screen", "màn hình xanh", "black screen", "màn hình đen", "không khởi động", "no bootable", "kẹt", "đơ", "treo", "crash", "lỗi", "inaccessible") -> """
+                CÁCH KIỂM TRA LỖI KHỞI ĐỘNG
+
+                1. Báo “No bootable device”: kiểm tra đã gắn ổ đĩa hoặc ISO khởi động chưa; chọn CD/DVD First khi cài hệ điều hành.
+                2. Windows báo lỗi 0x7B: đưa bộ điều khiển ổ đĩa về loại đã dùng lúc cài (IDE/AHCI/VirtIO). Không đổi tùy tiện khi chưa cài driver.
+                3. Màn hình đen: thử Standard VGA, RGE và tắt tăng tốc 3D.
+                4. Chuột/bàn phím không hoạt động trên Windows 7/XP: thử USB UHCI.
+                5. Mở “Chẩn đoán lần chạy gần nhất” để AI đọc nhật ký. Gửi mã lỗi hoặc đoạn log để phân tích kỹ hơn.
+            """.trimIndent()
+
+            containsAny(lower, "fast", "speed", "fps", "lag", "chậm", "giật", "boost", "turbo", "optim", "hiệu năng", "nóng", "nhiệt", "pin") -> {
+                val vmHint = if (targetVm != null) "\n\nMáy đang chọn: " + targetVm.name + ". Bạn có thể yêu cầu “Tối ưu máy ảo” để kiểm tra cấu hình cụ thể." else ""
                 """
-                Best Settings for Windows 7 SP1 (RedBox v1.5.0):
-                • Architecture: x86_64 (or x86 for 32-bit ISO)
-                • RAM: 2048 MB • CPU: 4 cores • Model: SandyBridge • TCG Cache: 256 MB
-                • Machine Type: PC (i440FX) • Disk Bus: AHCI • Disk Cache: Turbo (No-Flush) during install
-                • Display: Standard VGA • 1280x720 • 32 MB VRAM • RGE v2.2
-                • IMPORTANT — USB Controller: Set to UHCI! Windows 7 SP1 lacks built-in USB 3.0 XHCI drivers.
-                • Pointer: Tablet (Direct Touch) • Network: Intel E1000 • Sound: Intel HDA
-                • For VirtIO drivers on Win 7, use "VirtIO-Win Legacy ISO (XP / 7)" from Market -> Drivers (1-tap Mount!).
-                """.trimIndent()
+                CÁCH CẢI THIỆN HIỆU NĂNG VÀ GIẢM NHIỆT
+
+                1. Dùng độ phân giải 1280x720 hoặc thấp hơn để giảm tải đồ họa.
+                2. Giữ TCG Cache ở mức vừa phải; cấp RAM và lõi CPU theo khả năng thiết bị.
+                3. Không bật Turbo (No-Flush) khi cần ưu tiên an toàn dữ liệu; hãy sao lưu trước.
+                4. Dùng XHCI cho hệ điều hành có driver USB 3.0; dùng UHCI cho Windows cũ.
+                5. Hạn chế chạy nhiều ứng dụng nặng cùng lúc và theo dõi nhiệt độ trong HUD.
+                6. Khi máy nóng hoặc thiếu RAM, giảm FPS, RAM hoặc số lõi CPU.
+                """.trimIndent() + vmHint
             }
 
-            // 5. Windows XP / 98 / DOS / ReactOS retro guide
-            containsAny(lower, "windows xp", "win xp", "winxp", "windows 98", "win98", "win 98", "freedos", "ms-dos", "dos", "retro", "reactos", "crt") -> {
+            containsAny(lower, "touch", "cảm ứng", "mouse", "chuột", "cursor", "trackpad", "right click", "bàn phím", "keyboard", "ctrl", "alt", "del", "macro", "phím") -> """
+                ĐIỀU KHIỂN MÁY ẢO
+
+                • Android: dùng chế độ Direct Touch để chạm trực tiếp vào màn hình hệ điều hành khách.
+                • Windows: dùng con trỏ chuột/Trackpad; chuột USB/Bluetooth và bàn phím vật lý có thể gửi thao tác vào máy ảo.
+                • Thanh “PC Keys” có các phím Ctrl, Alt, Delete, phím Windows và F1–F12.
+                • Chạm hai ngón để nhấn chuột phải; nút Mouse bật/tắt lớp điều khiển cảm ứng.
+                • Nút Touch chuyển giữa Direct Touch và Trackpad.
+            """.trimIndent()
+
+            containsAny(lower, "network", "internet", "wifi", "dns", "port", "forward", "ssh", "rdp", "slirp", "mạng", "cổng") -> """
+                HƯỚNG DẪN MẠNG VÀ CHUYỂN TIẾP CỔNG
+
+                • Bật Network và chọn chế độ User (NAT) để máy ảo dùng kết nối mạng của Android.
+                • Windows 10/11: Intel E1000E hoặc VirtIO Network sau khi cài driver.
+                • Windows 7: Intel E1000 • Windows XP: Realtek RTL8139 • Windows 98: AMD PCnet • Linux: VirtIO Network.
+                • Trong Tạo/Sửa máy → Port Forwarding, nhập quy tắc cách nhau bằng dấu phẩy.
+                • Ví dụ: tcp:2222-22,tcp:8080-80 (cổng máy chủ Android không root thường phải từ 1024 trở lên).
+            """.trimIndent()
+
+            containsAny(lower, "shared", "folder", "transfer", "copy file", "export", "import", "json", "backup", "restore", "screenshot", "cdrom", "cd-rom", "iso", "usb drive", "flash drive", "sao lưu", "khôi phục", "thư mục chia sẻ", "chuyển file") -> """
+                QUẢN LÝ TỆP, USB ẢO VÀ SAO LƯU
+
+                • Thư mục chia sẻ: bật Shared Folder trong cấu hình máy, sau đó mở mục Files để quản lý tệp.
+                • USB ảo: gắn ảnh đĩa .img/.raw/.qcow2 trong Tạo/Sửa máy để máy khách nhận ổ rời.
+                • Sao lưu toàn bộ: vào Cài đặt → Ứng dụng & công cụ → Xuất bản sao lưu ORVEXA.
+                • Khôi phục: chọn tệp sao lưu hợp lệ trong mục Khôi phục bản sao lưu.
+                • Xuất/nhập từng máy: dùng Chi tiết máy ảo → Xuất cấu hình hoặc Thư viện → Nhập.
+                • Khóa API AI không được đưa vào tệp sao lưu.
+            """.trimIndent()
+
+            containsAny(lower, "info", "about", "version", "redbox", "qemu", "donate", "support", "theme", "light mode", "dark mode", "cloud", "api key", "gemini", "readiness", "device", "thông tin", "giới thiệu", "phiên bản", "thiết bị") -> {
+                val deviceLine = if (deviceSummary.isNotBlank()) "\n• Thiết bị: " + deviceSummary else ""
+                val vmCount = "• Số máy ảo đã lưu: " + savedVMs.size + deviceLine
                 """
-                Best Retro PC Settings (RedBox v1.5.0):
-                • Windows XP SP3:
-                  x86 • 1024 MB RAM • 2 cores (core2duo) • PC • IDE • Standard VGA 1024x768 (32 MB) • AC97 • Realtek RTL8139 • UHCI • Tablet
-                • Windows 98 SE:
-                  x86 • 256 MB RAM (stay <= 512 MB!) • 1 core (n270) • MTTCG OFF • PC • IDE • Cirrus VGA • Sound Blaster 16 • AMD PCnet • UHCI • Mouse
-                • MS-DOS / FreeDOS & ReactOS 0.4.15:
-                  Download FreeDOS 1.3 or ReactOS 0.4.15 LiveCD in Market -> Free OS, tap "Extract ISO", and tap "Create Live VM" to boot instantly with zero disk setup!
-                • Retro Visuals: Enable the optional CRT Scanlines / Warm Amber / Retro Green filter from the in-VM Display menu!
-                """.trimIndent()
+                THÔNG TIN ORVEXA
+
+                • Ứng dụng dùng QEMU để chạy máy ảo x86/x86_64 trên Android.
+                • Có các công cụ quản lý máy ảo, cấu hình CPU/RAM/ổ đĩa, bộ điều khiển, hiển thị, Marketplace và chẩn đoán.
+                • AI ngoại tuyến có thể kiểm tra cấu hình, đưa đề xuất tối ưu và đọc nhật ký lỗi.
+                • Có thể kết nối Gemini hoặc API tương thích OpenAI trong Cài đặt AI.
+                """.trimIndent() + "\n" + vmCount
             }
 
-            // 6. Linux guide
-            containsAny(lower, "linux", "ubuntu", "alpine", "tinycore", "slitaz", "debian", "arch", "mint") -> {
-                """
-                Best Settings for Linux Desktop / LiveCD (RedBox v1.5.0):
-                • Architecture: x86_64 • Machine: Q35
-                • CPU: 2–4 cores • Skylake-Client • MTTCG ON • TCG Cache: 256 MB • Disable HPET: ON
-                • Disk Bus: VirtIO SCSI • Disk Cache: Turbo (No-Flush) • VirtIO Memory Balloon: ON
-                • Network: VirtIO Network • Sound: VirtIO Sound (new in v1.5.0!) • USB: XHCI • Pointer: Tablet
-                • Display: Standard VGA or VirtIO VGA • 1280x720 (32 MB VRAM) • RGE v2.2
-                • Instant LiveCD Boot: Open Market -> Free OS for TinyCore 15, TinyCorePure64, SliTaz Core64, or Alpine Virt and tap "Create Live VM" — boots straight from ISO with zero disk image needed!
-                """.trimIndent()
-            }
-
-            // 7. Troubleshooting: BSOD / Black Screen / Boot Failure / Crash
-            containsAny(lower, "bsod", "blue screen", "black screen", "won't boot", "not booting", "no bootable", "stuck", "freeze", "crash", "error", "inaccessible") -> {
-                """
-                RedBox v1.5.0 Troubleshooting Checklist:
-                1. "No bootable device":
-                   • Attach a Disk Image or Primary ISO in Edit VM (v1.5.0 supports ISO-only LiveCD boot!).
-                   • Set Boot Priority to "CD-ROM First" or enable "BIOS Boot Menu" (press Esc at boot to choose drive).
-                2. BSOD 0x7B (INACCESSIBLE_BOOT_DEVICE) on Windows:
-                   • Windows expects the same disk controller it was installed with (IDE vs AHCI vs VirtIO). Switch Disk Interface back to IDE/AHCI before booting.
-                3. Black Screen on Boot:
-                   • Use Display Adapter = "Standard VGA", Graphics Engine = "RGE", and 3D Acceleration = OFF (VirGL is Linux-only).
-                4. Mouse/Keyboard Not Responding in Windows 7/XP:
-                   • Switch USB Controller from XHCI to UHCI in Edit VM.
-                5. Automatic Crash Diagnosis:
-                   • Tap the "Diagnose last run" chip below and RedBox AI v2 will scan your live Diagnostic Log automatically!
-                """.trimIndent()
-            }
-
-            // 8. Speed / FPS / Lag / Optimization / Thermal
-            containsAny(lower, "fast", "speed", "fps", "lag", "slow", "boost", "turbo", "optim", "performance", "heat", "hot", "thermal", "battery") -> {
-                val vmHint = if (targetVm != null) "\n\nWant me to auto-tune '${targetVm.name}' in 1 tap? Ask: \"Auto-optimize my VM\"" else ""
-                """
-                Top Ways to Maximize Speed & Stay Cool in RedBox v1.5.0:
-                1. RGE v2.2 Adaptive Idle-Throttle: Automatically drops polling to 8 Hz when the desktop is still (saving heat & battery) and wakes instantly on touch or motion, plus auto-paces FPS if your phone gets warm!
-                2. Disk Cache = "Turbo (No-Flush)": 2x–4x faster Windows/Linux installation and boot over Android storage.
-                3. TCG Cache = 256 MB + Safe RAM: Check Settings -> Device Readiness Lab so Android's LMK never kills your VM.
-                4. Custom EDID Resolution = 1280x720 (or 1024x768) + 32 MB VRAM: Sharp picture with much less pixel work than 1080p.
-                5. USB Controller = XHCI (Win 10/11 & Linux) or UHCI (Win 7/XP/98).
-                6. Audio: Intel HDA now runs playback-only (hda-output), VirtIO Sound cuts overhead on Linux, or choose "None (Max Speed)" for maximum CPU headroom.$vmHint
-                """.trimIndent()
-            }
-
-            // 9. Controls / Touch / Mouse / Keyboard / Scaling / Macros
-            containsAny(lower, "touch", "mouse", "cursor", "trackpad", "right click", "keyboard", "key", "ctrl", "alt", "del", "aspect", "scale", "scaling", "4:3", "16:9", "fullscreen", "macro") -> {
-                """
-                Controls, Touch, Macros & Display Guide (RedBox v1.5.0):
-                • Direct Touch vs Trackpad: Tap "Touch" on the VM toolbar to switch live between Direct Touch (usb-tablet) and Trackpad mode.
-                • Right-Click: Tap anywhere with 2 fingers (or Volume Up = Right Click, Volume Down = Left Click).
-                • PC Keys Bar + Quick & Custom Macros (v1.5.0!): Open "PC Keys" for Ctrl+Alt+Del, Win+R, Win+E, TaskMgr (Ctrl+Shift+Esc), Copy/Paste, F1–F12, AND tap "+ Macro" to save custom text commands that type into the guest in 1 tap!
-                • Retro Display Filter & Aspect Scaling: Tap Display / Aspect to cycle Fill, Fit, 4:3, 16:9 and toggle CRT Scanlines / Warm Amber / Retro Green.
-                • Upgraded HUD: Shows live FPS Sparkline graph, Device Temperature (°C), Thermal status, and VM Uptime.
-                """.trimIndent()
-            }
-
-            // 10. Networking / Internet / Port Forwarding
-            containsAny(lower, "network", "internet", "wifi", "dns", "port", "forward", "ssh", "rdp", "slirp", "hostfwd") -> {
-                """
-                Networking & Port Forwarding Guide:
-                • Internet Access: Enable Network -> Mode: User (NAT). RedBox hooks SLIRP DNS automatically so Android's internet works out of the box!
-                • Best Network Adapter by OS:
-                  - Windows 10 / 11: Intel E1000E (or VirtIO Network with drivers)
-                  - Windows 7: Intel E1000
-                  - Windows XP: Realtek RTL8139
-                  - Windows 98: AMD PCnet
-                  - Linux: VirtIO Network
-                • Port Forwarding (SLIRP hostfwd):
-                  In Create/Edit VM -> Port Forwarding, enter comma-separated rules:
-                  Example: tcp:2222-22,tcp:8080-80
-                  (Format: proto:hostPort-guestPort. Android non-root host ports must be 1024–65535.)
-                """.trimIndent()
-            }
-
-            // 11. Shared Folder / Files / Export / Import / Backup / USB
-            containsAny(lower, "shared", "folder", "transfer", "copy file", "export", "import", "json", "backup", "restore", "screenshot", "cdrom", "cd-rom", "iso", "usb drive", "flash drive") -> {
-                """
-                Files, Virtual USB, Shared Folder & Full Backup Guide (v1.5.0):
-                • Two-Way Shared Folder:
-                  Enable "Shared Folder" in your VM -> manage files in Files tab -> RedBox Shared Folder (appears as a virtual FAT drive inside your VM).
-                • Virtual USB Flash Drive (new in v1.5.0!):
-                  Attach any .img/.raw/.qcow2 image in Create/Edit VM -> Virtual USB Flash Drive to mount it as a real removable USB stick inside Windows/Linux.
-                • Full RedBox Backup & Restore (.redbox-backup.json):
-                  Open Settings -> App & tools -> "Export Full RedBox Backup" or "Restore Full Backup" to back up all VMs, profile, theme, and toolbar layout in one file (API keys stay private and are never exported).
-                • Single VM Export/Import: Use VM Details -> "Export VM Config (.json)" or Library -> "Import".
-                """.trimIndent()
-            }
-
-            // 12. RedBox Info / Version / Donate / Themes / About / Readiness
-            containsAny(lower, "info", "about", "version", "redbox", "qemu", "donate", "support", "theme", "light mode", "dark mode", "cloud", "api key", "gemini", "readiness", "device") -> {
-                val deviceLine = if (deviceSummary.isNotBlank()) "\n• Your Device: $deviceSummary" else ""
-                """
-                RedBox PC Emulator — Info & Features:
-                • Version: v1.5.0 (Final Major 1.x Milestone — AI v2, Marketplace 2.0 & RGE v2.2!)
-                • Engine: Native QEMU 11.1.1 (x86 / x86_64) + RGE v2.2 Adaptive Idle-Throttle NEON + Thermal Auto-Pacing
-                • New Hardware: Custom EDID Resolution & VRAM, VMware SVGA-II, QXL VGA, VirtIO Sound, Playback-Only HDA, Turbo (No-Flush) Disk Cache, ISO-Only LiveCD Boot, BIOS Boot Menu, VirtIO Balloon, Virtual USB Drive
-                • New Tools: RedBox AI v2 (1-Tap Auto-Optimize, AI VM Builder, Crash Doctor), Marketplace 2.0 (1-Tap Mount, ZIP ISO Extractor, TinyCorePure64, SliTaz, ReactOS), CRT Filter, Custom Macros, FPS Sparkline + Temp HUD, Device Readiness Lab, Full Backup & Restore
-                • Saved VMs on this device: ${savedVMs.size}$deviceLine
-                • Cloud AI Mode: Tap the sliders icon at the top right to optionally connect your own Google Gemini or OpenAI-compatible API key!
-                • Support Development: Settings -> Community -> PayPal (paypal.me/RimvydopLTU) or Discord & YouTube.
-                """.trimIndent()
-            }
-
-            // 13. Greetings / general help
-            containsAny(lower, "hi", "hello", "hey", "help", "what can you do", "menu", "start") -> {
+            containsAny(lower, "hi", "hello", "hey", "help", "what can you do", "menu", "start", "xin chào", "chào", "giúp", "bạn làm được gì") -> {
                 val vmStatus = if (targetVm != null) {
-                    "I can see your VM '${targetVm.name}' (${targetVm.ram}, ${targetVm.cpuCores}, ${targetVm.diskInterface}). Tap \"Auto-optimize my VM\" for a 1-tap safe upgrade card!"
+                    "Mình thấy máy ảo " + targetVm.name + " (" + targetVm.ram + ", " + targetVm.cpuCores + ", " + targetVm.diskInterface + ")."
                 } else {
-                    "You have no VMs yet — try saying \"Build a Linux VM\" or \"Build a Windows XP VM\" and I'll generate one in 1 tap!"
+                    "Bạn chưa có máy ảo nào. Hãy nhập “Tạo máy ảo Android” để bắt đầu."
                 }
                 """
-                Hi! I'm RedBox AI Assistant v2. $vmStatus
+                XIN CHÀO! MÌNH LÀ TRỢ LÝ AI ORVEXA v2.
 
-                What I can do offline right now:
-                • 1-Tap Auto-Optimize your VM ("Auto-optimize my VM")
-                • AI VM Builder ("Build a Windows XP VM" / "Tạo máy ảo Linux" / "Build a Windows 10 VM")
-                • Crash & Log Doctor ("Diagnose last run")
-                • VirtIO Drivers, Best OS Settings, BSOD/lag fixes & RedBox v1.5.0 guides
+                Mình có thể kiểm tra và đề xuất tối ưu máy ảo, chuẩn bị cấu hình máy mới, hoặc phân tích nhật ký lỗi.
 
-                Want general open-ended AI chat? Tap the sliders icon in the top bar to connect your own Gemini or OpenAI-compatible API key.
-                """.trimIndent()
+                Mình hỗ trợ:
+                • Tạo cấu hình Android, Windows, Linux và hệ điều hành cổ điển.
+                • Chẩn đoán lỗi khởi động và giải thích mã lỗi.
+                • Hướng dẫn cài VirtIO, thiết lập mạng, điều khiển chuột và bàn phím.
+
+                """.trimIndent() + "\n" + vmStatus + "\n\nLưu ý: hệ điều hành cần ISO riêng thì phải chọn file ISO hợp lệ trước khi tạo máy."
             }
 
-            // 14. Default smart fallback
             else -> {
-                val vmTip = if (targetVm != null) {
-                    "\n\nQuick tip for '${targetVm.name}': ask \"Auto-optimize my VM\" for a personalized 1-tap upgrade card."
-                } else ""
+                val vmTip = if (targetVm != null) "\n\nMáy đang chọn: " + targetVm.name + ". Bạn có thể hỏi “Tối ưu máy ảo” hoặc “Chẩn đoán lần chạy gần nhất”." else ""
                 """
-                I'm running in Built-in Offline RedBox AI v2 mode, specialized in RedBox PC Emulator & QEMU VMs.
+                MÌNH ĐANG CHẠY Ở CHẾ ĐỘ TRỢ LÝ ORVEXA NGOẠI TUYẾN.
 
-                Try asking:
-                • "Auto-optimize my VM" — audit & apply safe 1-tap fixes
-                • "Build a Windows XP VM" or "Tạo máy ảo Linux" — create a tuned VM in 1 tap
-                • "Diagnose last run" — scan your Diagnostic Log for errors
-                • "How to install VirtIO drivers"
-                • "Best Windows 10 / 7 / XP / Linux settings"
-                • "RedBox info" — see everything new in v1.5.0
+                Bạn có thể hỏi bằng tiếng Việt, ví dụ:
+                • “Tạo máy ảo Android”
+                • “Tạo máy ảo Windows 10”
+                • “Kiểm tra máy ảo của tôi”
+                • “Chẩn đoán lần chạy gần nhất”
+                • “Cách cài VirtIO”
+                • “Sửa lỗi không khởi động”
+                • “Cách dùng chuột và bàn phím trong máy ảo”
 
-                For general open-ended questions beyond RedBox & VMs, tap the sliders icon above to connect a Google Gemini or OpenAI-compatible API key!$vmTip
-                """.trimIndent()
+                Với câu hỏi ngoài phạm vi ORVEXA, hãy kết nối Gemini hoặc API tương thích OpenAI trong Cài đặt AI.
+                """.trimIndent() + vmTip
             }
         }
     }
@@ -1218,27 +1209,27 @@ fun RedBoxAiAssistantScreen(
                 id = 1L,
                 isUser = false,
                 text = RedBoxAiEngine.auditVm(liveFocusedVm),
-                sourceLabel = if (proposal != null) "RedBox AI v2 • Auto-Optimizer" else "RedBox AI v2 • VM Audit",
+                sourceLabel = if (proposal != null) "ORVEXA AI • Tối ưu máy" else "ORVEXA AI • Kiểm tra máy",
                 fixProposal = proposal
             )
         } else if (liveFocusedVm != null) {
             RedBoxChatMessage(
                 id = 1L,
                 isUser = false,
-                text = "Hi! I'm RedBox AI Assistant v2, focused on your VM \"${liveFocusedVm.name}\".\n\nTap \"Auto-optimize ${liveFocusedVm.name}\" for a 1-tap tuning card, \"Diagnose last run\" to scan your diagnostic logs, or ask me to build a brand-new VM!",
-                sourceLabel = "RedBox AI v2"
+                text = "Xin chào! Mình đang hỗ trợ máy ảo \"${liveFocusedVm.name}\".\n\nBạn có thể yêu cầu tối ưu cấu hình, chẩn đoán nhật ký lỗi hoặc tạo một máy ảo mới.",
+                sourceLabel = "ORVEXA AI v2"
             )
         } else {
             val vmLine = if (savedVMs.isNotEmpty()) {
-                "I can see ${savedVMs.size} saved VM${if (savedVMs.size == 1) "" else "s"} in your library."
+                "Thư viện hiện có ${savedVMs.size} máy ảo đã lưu."
             } else {
-                "Ready to help you build your first virtual PC!"
+                "Sẵn sàng giúp bạn tạo máy ảo đầu tiên!"
             }
             RedBoxChatMessage(
                 id = 1L,
                 isUser = false,
-                text = "Hi! I'm RedBox AI Assistant v2.\n$vmLine\n\nI can auto-optimize your VMs in 1 tap, generate ready-to-add VM blueprints (\"Build a Linux VM\"), and diagnose crashes from your logs — 100% offline or with your own Gemini / OpenAI key!",
-                sourceLabel = "RedBox AI v2"
+                text = "Xin chào! Mình là Trợ lý AI ORVEXA v2.\n$vmLine\n\nMình có thể kiểm tra và đề xuất tối ưu máy ảo, chuẩn bị cấu hình máy mới hoặc phân tích nhật ký lỗi. Chế độ ngoại tuyến miễn phí; bạn cũng có thể kết nối Gemini hoặc API tương thích OpenAI.",
+                sourceLabel = "ORVEXA AI v2"
             )
         }
     }
@@ -1250,17 +1241,17 @@ fun RedBoxAiAssistantScreen(
     val quickPrompts = remember(liveFocusedVm?.name, savedVMs.size) {
         buildList {
             if (liveFocusedVm != null) {
-                add("Auto-optimize ${liveFocusedVm.name}")
+                add("Tối ưu máy ảo ${liveFocusedVm.name}")
             } else if (savedVMs.isNotEmpty()) {
-                add("Auto-optimize my VM")
+                add("Tối ưu máy ảo của tôi")
             }
-            add("Diagnose last run")
+            add("Chẩn đoán lần chạy gần nhất")
             add("Tạo máy ảo Linux")
-            add("Build a Windows XP VM")
-            add("Install VirtIO drivers")
-            add("Best Windows 10 settings")
-            add("Fix slow VM / lag")
-            add("RedBox info")
+            add("Tạo máy ảo Windows XP")
+            add("Cài trình điều khiển VirtIO")
+            add("Cấu hình Windows 10 tốt nhất")
+            add("Sửa máy ảo chậm / giật lag")
+            add("Thông tin ORVEXA")
         }
     }
 
@@ -1281,7 +1272,7 @@ fun RedBoxAiAssistantScreen(
             id = nextId++,
             isUser = true,
             text = clean,
-            sourceLabel = "You"
+            sourceLabel = "Bạn"
         )
         messages.add(userMsg)
         isThinking = true
@@ -1323,14 +1314,14 @@ fun RedBoxAiAssistantScreen(
                         )
                         RedBoxAiRichReply(
                             text = cloud,
-                            sourceLabel = "RedBox AI v2 • ${activeSettings.provider.badge}",
+                            sourceLabel = "ORVEXA AI v2 • ${activeSettings.provider.badge}",
                             fixProposal = localHelper.fixProposal,
                             vmBlueprint = localHelper.vmBlueprint
                         )
                     } catch (error: Exception) {
                         localHelper.copy(
-                            text = "(${activeSettings.provider.displayName} unavailable: ${error.message ?: "check API key / internet"} — showing Built-in Offline AI v2 answer)\n\n${localHelper.text}",
-                            sourceLabel = "RedBox AI v2 • Offline Fallback"
+                            text = "(Không kết nối được ${activeSettings.provider.displayName}: ${error.message ?: "hãy kiểm tra khóa API hoặc Internet"}. Đang dùng câu trả lời ngoại tuyến.)\n\n${localHelper.text}",
+                            sourceLabel = "ORVEXA AI • Dự phòng ngoại tuyến"
                         )
                     }
                 }
@@ -1360,7 +1351,7 @@ fun RedBoxAiAssistantScreen(
                 showSettingsDialog = false
                 Toast.makeText(
                     context,
-                    "AI provider set to ${updated.provider.displayName}",
+                    "Đã chuyển nhà cung cấp AI sang ${updated.provider.displayName}",
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -1422,7 +1413,7 @@ fun RedBoxAiAssistantScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "Quay lại",
                             tint = RedBoxTextPrimary
                         )
                     }
@@ -1431,7 +1422,7 @@ fun RedBoxAiAssistantScreen(
                     IconButton(onClick = { showSettingsDialog = true }) {
                         Icon(
                             imageVector = Icons.Default.Tune,
-                            contentDescription = "AI Settings",
+                            contentDescription = "Cài đặt trợ lý AI",
                             tint = RedBoxTextPrimary
                         )
                     }
@@ -1443,14 +1434,14 @@ fun RedBoxAiAssistantScreen(
                                     id = nextId++,
                                     isUser = false,
                                     text = "Đã xóa cuộc trò chuyện! Bạn có thể yêu cầu tối ưu máy ảo, tạo máy mới hoặc chẩn đoán lần chạy gần nhất.",
-                                    sourceLabel = "RedBox AI v2"
+                                    sourceLabel = "ORVEXA AI v2"
                                 )
                             )
                         }
                     ) {
                         Icon(
                             imageVector = Icons.Default.DeleteSweep,
-                            contentDescription = "Clear Chat",
+                            contentDescription = "Xóa cuộc trò chuyện",
                             tint = RedBoxTextSecondary
                         )
                     }
@@ -1506,7 +1497,7 @@ fun RedBoxAiAssistantScreen(
                             )
                         }
                         TextButton(
-                            onClick = { sendMessage("Auto-optimize ${liveFocusedVm.name}") },
+                            onClick = { sendMessage("Tối ưu máy ảo ${liveFocusedVm.name}") },
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text("Tối ưu", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RedBoxCrimson)
@@ -1539,7 +1530,7 @@ fun RedBoxAiAssistantScreen(
                             if (msg.id !in appliedFixMessageIds) appliedFixMessageIds.add(msg.id)
                             Toast.makeText(
                                 context,
-                                "Applied ${proposal.changes.size} optimizations to ${proposal.optimizedVm.name}",
+                                "Đã áp dụng ${proposal.changes.size} đề xuất tối ưu cho ${proposal.optimizedVm.name}",
                                 Toast.LENGTH_SHORT
                             ).show()
                         },
@@ -1548,7 +1539,7 @@ fun RedBoxAiAssistantScreen(
                             if (msg.id !in createdBlueprintMessageIds) createdBlueprintMessageIds.add(msg.id)
                             Toast.makeText(
                                 context,
-                                "Created \"${blueprint.vm.name}\" in your Library!",
+                                "Đã mở trình tạo máy cho \"${blueprint.vm.name}\". Chọn hoặc tải file ISO để hoàn tất.",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -1645,7 +1636,7 @@ fun RedBoxAiAssistantScreen(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Send,
-                                contentDescription = "Send",
+                                contentDescription = "Gửi",
                                 tint = Color.White,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -1696,7 +1687,7 @@ private fun ChatMessageBubble(
                         )
                         Icon(
                             imageVector = Icons.Default.ContentCopy,
-                            contentDescription = "Copy reply",
+                            contentDescription = "Sao chép câu trả lời",
                             tint = RedBoxTextSecondary,
                             modifier = Modifier
                                 .size(15.dp)
@@ -1771,7 +1762,7 @@ private fun ChatMessageBubble(
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = if (fixAlreadyApplied) "Applied to ${proposal.optimizedVm.name}" else "Áp dụng đề xuất sửa lỗi",
+                                    text = if (fixAlreadyApplied) "Đã áp dụng cho ${proposal.optimizedVm.name}" else "Áp dụng đề xuất sửa lỗi",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1836,7 +1827,7 @@ private fun ChatMessageBubble(
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = if (blueprintAlreadyCreated) "Đã thêm vào thư viện" else "Tạo máy ảo này",
+                                    text = if (blueprintAlreadyCreated) "Đã chuyển sang trình tạo máy" else "Tiếp tục tạo máy thật",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )

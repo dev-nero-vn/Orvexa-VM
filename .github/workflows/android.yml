@@ -1,4 +1,4 @@
-name: Debug build
+name: Debug build and guest boot verification
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    name: Build for Android (debug)
+    name: Build APK and run unit tests
     runs-on: ubuntu-latest
 
     steps:
@@ -27,11 +27,205 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build debug APK
-        run: ./gradlew :app:assembleDebug
+      - name: Run unit tests and build debug APK
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if ./gradlew --no-configuration-cache :app:testDebugUnitTest :app:assembleDebug; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle dependency/build retry $attempt/3 after transient network or Maven throttling."
+              sleep $((attempt * 15))
+            fi
+          done
+          echo "::error::Gradle tests/build failed after three attempts."
+          exit 1
 
       - name: Upload debug APK to artifacts
         uses: actions/upload-artifact@v4
         with:
           name: android-debug
           path: app/build/outputs/apk/debug/*.apk
+
+  android9-iso-diagnostic:
+    name: Verify Android-x86 9 UEFI boot path
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Install QEMU, ISO inspection, screen capture and OCR tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 genisoimage xvfb tesseract-ocr
+
+      - name: Merge the exact firmware assets shipped in the Android app
+        run: |
+          set -euo pipefail
+          ./gradlew :app:mergeDebugAssets
+          code="$(find app/build/intermediates -type f -name 'edk2-x86_64-code.fd' -print -quit)"
+          vars="$(find app/build/intermediates -type f -name 'edk2-i386-vars.fd' -print -quit)"
+          test -n "$code" && test -s "$code"
+          test -n "$vars" && test -s "$vars"
+          cp "$code" ./orvexa-edk2-x86_64-code.fd
+          cp "$vars" ./orvexa-edk2-i386-vars.fd
+          stat -c '%n %s bytes' ./orvexa-edk2-x86_64-code.fd ./orvexa-edk2-i386-vars.fd
+
+      - name: Download and verify official Android-x86 9.0-r2 x86_64 ISO
+        env:
+          ISO_URL: https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download
+          ISO_SHA256: f7eb8fc56f29ad5432335dc054183acf086c539f3990f0b6e9ff58bd6df4604e
+        run: |
+          set -u
+          file=android-x86_64-9.0-r2.iso
+          success=0
+          for attempt in $(seq 1 10); do
+            echo "Download/resume attempt $attempt; current bytes: $(stat -c %s "$file" 2>/dev/null || echo 0)"
+            if curl --fail --location --connect-timeout 30 --max-time 240 --retry 1 --retry-delay 2 -C - "$ISO_URL" -o "$file"; then
+              success=1
+              break
+            fi
+            status=$?
+            echo "Transfer interrupted (curl status $status); preserving bytes and retrying with HTTP Range."
+            sleep $((attempt < 5 ? attempt * 2 : 10))
+          done
+          if [ "$success" -ne 1 ]; then
+            echo "::error::The official mirror did not complete after resumable retries."
+            exit 1
+          fi
+          echo "$ISO_SHA256  $file" | sha256sum --check
+          stat -c 'Verified ISO size: %s bytes' "$file"
+
+      - name: Verify the ISO has both UEFI and legacy boot files
+        run: |
+          set -euo pipefail
+          isoinfo -R -f -i android-x86_64-9.0-r2.iso | tee iso-files.txt
+          grep -Eiq '(^|/)ldlinux\.c32$' iso-files.txt
+          grep -Eiq '(^|/)isolinux\.bin$' iso-files.txt
+          grep -Eiq '(^|/)(BOOTX64\.EFI|bootx64\.efi)$' iso-files.txt
+          grep -Eiq '(^|/)grubx64\.efi$' iso-files.txt
+          echo "Verified: ISOLINUX files and x86_64 UEFI loader are present."
+
+      - name: Boot the Android ISO through ORVEXA's inherited fd-set CD-ROM and bundled UEFI firmware
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/orvexa-vm
+          Xvfb :99 -screen 0 1280x800x24 -nolisten tcp >/tmp/orvexa-vm/xvfb.log 2>&1 &
+          xvfb_pid=$!
+          qemu_pid=""
+          trap 'test -z "${qemu_pid:-}" || kill "$qemu_pid" 2>/dev/null || true; kill "$xvfb_pid" 2>/dev/null || true' EXIT
+          export DISPLAY=:99
+          sleep 2
+          cp ./orvexa-edk2-i386-vars.fd ./orvexa-uefi-vars.fd
+
+          exec 9< ./android-x86_64-9.0-r2.iso
+          qemu-system-x86_64 \
+            -machine pc,accel=tcg \
+            -m 1536 -smp 2 \
+            -drive if=pflash,format=raw,readonly=on,file=./orvexa-edk2-x86_64-code.fd \
+            -drive if=pflash,format=raw,file=./orvexa-uefi-vars.fd \
+            -add-fd fd=9,set=2,opaque=orvexa-iso \
+            -drive file=/dev/fdset/2,if=none,id=redboxiso,media=cdrom,format=raw,readonly=on \
+            -device ide-cd,drive=redboxiso,bus=ide.1,unit=0,bootindex=1 \
+            -boot menu=off \
+            -vga std -display sdl \
+            -monitor unix:/tmp/orvexa-vm/monitor.sock,server,nowait \
+            -serial file:/tmp/orvexa-vm/serial.log \
+            -no-reboot -no-shutdown \
+            >/tmp/orvexa-vm/qemu.log 2>&1 &
+          qemu_pid=$!
+
+          python3 - <<'PY'
+          import os, socket, time
+          monitor = "/tmp/orvexa-vm/monitor.sock"
+          menu_screenshot = "/tmp/orvexa-vm/android9-uefi.ppm"
+          debug_screenshot = "/tmp/orvexa-vm/android9-live-debug.ppm"
+          client = None
+          deadline = time.time() + 30
+          while time.time() < deadline:
+              try:
+                  client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                  client.settimeout(3)
+                  client.connect(monitor)
+                  break
+              except OSError:
+                  if client:
+                      client.close()
+                  client = None
+                  time.sleep(0.5)
+          if client is None:
+              raise SystemExit("QEMU monitor did not become available")
+          try:
+              try:
+                  client.recv(4096)
+              except socket.timeout:
+                  pass
+              time.sleep(12)
+              client.sendall(f"screendump {menu_screenshot}\n".encode())
+              time.sleep(2)
+              try:
+                  print(client.recv(8192).decode(errors="replace"))
+              except socket.timeout:
+                  pass
+              # The main menu is focused on Live; one Down selects Live DEBUG mode.
+              client.sendall(b"sendkey down\n")
+              time.sleep(0.2)
+              client.sendall(b"sendkey ret\n")
+              # Live DEBUG mode displays kernel/init diagnostics that can reveal
+              # why normal Live boot stops after detecting the CD-ROM.
+              time.sleep(120)
+              client.sendall(f"screendump {debug_screenshot}\n".encode())
+              time.sleep(2)
+              try:
+                  print(client.recv(8192).decode(errors="replace"))
+              except socket.timeout:
+                  pass
+          finally:
+              client.close()
+          for screenshot in (menu_screenshot, debug_screenshot):
+              if not os.path.isfile(screenshot) or os.path.getsize(screenshot) < 1024:
+                  raise SystemExit("QEMU failed to create a guest screenshot: " + screenshot)
+          PY
+
+          tesseract /tmp/orvexa-vm/android9-uefi.ppm stdout --psm 6 > /tmp/orvexa-vm/screen.txt
+          tesseract /tmp/orvexa-vm/android9-live-debug.ppm stdout --psm 6 > /tmp/orvexa-vm/debug-screen.txt
+          cat /tmp/orvexa-vm/screen.txt
+          echo "--- Android-x86 Live DEBUG screen ---"
+          cat /tmp/orvexa-vm/debug-screen.txt
+          echo "--- Android-x86 serial log ---"
+          cat /tmp/orvexa-vm/serial.log || true
+          if ! grep -Eiq 'Android-x86 9\.0-r2 Live DEBUG mode' /tmp/orvexa-vm/screen.txt; then
+            echo "::error::The root GRUB menu did not show the Live DEBUG entry."
+            exit 1
+          fi
+          if grep -Eiq 'Failed to load ldlinux\.c32|Boot failed|No bootable option|No bootable device' /tmp/orvexa-vm/screen.txt /tmp/orvexa-vm/debug-screen.txt /tmp/orvexa-vm/serial.log; then
+            echo "::error::Android-x86 hit a bootloader error in DEBUG mode."
+            exit 1
+          fi
+          echo "PASS: Android-x86 Live DEBUG mode was selected and its screen/log evidence was captured."
+
+      - name: Upload Android boot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android9-uefi-boot-evidence
+          path: |
+            /tmp/orvexa-vm/android9-uefi.ppm
+            /tmp/orvexa-vm/android9-live-debug.ppm
+            /tmp/orvexa-vm/screen.txt
+            /tmp/orvexa-vm/debug-screen.txt
+            /tmp/orvexa-vm/serial.log
+            /tmp/orvexa-vm/qemu.log
+          if-no-files-found: ignore

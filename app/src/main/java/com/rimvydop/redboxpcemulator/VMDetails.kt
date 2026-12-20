@@ -669,7 +669,7 @@ fun VMDetailsScreen(
                     VMDetailRow(
                         icon = Icons.Default.TouchApp,
                         title = "USB và con trỏ",
-                        value = "${vm.usbController} \u2022 ${if (vm.pointerMode == "Tablet") "Direct Touch + Trackpad" else "Trackpad Only"}"
+                        value = "${vm.usbController} • ${if (vm.isAndroidGuest()) "Chạm trực tiếp + điều khiển cảm ứng" else "Chuột + Trackpad + Bàn phím"}"
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(

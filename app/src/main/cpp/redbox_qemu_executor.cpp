@@ -371,7 +371,11 @@ static bool parseDisplayResolution(const std::string& raw, int& outW, int& outH)
     if (xPos == std::string::npos) return false;
     int w = std::atoi(raw.substr(0, xPos).c_str());
     int h = std::atoi(raw.substr(xPos + 1).c_str());
-    if (w >= 640 && w <= 3840 && h >= 480 && h <= 2160) {
+    // Allow portrait phone profiles such as 1080x2400 while capping total pixels
+    // to approximately one 4K UHD frame to avoid oversized guest display allocations.
+    const long long pixelCount = static_cast<long long>(w) * static_cast<long long>(h);
+    if (w >= 640 && w <= 3840 && h >= 480 && h <= 3840 &&
+        pixelCount <= 8294400LL) {
         outW = w;
         outH = h;
         return true;

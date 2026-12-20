@@ -113,7 +113,7 @@ class RedBoxV150UnitTest {
     @Test
     fun aiAssistantV2_logDoctorDetectsOomThermalAndPermissionErrors() {
         val emptyDiag = RedBoxAiEngine.diagnoseSupportLog("", emptyList())
-        assertTrue(emptyDiag.contains("No diagnostic log entries"))
+        assertTrue(emptyDiag.contains("chưa có bản ghi chẩn đoán"))
 
         val crashLog = """
             2026-12-08 10:00:01  Memory guard clamped RAM from 6144 MB to 3072 MB
@@ -121,9 +121,9 @@ class RedBoxV150UnitTest {
             2026-12-08 10:04:55  :qemu service disconnected unexpectedly
         """.trimIndent()
         val diag = RedBoxAiEngine.diagnoseSupportLog(crashLog, emptyList())
-        assertTrue(diag.contains("Memory Pressure"))
-        assertTrue(diag.contains("Thermal Throttling"))
-        assertTrue(diag.contains("Process Stopped"))
+        assertTrue(diag.contains("Thiếu bộ nhớ"))
+        assertTrue(diag.contains("quá nóng"))
+        assertTrue(diag.contains("dừng bất ngờ"))
     }
 
     @Test

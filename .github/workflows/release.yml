@@ -1,6 +1,11 @@
 name: Release build
 
 on:
+  push:
+    branches:
+      - "main"
+    paths:
+      - "app/build.gradle.kts"
   workflow_dispatch:
 
 permissions:
@@ -24,6 +29,17 @@ jobs:
           echo "VERSION=$VERSION" >> $GITHUB_ENV
           echo "Version: $VERSION"
 
+      - name: Validate increasing versionCode
+        run: |
+          CURRENT_CODE=$(awk -F' = ' '/versionCode = / { gsub(/[^0-9]/, "", $2); print $2; exit }' app/build.gradle.kts)
+          PREVIOUS_JSON=$(curl -fsSL "https://github.com/dev-nero-vn/Orvexa-VM/releases/latest/download/orvexa-update.json" || true)
+          PREVIOUS_CODE=$(printf '%s' "$PREVIOUS_JSON" | python3 -c 'import json,sys; print(int(json.load(sys.stdin).get("versionCode", 0)))' 2>/dev/null || echo 0)
+          if [ "$CURRENT_CODE" -le "$PREVIOUS_CODE" ]; then
+            echo "versionCode must increase beyond the last release ($PREVIOUS_CODE)."
+            exit 1
+          fi
+          echo "Validated versionCode $CURRENT_CODE (previous release: $PREVIOUS_CODE)"
+
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
@@ -46,13 +62,27 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew :app:assembleRelease
 
+      - name: Prepare signed APK and mandatory update manifest
+        run: |
+          VERSION_CODE=$(awk -F' = ' '/versionCode = / { gsub(/[^0-9]/, "", $2); print $2; exit }' app/build.gradle.kts)
+          APK_SOURCE=$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)
+          test -n "$APK_SOURCE"
+          APK_NAME="ORVEXA-${VERSION}.apk"
+          cp "$APK_SOURCE" "$APK_NAME"
+          SHA256=$(sha256sum "$APK_NAME" | awk '{print $1}')
+          printf '{\n  "versionName": "%s",\n  "versionCode": %s,\n  "minimumSupportedVersionCode": %s,\n  "apkFileName": "%s",\n  "sha256": "%s"\n}\n' \
+            "$VERSION" "$VERSION_CODE" "$VERSION_CODE" "$APK_NAME" "$SHA256" > orvexa-update.json
+          echo "Prepared mandatory update metadata for ORVEXA $VERSION (code $VERSION_CODE)"
+
       - name: Create GitHub Release and Upload APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
-          name: RedBox PC Emulator - Version ${{ env.VERSION }}
+          name: ORVEXA VM - Version ${{ env.VERSION }}
           draft: false
           prerelease: false
-          files: app/build/outputs/apk/release/*.apk
+          files: |
+            ORVEXA-*.apk
+            orvexa-update.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

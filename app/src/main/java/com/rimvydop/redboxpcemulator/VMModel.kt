@@ -59,7 +59,8 @@ data class VMModel(
     val portForwards: String = "",               // SLIRP hostfwd rules e.g. "tcp:2222-22,tcp:8080-80"
 
     // v1.5.0 Hardware, Optimization & Workspace Upgrades (backward-compatible defaults)
-    val displayResolution: String = "Auto",      // "Auto", "800x600", "1024x768", "1280x720", "1366x768", "1920x1080"
+    val displayResolution: String = "Auto",
+    val diskCapacityGb: Int = 32, // Logical capacity of the main guest disk; backing file is sparse.      // "Auto", "800x600", "1024x768", "1280x720", "1366x768", "1920x1080"
     val vramMb: Int = 32,                        // 16, 32, or 64 MB guest display VRAM
     val diskCacheMode: String = "Writeback",     // "Writeback" (Safe) or "Turbo (No-Flush)" (2x-4x faster SAF I/O)
     val bootMenu: Boolean = false,               // -boot menu=on (interactive Esc/F12 BIOS boot menu)
@@ -71,3 +72,27 @@ data class VMModel(
     val lastRunEpochMs: Long = 0L,               // Last boot timestamp (ms)
     val totalRuntimeSeconds: Long = 0L           // Total accumulated VM runtime (seconds)
 )
+
+
+/** True when this VM is configured with an Android guest image/profile. */
+internal fun VMModel.isAndroidGuest(): Boolean {
+    val identity = listOf(name, isoImageName, isoImage, diskImageName, diskImage, notes)
+        .joinToString(" ")
+        .lowercase(java.util.Locale.ROOT)
+    return identity.contains("android") || identity.contains("bliss")
+}
+
+/** Android guests use direct touch. Android-x86 9.0-r2 boots through its EFI loader. */
+internal fun VMModel.withGuestInputMode(): VMModel {
+    val imageFileName = isoImageName.ifBlank {
+        isoImage.substringAfterLast('/').substringAfterLast('\\')
+    }
+    val requiresAndroidX86Uefi = imageFileName.equals(
+        "android-x86_64-9.0-r2.iso",
+        ignoreCase = true
+    )
+    return copy(
+        pointerMode = if (isAndroidGuest()) "Tablet" else "Mouse",
+        firmwareMode = if (requiresAndroidX86Uefi) "UEFI (EDK2)" else firmwareMode
+    )
+}

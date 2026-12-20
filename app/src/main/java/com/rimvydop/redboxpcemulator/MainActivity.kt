@@ -266,6 +266,7 @@ internal object RedBoxVmJsonCodec {
             put("portForwards", vm.portForwards)
             // v1.5.0 fields
             put("displayResolution", vm.displayResolution)
+            put("diskCapacityGb", vm.diskCapacityGb)
             put("vramMb", vm.vramMb)
             put("diskCacheMode", vm.diskCacheMode)
             put("bootMenu", vm.bootMenu)
@@ -338,6 +339,7 @@ internal object RedBoxVmJsonCodec {
             bigCorePinning = json.optBoolean("bigCorePinning", true),
             portForwards = json.optString("portForwards", "").take(RedBoxSafeIo.MAX_PORT_FORWARDS_CHARS),
             displayResolution = json.optString("displayResolution", "Auto"),
+            diskCapacityGb = json.optInt("diskCapacityGb", 32).coerceIn(1, 512),
             vramMb = json.optInt("vramMb", 32).coerceIn(16, 64),
             diskCacheMode = json.optString("diskCacheMode", "Writeback"),
             bootMenu = json.optBoolean("bootMenu", false),
@@ -2023,12 +2025,16 @@ fun RedBoxApp(
     var showVMDetails by rememberSaveable { mutableStateOf(false) }
     var showVMScreen by rememberSaveable { mutableStateOf(false) }
     var autoStartNewVM by rememberSaveable { mutableStateOf(false) }
+    var pendingAiVmDraft by remember { mutableStateOf<VMModel?>(null) }
     var showAiAssistant by rememberSaveable { mutableStateOf(false) }
     var aiFocusSelectedVm by rememberSaveable { mutableStateOf(false) }
     var aiAutoAuditFocusedVm by rememberSaveable { mutableStateOf(false) }
     var showDeleteVMConfirmation by rememberSaveable { mutableStateOf(false) }
     var showDuplicateVMDialog by rememberSaveable { mutableStateOf(false) }
     var duplicateVMName by rememberSaveable { mutableStateOf("") }
+    var duplicateInProgress by rememberSaveable { mutableStateOf(false) }
+    var duplicateProgress by remember { mutableIntStateOf(0) }
+    var duplicateError by remember { mutableStateOf<String?>(null) }
 
     var selectedTab by rememberSaveable {
         mutableIntStateOf(0)
@@ -2138,6 +2144,17 @@ fun RedBoxApp(
         mutableStateOf("")
     }
 
+    // RGE telemetry proves that the guest has rendered its first frame; only then
+    // change the status from booting to running in the viewport.
+    LaunchedEffect(isVMRunning, rgeLiveFps, rgeGuestWidth, rgeGuestHeight) {
+        if (isVMRunning &&
+            (rgeLiveFps > 0 || (rgeGuestWidth > 0 && rgeGuestHeight > 0)) &&
+            qemuRuntimeStatus.contains("khởi động", ignoreCase = true)
+        ) {
+            qemuRuntimeStatus = "QEMU đã xuất khung hình đầu tiên • Hệ điều hành khách chưa xác nhận."
+        }
+    }
+
     LaunchedEffect(restoredQemuVmName, savedVMs.size) {
         if (restoredQemuVmName.isNotBlank()) {
             val restoredIndex = savedVMs.indexOfFirst { it.name == restoredQemuVmName }
@@ -2148,7 +2165,7 @@ fun RedBoxApp(
                 showVMDetails = false
                 showVMScreen = true
                 selectedTab = 1
-                qemuRuntimeStatus = "Máy ảo vẫn đang chạy — đã kết nối lại phiên hiện tại."
+                qemuRuntimeStatus = "QEMU đã kết nối lại • Trạng thái hệ điều hành khách chưa xác nhận."
             }
         }
     }
@@ -2207,6 +2224,28 @@ fun RedBoxApp(
     }
 
     val ioScope = rememberCoroutineScope()
+
+    // Mandatory update gate: check the developer's signed GitHub Release on every app launch.
+    var requiredUpdate by remember { mutableStateOf<OrvexaUpdateInfo?>(null) }
+    var updateCheckMessage by remember { mutableStateOf<String?>(null) }
+    var updateDownloadBusy by remember { mutableStateOf(false) }
+    var updateDownloadProgress by remember { mutableIntStateOf(0) }
+    var updateApkPath by remember { mutableStateOf("") }
+    var updateError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        val checkResult = withContext(Dispatchers.IO) {
+            runCatching { OrvexaUpdateManager.checkForRequiredUpdate(context) }
+        }
+        checkResult.onSuccess { update ->
+            requiredUpdate = update
+            updateCheckMessage = null
+        }.onFailure { error ->
+            // No network / no published manifest must not lock out an otherwise working installation.
+            updateCheckMessage = error.message ?: "Chưa thể kiểm tra cập nhật."
+            Log.w("ORVEXAUpdate", "Could not check developer update", error)
+        }
+    }
 
     val primaryIsoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -2550,6 +2589,136 @@ fun RedBoxApp(
         }
     }
 
+    requiredUpdate?.let { update ->
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { },
+            properties = androidx.compose.ui.window.DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+                usePlatformDefaultWidth = false
+            )
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 24.dp, vertical = 28.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.SystemUpdate,
+                        contentDescription = null,
+                        modifier = Modifier.size(54.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(Modifier.height(22.dp))
+                    Text(
+                        "CẦN CẬP NHẬT ORVEXA",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Black,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "Phiên bản \${update.versionName} đã được nhà phát triển phát hành. " +
+                            "Phiên bản hiện tại không còn được hỗ trợ, vì vậy các chức năng máy ảo sẽ khóa cho đến khi cập nhật.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center
+                    )
+                    if (update.releaseNotes.isNotBlank()) {
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            update.releaseNotes,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 7,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Start
+                        )
+                    }
+                    if (updateDownloadBusy) {
+                        Spacer(Modifier.height(24.dp))
+                        Text(
+                            "Đang tải bản cập nhật: $updateDownloadProgress%",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        androidx.compose.material3.LinearProgressIndicator(
+                            progress = { updateDownloadProgress / 100f },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    updateError?.let { message ->
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            message,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                    Spacer(Modifier.height(26.dp))
+                    Button(
+                        onClick = {
+                            if (updateDownloadBusy) return@Button
+                            ioScope.launch {
+                                updateError = null
+                                try {
+                                    val readyApk = if (updateApkPath.isNotBlank()) {
+                                        File(updateApkPath)
+                                    } else {
+                                        updateDownloadBusy = true
+                                        val downloaded = withContext(Dispatchers.IO) {
+                                            OrvexaUpdateManager.downloadAndVerify(context, update) { progress ->
+                                                Handler(Looper.getMainLooper()).post {
+                                                    updateDownloadProgress = progress
+                                                }
+                                            }
+                                        }
+                                        updateApkPath = downloaded.absolutePath
+                                        updateDownloadBusy = false
+                                        downloaded
+                                    }
+                                    val installerOpened = OrvexaUpdateManager.installOrRequestPermission(context, readyApk)
+                                    if (!installerOpened) {
+                                        updateError =
+                                            "Đã tải và kiểm tra APK. Hãy bật quyền “Cho phép cài ứng dụng từ nguồn này” cho ORVEXA, quay lại đây rồi nhấn Cài đặt."
+                                    }
+                                } catch (error: Exception) {
+                                    updateDownloadBusy = false
+                                    updateError = error.message ?: "Không thể cài đặt bản cập nhật."
+                                    Log.e("ORVEXAUpdate", "Mandatory update failed", error)
+                                }
+                            }
+                        },
+                        enabled = !updateDownloadBusy,
+                        modifier = Modifier.fillMaxWidth().height(54.dp)
+                    ) {
+                        Text(
+                            when {
+                                updateDownloadBusy -> "ĐANG TẢI…"
+                                updateApkPath.isNotBlank() -> "CÀI ĐẶT BẢN CẬP NHẬT"
+                                else -> "TẢI VÀ CẬP NHẬT"
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "APK được tải từ GitHub Release chính thức và kiểm tra SHA-256 trước khi mở trình cài đặt Android. Android vẫn yêu cầu xác nhận cài đặt.",
+                        style = MaterialTheme.typography.labelSmall,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+
     if (showAiAssistant) {
         RedBoxMaterialTheme(darkTheme = darkTheme, themePack = activeThemePack) {
             RedBoxAiAssistantScreen(
@@ -2568,11 +2737,13 @@ fun RedBoxApp(
                     }
                 },
                 onCreateVmFromAi = { newVm ->
-                    val updated = savedVMs + newVm
-                    savedVMs = updated
-                    rememberSelectedVM(updated.lastIndex)
-                    onVMLibrarySaved(updated)
-                    RedBoxSupportLog.add("RedBox AI v2 created VM blueprint '${newVm.name}'")
+                    // An AI blueprint is a draft, not a created VM. Route it through
+                    // the real media/disk creation flow before saving or starting QEMU.
+                    pendingAiVmDraft = newVm
+                    showAiAssistant = false
+                    showCreateVM = true
+                    showVMDetails = false
+                    RedBoxSupportLog.add("ORVEXA AI prepared VM draft '${newVm.name}'; opening real creation flow")
                 },
                 onBack = {
                     showAiAssistant = false
@@ -2585,10 +2756,13 @@ fun RedBoxApp(
     if (showCreateVM) {
         RedBoxMaterialTheme(darkTheme = darkTheme, themePack = activeThemePack) {
             CreateVMScreen(
+                initialVmDraft = pendingAiVmDraft,
                 onBack = {
                     showCreateVM = false
+                    pendingAiVmDraft = null
                 },
                 onVMCreated = { vm ->
+                    pendingAiVmDraft = null
                     autoStartNewVM = true
                     val updatedLibrary = savedVMs + vm
                     savedVMs = updatedLibrary
@@ -2646,7 +2820,7 @@ fun RedBoxApp(
 
     if (showVMScreen && selectedVM != null) {
         VMScreen(
-            vm = selectedVM,
+            vm = selectedVM.withGuestInputMode(),
             darkTheme = darkTheme,
             themePack = activeThemePack,
             rgeLiveFps = rgeLiveFps,
@@ -2654,6 +2828,7 @@ fun RedBoxApp(
             rgeGuestHeight = rgeGuestHeight,
             batteryTempTenths = batteryTempTenths,
             thermalStatus = thermalStatus,
+            qemuRuntimeStatus = qemuRuntimeStatus,
             onChangePrimaryIso = {
                 primaryIsoPicker.launch(arrayOf("application/x-iso9660-image", "application/octet-stream", "*/*"))
             },
@@ -2728,10 +2903,11 @@ fun RedBoxApp(
                     } else {
                         val launchedVmIndex = selectedVMIndex
                         val launchEpoch = System.currentTimeMillis()
+                        val launchVm = selectedVM.withGuestInputMode()
                         activeSessionStartEpochMs = launchEpoch
                         if (launchedVmIndex in savedVMs.indices) {
                             val stamped = savedVMs.toMutableList()
-                            stamped[launchedVmIndex] = stamped[launchedVmIndex].copy(lastRunEpochMs = launchEpoch)
+                            stamped[launchedVmIndex] = launchVm.copy(lastRunEpochMs = launchEpoch)
                             savedVMs = stamped
                             onVMLibrarySaved(stamped)
                         }
@@ -2740,13 +2916,13 @@ fun RedBoxApp(
                         runningVMIndex = launchedVmIndex
                         showVMDetails = false
                         showVMScreen = true
-                        qemuRuntimeStatus = "Starting QEMU..."
+                        qemuRuntimeStatus = "Đang khởi động máy ảo..."
 
                         RedBoxSupportLog.add(
                             "Starting VM '${selectedVM.name}': arch=${selectedVM.architecture}, RAM=${selectedVM.ram}, cores=${selectedVM.cpuCores}, machine=${selectedVM.machineType}, diskInterface=${selectedVM.diskInterface}, cache=${selectedVM.diskCacheMode}, display=${selectedVM.displayAdapter} (${selectedVM.displayResolution} ${selectedVM.vramMb}MB), disk=${selectedVM.diskImageName.ifBlank { "none" }}, ISO=${selectedVM.isoImageName.ifBlank { "none" }}, customQemu=${selectedVM.qemuParams.isNotBlank()}"
                         )
 
-                        onStartQemu(selectedVM) { result ->
+                        onStartQemu(launchVm) { result ->
                             qemuRuntimeStatus = result
                             isVMRunning = false
                             runningVMIndex = -1
@@ -2802,8 +2978,14 @@ fun RedBoxApp(
                 }
             },
             onDuplicateVM = {
-                duplicateVMName = "${selectedVM.name} Copy"
-                showDuplicateVMDialog = true
+                if (!isVMRunning) {
+                    duplicateVMName = "${selectedVM.name} Copy"
+                    duplicateProgress = 0
+                    duplicateError = null
+                    showDuplicateVMDialog = true
+                } else {
+                    Toast.makeText(context, "Tắt máy nguồn trước khi nhân bản.", Toast.LENGTH_LONG).show()
+                }
             },
             onExportVM = {
                 val safeSlug = selectedVM.name
@@ -2865,7 +3047,7 @@ fun RedBoxApp(
         if (showDuplicateVMDialog) {
             AlertDialog(
                 onDismissRequest = {
-                    showDuplicateVMDialog = false
+                    if (!duplicateInProgress) showDuplicateVMDialog = false
                 },
                 title = {
                     Text("Nhân bản máy ảo")
@@ -2873,8 +3055,8 @@ fun RedBoxApp(
                 text = {
                     Column {
                         Text(
-                            "Create a new VM with the same configuration as \"${selectedVM.name}\". " +
-                                "The disk image, ISO files, and shared storage are referenced, not copied."
+                            "ORVEXA sẽ sao chép ổ đĩa hệ thống để tạo một máy độc lập, giữ lại hệ điều hành, ứng dụng và dữ liệu trên ổ đó. " +
+                                "Máy nguồn không bị thay đổi; ổ chia sẻ và thiết bị USB phụ không được gắn vào bản sao."
                         )
 
                         Spacer(modifier = Modifier.height(14.dp))
@@ -2883,48 +3065,128 @@ fun RedBoxApp(
                             value = duplicateVMName,
                             onValueChange = {
                                 duplicateVMName = it.take(64)
+                                duplicateError = null
                             },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("Tên máy ảo mới") },
-                            singleLine = true
+                            singleLine = true,
+                            enabled = !duplicateInProgress
                         )
+
+                        if (duplicateInProgress) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                "Đang sao chép ổ đĩa: $duplicateProgress%",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            androidx.compose.material3.LinearProgressIndicator(
+                                progress = { duplicateProgress / 100f },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Text(
+                                "Không đóng ORVEXA hoặc xóa máy nguồn trong khi sao chép.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+
+                        duplicateError?.let { message ->
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(message, color = MaterialTheme.colorScheme.error)
+                        }
                     }
                 },
                 confirmButton = {
                     TextButton(
                         onClick = {
                             val cleanName = duplicateVMName.trim()
-                            if (cleanName.isNotEmpty()) {
-                                val duplicatedVM = selectedVM.copy(name = cleanName)
-                                val updatedLibrary = savedVMs + duplicatedVM
+                            val sourceVm = selectedVM
+                            if (cleanName.isEmpty() || duplicateInProgress) return@TextButton
+                            if (sourceVm.diskImage.isBlank()) {
+                                duplicateError = "Máy nguồn chưa có ổ đĩa hệ thống để sao chép."
+                                return@TextButton
+                            }
+                            if (isVMRunning || runningVMIndex == selectedVMIndex) {
+                                duplicateError = "Hãy tắt máy nguồn trước khi nhân bản để tránh lỗi dữ liệu."
+                                return@TextButton
+                            }
+                            if (savedVMs.any { it.name.equals(cleanName, ignoreCase = true) }) {
+                                duplicateError = "Tên máy này đã tồn tại. Hãy chọn tên khác."
+                                return@TextButton
+                            }
 
-                                savedVMs = updatedLibrary
-                                onVMLibrarySaved(updatedLibrary)
-                                rememberSelectedVM(updatedLibrary.lastIndex)
+                            duplicateInProgress = true
+                            duplicateProgress = 0
+                            duplicateError = null
 
-                                showDuplicateVMDialog = false
-                                showVMDetails = true
+                            ioScope.launch {
+                                val copyResult = try {
+                                    withContext(Dispatchers.IO) {
+                                        VmDiskCloner.clonePrimaryDisk(
+                                            context = context,
+                                            sourcePath = sourceVm.diskImage,
+                                            destinationVmName = cleanName,
+                                            sourceFileName = sourceVm.diskImageName
+                                        ) { progress ->
+                                            Handler(Looper.getMainLooper()).post {
+                                                duplicateProgress = progress
+                                            }
+                                        }
+                                    }
+                                } catch (error: Exception) {
+                                    duplicateError = error.message ?: "Không thể sao chép ổ đĩa nguồn."
+                                    null
+                                }
 
-                                RedBoxSupportLog.add(
-                                    "Duplicated VM configuration '${selectedVM.name}' as '$cleanName'"
-                                )
-
-                                Log.d(
-                                    "RedBoxStorage",
-                                    "VM duplicated: ${selectedVM.name} -> $cleanName; total=${updatedLibrary.size}"
-                                )
+                                duplicateInProgress = false
+                                if (copyResult != null) {
+                                    val duplicatedVM = sourceVm.copy(
+                                        name = cleanName,
+                                        diskImage = copyResult.file.absolutePath,
+                                        diskImageName = copyResult.file.name,
+                                        isoImage = "",
+                                        isoImageName = "",
+                                        driverIsoImage = "",
+                                        driverIsoImageName = "",
+                                        sharedDiskImage = "",
+                                        sharedDiskImageName = "",
+                                        sharedFolderEnabled = false,
+                                        sharedFolderLastFileName = "",
+                                        usbDriveImage = "",
+                                        usbDriveImageName = "",
+                                        bootPriority = "Hard Disk First",
+                                        isFavorite = false,
+                                        lastRunEpochMs = 0L,
+                                        totalRuntimeSeconds = 0L
+                                    )
+                                    val updatedLibrary = savedVMs + duplicatedVM
+                                    savedVMs = updatedLibrary
+                                    onVMLibrarySaved(updatedLibrary)
+                                    rememberSelectedVM(updatedLibrary.lastIndex)
+                                    showDuplicateVMDialog = false
+                                    showVMDetails = true
+                                    RedBoxSupportLog.add(
+                                        "Cloned VM disk '${sourceVm.name}' to '$cleanName'; copied=${copyResult.copiedBytes} bytes"
+                                    )
+                                    Toast.makeText(
+                                        context,
+                                        "Đã nhân bản máy với ổ đĩa dữ liệu riêng.",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
                             }
                         },
-                        enabled = duplicateVMName.trim().isNotEmpty()
+                        enabled = duplicateVMName.trim().isNotEmpty() && !duplicateInProgress
                     ) {
-                        Text("Nhân bản")
+                        Text(if (duplicateInProgress) "Đang sao chép…" else "Nhân bản")
                     }
                 },
                 dismissButton = {
                     TextButton(
                         onClick = {
-                            showDuplicateVMDialog = false
-                        }
+                            if (!duplicateInProgress) showDuplicateVMDialog = false
+                        },
+                        enabled = !duplicateInProgress
                     ) {
                         Text("Hủy")
                     }
@@ -3269,7 +3531,7 @@ fun RedBoxApp(
                                         else -> "VirtIO Network"
                                     },
                                     usbController = if (isX86Only || isAndroidX86) "UHCI" else "XHCI",
-                                    pointerMode = "Tablet",
+                                    pointerMode = if (isAndroidX86) "Tablet" else "Mouse",
                                     bootPriority = "CD/DVD ISO First",
                                     bootMenu = true,
                                     multiThreadedTcg = !isDos && !isReactOs,

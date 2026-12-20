@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.util.Log
+import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.SurfaceView
 import android.view.View
@@ -114,6 +115,7 @@ fun VMScreen(
     rgeGuestHeight: Int = 0,
     batteryTempTenths: Int = 0,
     thermalStatus: Int = 0,
+    qemuRuntimeStatus: String = "",
     onChangePrimaryIso: () -> Unit = {},
     onEjectPrimaryIso: () -> Unit = {},
     onChangeDriverIso: () -> Unit = {},
@@ -215,7 +217,7 @@ fun VMScreen(
     val touchTracker = remember { RedBoxTouchTracker() }
 
     // v1.4.0: Direct Touch (usb-tablet), Special Keys Bar & Display Scaling
-    var directTouchMode by remember(vm.pointerMode) { mutableStateOf(vm.pointerMode == "Tablet") }
+    var directTouchMode by remember(vm.name, vm.isoImageName, vm.pointerMode) { mutableStateOf(vm.isAndroidGuest()) }
     var showSpecialKeys by remember { mutableStateOf(false) }
     var displayScaling by remember { mutableStateOf("Fill") }
     var showScalingMenu by remember { mutableStateOf(false) }
@@ -416,7 +418,7 @@ fun VMScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            listOf("Direct Touch" to true, "Trackpad" to false).forEach { (label, isDirect) ->
+                            listOf("Chạm trực tiếp" to true, "Chuột / bàn di chuột" to false).forEach { (label, isDirect) ->
                                 if (directTouchMode == isDirect) {
                                     Button(
                                         onClick = { directTouchMode = isDirect },
@@ -991,6 +993,12 @@ fun VMScreen(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .pointerInteropFilter { event ->
+                                    // Pass real USB/Bluetooth mouse and stylus events through to SDL/QEMU.
+                                    if (event.isFromSource(InputDevice.SOURCE_MOUSE) ||
+                                        event.isFromSource(InputDevice.SOURCE_STYLUS)
+                                    ) {
+                                        return@pointerInteropFilter false
+                                    }
                                     if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN && event.pointerCount == 2) {
                                         if (touchTracker.directTouchButtonHeld) {
                                             redBoxActivity?.sendRedBoxMouseButton(0, false)
@@ -1156,34 +1164,34 @@ fun VMScreen(
                                     when (entry.action) {
                                         VmToolbarAction.KEYS -> RedBoxToolbarButton(
                                             icon = "⌨",
-                                            label = "Keys",
+                                            label = "Bàn phím",
                                             onClick = { SDLActivity.showRedBoxKeyboard() }
                                         )
 
                                         VmToolbarAction.KEYS_BAR -> RedBoxToolbarButton(
                                             icon = "⌘",
-                                            label = "PC Keys",
+                                            label = "Phím PC",
                                             active = showSpecialKeys,
                                             onClick = { showSpecialKeys = !showSpecialKeys }
                                         )
 
                                         VmToolbarAction.MOUSE -> RedBoxToolbarButton(
                                             icon = if (mouseModeEnabled) "●" else "○",
-                                            label = if (mouseModeEnabled) "Mouse" else "Chuột tắt",
+                                            label = if (mouseModeEnabled) "Chuột" else "Chuột tắt",
                                             active = mouseModeEnabled,
                                             onClick = { mouseModeEnabled = !mouseModeEnabled }
                                         )
 
                                         VmToolbarAction.TOUCH_MODE -> RedBoxToolbarButton(
                                             icon = "👆",
-                                            label = if (directTouchMode) "Touch" else "Trackpad",
+                                            label = if (directTouchMode) "Chạm" else "Chuột",
                                             active = directTouchMode,
                                             onClick = {
                                                 directTouchMode = !directTouchMode
                                                 Toast.makeText(
                                                     redBoxContext,
-                                                    if (directTouchMode) "Direct Touch (Tablet) active — 2-finger tap = Right Click"
-                                                    else "Trackpad (Relative) active — 2-finger tap = Right Click",
+                                                    if (directTouchMode) "Đã bật chạm trực tiếp — chạm hai ngón để nhấn chuột phải"
+                                                    else "Đã bật điều khiển chuột — chạm hai ngón để nhấn chuột phải",
                                                     Toast.LENGTH_SHORT
                                                 ).show()
                                             }
@@ -1399,7 +1407,7 @@ fun VMScreen(
                                 )
 
                                 Text(
-                                    text = "${vm.name} • ĐANG CHẠY",
+                                    text = "${vm.name} • ${when { qemuRuntimeStatus.contains("khởi động", ignoreCase = true) || qemuRuntimeStatus.contains("starting", ignoreCase = true) -> "QEMU ĐANG BOOT"; qemuRuntimeStatus.contains("chưa xác nhận", ignoreCase = true) -> "QEMU CHƯA XÁC NHẬN OS"; else -> "QEMU ĐANG CHẠY" }}",
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 11.sp,

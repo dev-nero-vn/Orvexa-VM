@@ -35,7 +35,13 @@ data class RedBoxOsPreset(
     val disableHpet: Boolean,
     val virtioIoThread: Boolean,
     val bigCorePinning: Boolean,
-    val performancePreset: String
+    val performancePreset: String,
+    /** Presentation-only device profile. The guest is still a QEMU x86_64 machine. */
+    val displayResolution: String = "Auto",
+    /** Initial virtual disk capacity; the backing file is sparse where the filesystem supports it. */
+    val diskSizeGb: Int = 32,
+    /** Stable ID in AndroidGuestImageCatalog; empty for non-Android operating systems. */
+    val androidImageId: String = ""
 )
 
 object RedBoxOsPresetCatalog {
@@ -57,7 +63,7 @@ object RedBoxOsPresetCatalog {
             soundCard = "Intel HDA",
             networkAdapter = "Intel E1000E",
             usbController = "XHCI",
-            pointerMode = "Tablet",
+            pointerMode = "Mouse",
             disableHpet = false, // Stable Windows multi-core TCG clock
             virtioIoThread = false,
             bigCorePinning = true,
@@ -80,7 +86,7 @@ object RedBoxOsPresetCatalog {
             soundCard = "Intel HDA",
             networkAdapter = "Intel E1000E",
             usbController = "XHCI",
-            pointerMode = "Tablet",
+            pointerMode = "Mouse",
             disableHpet = false, // Stable Windows multi-core TCG clock
             virtioIoThread = false,
             bigCorePinning = true,
@@ -103,7 +109,7 @@ object RedBoxOsPresetCatalog {
             soundCard = "Intel HDA",
             networkAdapter = "Intel E1000",
             usbController = "UHCI", // Win 7 SP1 lacks built-in USB 3.0 XHCI driver
-            pointerMode = "Tablet",
+            pointerMode = "Mouse",
             disableHpet = false,
             virtioIoThread = false,
             bigCorePinning = true,
@@ -126,7 +132,7 @@ object RedBoxOsPresetCatalog {
             soundCard = "AC97",
             networkAdapter = "Realtek RTL8139",
             usbController = "UHCI",
-            pointerMode = "Tablet",
+            pointerMode = "Mouse",
             disableHpet = false,
             virtioIoThread = false,
             bigCorePinning = true,
@@ -178,10 +184,12 @@ object RedBoxOsPresetCatalog {
             bigCorePinning = true,
             performancePreset = "Turbo"
         ),
+        // Android-x86 9.0: generic, phone-style and tablet-style profiles.
+        // These are QEMU x86_64 profiles, not a hardware emulator for the named retail phones.
         RedBoxOsPreset(
             id = "android_x86_64_9",
-            title = "Android-x86 9.0 (Live)",
-            subtitle = "x86_64 • 1536 MB • 2 vCPU • PC BIOS • Touch",
+            title = "Android 9 • Generic",
+            subtitle = "Android-x86 9.0 • x86_64 • 2 vCPU • 1536 MB • 16 GB",
             osCategory = "Android",
             architecture = "x86_64",
             ram = "1536 MB",
@@ -199,12 +207,15 @@ object RedBoxOsPresetCatalog {
             disableHpet = true,
             virtioIoThread = false,
             bigCorePinning = true,
-            performancePreset = "Compatibility"
+            performancePreset = "Compatibility",
+            displayResolution = "Auto",
+            diskSizeGb = 16,
+            androidImageId = "android_x86_64_9"
         ),
         RedBoxOsPreset(
-            id = "bliss_os_16_9_7",
-            title = "Bliss OS 16.9.7 (Thử nghiệm)",
-            subtitle = "Android 16 • x86_64 • 2048 MB • ISO 2.3 GB",
+            id = "android9_pixel_style",
+            title = "Pixel-style Phone • Android 9",
+            subtitle = "Profile mô phỏng • 1080×2400 • 2 vCPU • 2 GB • 32 GB",
             osCategory = "Android",
             architecture = "x86_64",
             ram = "2048 MB",
@@ -222,7 +233,143 @@ object RedBoxOsPresetCatalog {
             disableHpet = true,
             virtioIoThread = false,
             bigCorePinning = true,
-            performancePreset = "Compatibility"
+            performancePreset = "Compatibility",
+            displayResolution = "1080x2400",
+            diskSizeGb = 32,
+            androidImageId = "android_x86_64_9"
+        ),
+        RedBoxOsPreset(
+            id = "android9_galaxy_style",
+            title = "Galaxy-style Phone • Android 9",
+            subtitle = "Profile mô phỏng • 1080×2340 • 2 vCPU • 2 GB • 32 GB",
+            osCategory = "Android",
+            architecture = "x86_64",
+            ram = "2048 MB",
+            cpuCores = "2 cores",
+            cpuModel = "qemu64",
+            tcgCache = "128 MB",
+            multiThreadedTcg = true,
+            machineType = "pc",
+            diskInterface = "IDE",
+            displayAdapter = "Standard VGA",
+            soundCard = "Intel HDA",
+            networkAdapter = "Realtek RTL8139",
+            usbController = "UHCI",
+            pointerMode = "Tablet",
+            disableHpet = true,
+            virtioIoThread = false,
+            bigCorePinning = true,
+            performancePreset = "Compatibility",
+            displayResolution = "1080x2340",
+            diskSizeGb = 32,
+            androidImageId = "android_x86_64_9"
+        ),
+        RedBoxOsPreset(
+            id = "android9_tablet",
+            title = "Android Tablet • Android 9",
+            subtitle = "Profile máy tính bảng • 1920×1200 • 2 vCPU • 2 GB • 32 GB",
+            osCategory = "Android",
+            architecture = "x86_64",
+            ram = "2048 MB",
+            cpuCores = "2 cores",
+            cpuModel = "qemu64",
+            tcgCache = "128 MB",
+            multiThreadedTcg = true,
+            machineType = "pc",
+            diskInterface = "IDE",
+            displayAdapter = "Standard VGA",
+            soundCard = "Intel HDA",
+            networkAdapter = "Realtek RTL8139",
+            usbController = "UHCI",
+            pointerMode = "Tablet",
+            disableHpet = true,
+            virtioIoThread = false,
+            bigCorePinning = true,
+            performancePreset = "Compatibility",
+            displayResolution = "1920x1200",
+            diskSizeGb = 32,
+            androidImageId = "android_x86_64_9"
+        ),
+
+        // Bliss OS 16 is based on Android 13 and needs an x86_64-v2-capable guest CPU.
+        // TCG-on-ARM64 compatibility and graphics performance are experimental in ORVEXA.
+        RedBoxOsPreset(
+            id = "bliss13_pixel_style",
+            title = "Pixel-style Phone • Android 13",
+            subtitle = "Bliss OS 16.9.7 • Experimental • 1080×2400 • Haswell",
+            osCategory = "Android",
+            architecture = "x86_64",
+            ram = "2048 MB",
+            cpuCores = "2 cores",
+            cpuModel = "Haswell",
+            tcgCache = "128 MB",
+            multiThreadedTcg = true,
+            machineType = "pc",
+            diskInterface = "IDE",
+            displayAdapter = "Standard VGA",
+            soundCard = "Intel HDA",
+            networkAdapter = "Realtek RTL8139",
+            usbController = "UHCI",
+            pointerMode = "Tablet",
+            disableHpet = true,
+            virtioIoThread = false,
+            bigCorePinning = true,
+            performancePreset = "Compatibility",
+            displayResolution = "1080x2400",
+            diskSizeGb = 32,
+            androidImageId = "bliss_16_9_7"
+        ),
+        RedBoxOsPreset(
+            id = "bliss13_galaxy_style",
+            title = "Galaxy-style Phone • Android 13",
+            subtitle = "Bliss OS 16.9.7 • Experimental • 1080×2340 • Haswell",
+            osCategory = "Android",
+            architecture = "x86_64",
+            ram = "2048 MB",
+            cpuCores = "2 cores",
+            cpuModel = "Haswell",
+            tcgCache = "128 MB",
+            multiThreadedTcg = true,
+            machineType = "pc",
+            diskInterface = "IDE",
+            displayAdapter = "Standard VGA",
+            soundCard = "Intel HDA",
+            networkAdapter = "Realtek RTL8139",
+            usbController = "UHCI",
+            pointerMode = "Tablet",
+            disableHpet = true,
+            virtioIoThread = false,
+            bigCorePinning = true,
+            performancePreset = "Compatibility",
+            displayResolution = "1080x2340",
+            diskSizeGb = 32,
+            androidImageId = "bliss_16_9_7"
+        ),
+        RedBoxOsPreset(
+            id = "bliss13_tablet",
+            title = "Android Tablet • Android 13",
+            subtitle = "Bliss OS 16.9.7 • Experimental • 1600×1200 • Haswell",
+            osCategory = "Android",
+            architecture = "x86_64",
+            ram = "2048 MB",
+            cpuCores = "2 cores",
+            cpuModel = "Haswell",
+            tcgCache = "128 MB",
+            multiThreadedTcg = true,
+            machineType = "pc",
+            diskInterface = "IDE",
+            displayAdapter = "Standard VGA",
+            soundCard = "Intel HDA",
+            networkAdapter = "Realtek RTL8139",
+            usbController = "UHCI",
+            pointerMode = "Tablet",
+            disableHpet = true,
+            virtioIoThread = false,
+            bigCorePinning = true,
+            performancePreset = "Compatibility",
+            displayResolution = "1600x1200",
+            diskSizeGb = 32,
+            androidImageId = "bliss_16_9_7"
         ),
         RedBoxOsPreset(
             id = "dos_freedos",
@@ -248,6 +395,54 @@ object RedBoxOsPresetCatalog {
             performancePreset = "Compatibility"
         )
     )
+}
+
+/**
+ * Official bootable Android guest images that ORVEXA can download by itself.
+ * Checksums are pinned to the upstream download metadata; firmware is downloaded
+ * into app-private storage and is never copied into the APK or Git repository.
+ */
+data class AndroidGuestImageSpec(
+    val id: String,
+    val title: String,
+    val fileName: String,
+    val downloadUrl: String,
+    val sha256: String,
+    val minimumBytes: Long,
+    val estimatedBytes: Long,
+    val experimental: Boolean
+)
+
+object AndroidGuestImageCatalog {
+    private val images = listOf(
+        AndroidGuestImageSpec(
+            id = "android_x86_64_9",
+            title = "Android-x86 9.0-r2",
+            fileName = "android-x86_64-9.0-r2.iso",
+            downloadUrl = "https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download",
+            sha256 = "f7eb8fc56f29ad5432335dc054183acf086c539f3990f0b6e9ff58bd6df4604e",
+            minimumBytes = 900_000_000L,
+            estimatedBytes = 1_150_000_000L,
+            experimental = false
+        ),
+        AndroidGuestImageSpec(
+            id = "bliss_16_9_7",
+            title = "Bliss OS 16.9.7 (Android 13)",
+            fileName = "Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso",
+            downloadUrl = "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/FOSS/Generic/Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso/download",
+            sha256 = "735cb962ec6bd92b62eb82a812831a38d79a0dfdf12b7973d2d0f7ab001ba68e",
+            minimumBytes = 2_000_000_000L,
+            estimatedBytes = 2_600_000_000L,
+            experimental = true
+        )
+    )
+
+    val all: List<AndroidGuestImageSpec> = images.toList()
+
+    fun find(id: String): AndroidGuestImageSpec? = images.firstOrNull { it.id == id }
+
+    fun require(id: String): AndroidGuestImageSpec =
+        find(id) ?: throw IllegalArgumentException("Bộ cài Android chưa được tích hợp: $id")
 }
 
 data class SafeVmMemoryBudget(
