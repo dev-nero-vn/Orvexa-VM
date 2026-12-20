@@ -60,21 +60,21 @@ enum class RedBoxAiProvider(
 ) {
     OFFLINE(
         id = "offline",
-        displayName = "Built-in RedBox AI",
-        badge = "OFFLINE AI",
-        description = "Instant, free, works offline & inspects your VMs locally"
+        displayName = "Trợ lý ORVEXA tích hợp",
+        badge = "AI NGOẠI TUYẾN",
+        description = "Miễn phí, chạy ngoại tuyến và kiểm tra máy ảo ngay trên thiết bị"
     ),
     GEMINI(
         id = "gemini",
-        displayName = "Google Gemini API",
+        displayName = "API Google Gemini",
         badge = "GEMINI",
-        description = "Bring your own Gemini API key (Google AI Studio)"
+        description = "Kết nối bằng khóa API Gemini từ Google AI Studio"
     ),
     OPENAI_COMPAT(
         id = "openai",
-        displayName = "OpenAI-Compatible API",
+        displayName = "API tương thích OpenAI",
         badge = "CLOUD AI",
-        description = "Works with OpenAI, Groq, OpenRouter, DeepSeek, or Ollama"
+        description = "Hỗ trợ OpenAI, Groq, OpenRouter, DeepSeek hoặc Ollama"
     );
 
     companion object {
@@ -161,7 +161,7 @@ object RedBoxAiEngine {
         focusedVM: VMModel?,
         deviceSummary: String
     ): String = buildString {
-        appendLine("You are RedBox AI Assistant v2 inside RedBox PC Emulator v1.5.0 for Android (QEMU 11.1.1 x86/x86_64 with RGE v2.2 Adaptive Idle-Throttle NEON graphics engine).")
+        appendLine("Bạn là Trợ lý AI ORVEXA v2 tích hợp trong ứng dụng ORVEXA trên Android, sử dụng QEMU 11.1.1 để chạy máy ảo x86/x86_64.")
         appendLine("Help the user configure virtual machines, boost QEMU TCG performance, install VirtIO drivers, troubleshoot boot/BSOD/crash/network/audio/input issues, and use RedBox v1.5.0 features concisely and accurately.")
         appendLine("Key RedBox v1.5.0 features: RGE v2.2 Adaptive Idle-Throttle + Thermal Auto-Pacing, Custom EDID Display Resolution & VRAM (16/32/64 MB), VMware SVGA-II & QXL VGA, Playback-Only Intel HDA (hda-output) & VirtIO Sound, Turbo (No-Flush) Disk Cache, ISO-Only LiveCD Boot, BIOS Boot Menu, VirtIO Memory Balloon, Virtual USB Flash Drive, Retro CRT Scanlines / Amber / Green Display Filter, Quick & Custom Keyboard Macros, Upgraded FPS Sparkline + Device Temp + Uptime HUD, Marketplace 2.0 (1-tap Mount, 1-tap LiveCD VM, built-in ZIP ISO extractor, TinyCorePure64, SliTaz Core64, ReactOS 0.4.15 LiveCD), Device Readiness Lab, VM Notes & Favorites, Full .redbox-backup.json Backup & Restore, Direct Touch, SLIRP Port Forwarding, Two-Way Shared Folder.")
         if (deviceSummary.isNotBlank()) {
@@ -419,7 +419,41 @@ object RedBoxAiEngine {
         if (!wantsCreate) return null
 
         return when {
-            containsAny(lower, "reactos") -> RedBoxAiVmBlueprint(
+            containsAny(lower, "android", "máy ảo android", "điện thoại android") -> RedBoxAiVmBlueprint(
+                title = "Android-x86 9",
+                summary = "Android 9 • x86_64 • RAM 1536 MB • 2 lõi CPU • ổ đĩa 16 GB • tự tải và xác minh bộ cài",
+                vm = VMModel(
+                    name = "ORVEXA Android 9",
+                    architecture = "x86_64",
+                    ram = "1536 MB",
+                    cpuCores = "2 cores",
+                    cpuModel = "qemu64",
+                    machineType = "pc",
+                    diskInterface = "IDE",
+                    displayAdapter = "Standard VGA",
+                    displayResolution = "Auto",
+                    diskCapacityGb = 16,
+                    vramMb = 32,
+                    graphicsEngine = "RGE",
+                    soundCard = "Intel HDA",
+                    networkAdapter = "Realtek RTL8139",
+                    usbController = "UHCI",
+                    pointerMode = "Tablet",
+                    bootPriority = "CD/DVD ISO First",
+                    diskImage = "",
+                    diskImageName = "",
+                    isoImage = "",
+                    isoImageName = "",
+                    multiThreadedTcg = true,
+                    tcgCache = "128 MB",
+                    disableHpet = true,
+                    virtioIoThread = false,
+                    bigCorePinning = true,
+                    notes = "Cấu hình Android-x86 9. ORVEXA sẽ tự tải bộ cài và xác minh SHA-256 trước khi khởi động."
+                )
+            )
+
+containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
                 title = "ReactOS 0.4.15 PC",
                 summary = "x86 • 1024 MB • 1 Core • PC • IDE • Standard VGA 1024x768 • AC97 • RTL8139 • UHCI",
                 vm = VMModel(
