@@ -62,7 +62,7 @@ object RedBoxOsPresetCatalog {
             virtioIoThread = false,
             bigCorePinning = true,
             performancePreset = "Turbo"
-        ),,
+        ),
         RedBoxOsPreset(
  id = "win10_turbo",
  title = "Windows 10 (Turbo)",
