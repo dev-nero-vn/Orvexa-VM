@@ -434,6 +434,7 @@ fun CreateVMScreen(
     val scrollState = rememberScrollState()
     var createStep by remember { mutableStateOf(0) }
     var selectedOs by remember { mutableStateOf("Android") }
+    var selectedLinuxImageId by remember { mutableStateOf(GuestOsImageCatalog.alpineVirtual.id) }
     var storageBusyMessage by remember { mutableStateOf<String?>(null) }
     var creationProgressPercent by remember { mutableStateOf<Int?>(null) }
     var showIosInfoDialog by remember { mutableStateOf(false) }
@@ -1291,15 +1292,16 @@ fun CreateVMScreen(
                                             }
                                         }
                                     } else if (selectedOs.equals("Linux", ignoreCase = true) && isoImage.isBlank()) {
+                                        val linuxImage = GuestOsImageCatalog.require(selectedLinuxImageId)
                                         creationProgressPercent = 0
-                                        storageBusyMessage = "Đang chuẩn bị tải Alpine Linux: 0%"
+                                        storageBusyMessage = "Đang chuẩn bị tải ${linuxImage.title}: 0%"
                                         ioScope.launch {
                                             val isoResult: Pair<File?, String?> = withContext(Dispatchers.IO) {
                                                 try {
                                                     Pair(
-                                                        ensureGuestOsIso(context, GuestOsImageCatalog.alpineVirtual) { progress ->
+                                                        ensureGuestOsIso(context, linuxImage) { progress ->
                                                             creationProgressPercent = (progress * 80) / 100
-                                                            storageBusyMessage = "Đang tải Alpine Linux 3.25.1: $progress%"
+                                                            storageBusyMessage = "Đang tải ${linuxImage.title}: $progress%"
                                                         },
                                                         null
                                                     )
@@ -1313,18 +1315,18 @@ fun CreateVMScreen(
                                                 creationProgressPercent = null
                                                 Toast.makeText(
                                                     context,
-                                                    "Không thể tải bộ cài Alpine Linux: " + isoResult.second,
+                                                    "Không thể tải ${linuxImage.title}: " + isoResult.second,
                                                     Toast.LENGTH_LONG
                                                 ).show()
                                             } else {
                                                 isoImage = downloadedIso.absolutePath
                                                 isoImageName = downloadedIso.name
                                                 creationProgressPercent = 85
-                                                storageBusyMessage = "ISO Alpine đã xác minh • 85% • Đang tạo ổ đĩa ảo..."
+                                                storageBusyMessage = "ISO đã xác minh • 85% • Đang tạo ổ đĩa ảo..."
                                                 bootPriority = "CD/DVD ISO First"
                                                 Toast.makeText(
                                                     context,
-                                                    "Alpine Linux ISO đã xác minh SHA-256. Đang chuẩn bị máy ảo...",
+                                                    "${linuxImage.title} đã xác minh SHA-256. Đang chuẩn bị máy ảo...",
                                                     Toast.LENGTH_SHORT
                                                 ).show()
                                                 prepareDiskAndCreateVm()
@@ -1739,18 +1741,48 @@ fun CreateVMScreen(
                     Text("Chưa có bộ cài Android tương thích được ORVEXA xác minh. App sẽ không tạo máy rỗng.", modifier = Modifier.padding(14.dp), color = RedBoxTextPrimary, fontSize = 11.sp, lineHeight = 17.sp)
                 }
             } else if (selectedOs.equals("Linux", ignoreCase = true)) {
+                val selectedLinuxImage = GuestOsImageCatalog.require(selectedLinuxImageId)
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
                     color = Color(0xFF1D6A4B).copy(alpha = if (RedBoxIsDark) 0.18f else 0.08f),
                     border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF3AA879).copy(alpha = 0.75f))
                 ) {
-                    Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("BỘ CÀI LINUX TỰ ĐỘNG", color = Color(0xFF3AA879), fontSize = 10.sp, fontWeight = FontWeight.Black)
-                        Text("Alpine Linux Virtual 3.25.1 • x86_64 • khoảng 68 MB", color = RedBoxTextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("CHỌN BỘ CÀI LINUX • x86_64", color = Color(0xFF3AA879), fontSize = 10.sp, fontWeight = FontWeight.Black)
+                        GuestOsImageCatalog.all.forEach { image ->
+                            FilterChip(
+                                selected = selectedLinuxImageId == image.id,
+                                onClick = {
+                                    selectedLinuxImageId = image.id
+                                    isoImage = ""
+                                    isoImageName = ""
+                                    bootPriority = "CD/DVD ISO First"
+                                },
+                                label = {
+                                    Text(
+                                        image.title,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        fontSize = 10.sp
+                                    )
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        Text(
+                            selectedLinuxImage.title + " • ước tính " +
+                                if (selectedLinuxImage.expectedBytes >= 1_000_000_000L)
+                                    String.format(java.util.Locale.ROOT, "%.1f GB", selectedLinuxImage.expectedBytes / 1_000_000_000.0)
+                                else
+                                    (selectedLinuxImage.expectedBytes / 1_000_000L).toString() + " MB",
+                            color = RedBoxTextPrimary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                         Text(
                             if (isoImage.isBlank())
-                                "ORVEXA tự tải ISO từ máy chủ chính thức Alpine, tiếp tục tải khi bị ngắt và xác minh SHA-256 trước khi tạo máy."
+                                "ORVEXA tải ISO từ máy chủ chính thức, giữ phần tải dở để tiếp tục và xác minh SHA-256 trước khi tạo máy."
                             else
                                 "Đã chọn bộ cài: $isoImageName",
                             color = secondaryText,
@@ -1758,7 +1790,7 @@ fun CreateVMScreen(
                             lineHeight = 16.sp
                         )
                         Text(
-                            "Bản Virtual nhẹ dành cho máy ảo, khởi động vào môi trường console (dòng lệnh); chưa kèm desktop đồ họa.",
+                            selectedLinuxImage.description,
                             color = secondaryText,
                             fontSize = 10.sp,
                             lineHeight = 15.sp
