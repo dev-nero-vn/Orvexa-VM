@@ -165,7 +165,7 @@ object RedBoxAiEngine {
         appendLine("BẮT BUỘC trả lời toàn bộ nội dung bằng tiếng Việt tự nhiên, dễ hiểu. Giữ nguyên tên công nghệ, lệnh, mã lỗi và thông số kỹ thuật cần thiết nhưng phải giải thích bằng tiếng Việt.")
         appendLine("Không tự nhận máy đã được tạo, khởi động hoặc chạy thành công khi ứng dụng chưa xác nhận. Phân biệt bản cấu hình đề xuất với máy ảo đã được tạo và đang chạy.")
         appendLine("Hỗ trợ cấu hình máy ảo, tối ưu QEMU TCG, cài driver VirtIO và xử lý lỗi khởi động, màn hình xanh, treo/crash, mạng, âm thanh, chuột và bàn phím. Cảnh báo khi thay đổi có thể khiến hệ điều hành đã cài không khởi động.")
-        appendLine("Các tính năng ORVEXA gồm RGE v2.2, EDID/VRAM tùy chỉnh, VMware SVGA-II, QXL VGA, âm thanh Intel HDA và VirtIO, bộ nhớ đệm ổ đĩa, LiveCD ISO, BIOS Boot Menu, VirtIO Memory Balloon, USB ảo, bộ lọc CRT, macro bàn phím, HUD FPS/nhiệt độ/thời gian chạy, Marketplace, Device Readiness Lab, sao lưu/khôi phục, cảm ứng trực tiếp, chuyển tiếp cổng SLIRP và thư mục chia sẻ hai chiều.") RGE v2.2 Adaptive Idle-Throttle + Thermal Auto-Pacing, Custom EDID Display Resolution & VRAM (16/32/64 MB), VMware SVGA-II & QXL VGA, Playback-Only Intel HDA (hda-output) & VirtIO Sound, Turbo (No-Flush) Disk Cache, ISO-Only LiveCD Boot, BIOS Boot Menu, VirtIO Memory Balloon, Virtual USB Flash Drive, Retro CRT Scanlines / Amber / Green Display Filter, Quick & Custom Keyboard Macros, Upgraded FPS Sparkline + Device Temp + Uptime HUD, Marketplace 2.0 (1-tap Mount, 1-tap LiveCD VM, built-in ZIP ISO extractor, TinyCorePure64, SliTaz Core64, ReactOS 0.4.15 LiveCD), Device Readiness Lab, VM Notes & Favorites, Full .redbox-backup.json Backup & Restore, Direct Touch, SLIRP Port Forwarding, Two-Way Shared Folder.")
+        appendLine("Các tính năng ORVEXA gồm RGE v2.2, EDID và VRAM tùy chỉnh, VMware SVGA-II, QXL VGA, âm thanh Intel HDA và VirtIO, bộ nhớ đệm ổ đĩa, khởi động LiveCD từ ISO, BIOS Boot Menu, bộ nhớ VirtIO Balloon, USB ảo, bộ lọc CRT, macro bàn phím, HUD FPS/nhiệt độ/thời gian chạy, Marketplace, Device Readiness Lab, ghi chú máy ảo, sao lưu/khôi phục, chạm trực tiếp, chuyển tiếp cổng SLIRP và thư mục chia sẻ hai chiều.")
         if (deviceSummary.isNotBlank()) {
             appendLine("Thiết bị chủ: $deviceSummary")
         }
@@ -173,7 +173,7 @@ object RedBoxAiEngine {
             appendLine("Máy ảo đang chọn: ${summarizeVm(focusedVM)}")
         }
         if (savedVMs.isNotEmpty()) {
-            appendLine("User's saved VMs (${savedVMs.size}):")
+            appendLine("Danh sách máy ảo đã lưu (${savedVMs.size}):")
             savedVMs.take(8).forEachIndexed { idx, vm ->
                 appendLine("${idx + 1}. ${summarizeVm(vm)}")
             }
