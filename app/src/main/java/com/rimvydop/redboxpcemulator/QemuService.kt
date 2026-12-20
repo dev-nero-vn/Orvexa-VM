@@ -1,6 +1,10 @@
 package com.rimvydop.redboxpcemulator
 
 import android.app.ActivityManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.pm.ServiceInfo
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -17,6 +21,7 @@ import android.os.Messenger
 import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import android.util.Log
+import androidx.core.app.NotificationCompat
 import android.view.Surface
 import android.graphics.PixelFormat
 import com.rimvydop.redboxpcemulator.rge.RedBoxGfx
@@ -44,6 +49,61 @@ class QemuService : Service() {
 
     private val qemuProcessActive =
         AtomicBoolean(false)
+
+    private val sessionPreferences by lazy {
+        getSharedPreferences("orvexa_qemu_session", Context.MODE_PRIVATE)
+    }
+
+    private fun showRunningNotification(vmName: String = "Máy ảo") {
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                "orvexa_vm_runtime",
+                "Phiên máy ảo ORVEXA",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Thông báo khi máy ảo tiếp tục chạy nền"
+                setShowBadge(false)
+            }
+            manager.createNotificationChannel(channel)
+        }
+        val launchIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            this, 42, launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(this, "orvexa_vm_runtime")
+            .setSmallIcon(R.mipmap.redbox)
+            .setContentTitle("ORVEXA • Máy ảo đang chạy")
+            .setContentText("$vmName vẫn đang chạy khi bạn rời ứng dụng")
+            .setContentIntent(pendingIntent)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(4201, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(4201, notification)
+        }
+    }
+
+    private fun endForegroundSession() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+            } else {
+                @Suppress("DEPRECATION")
+                stopForeground(true)
+            }
+        } catch (error: Throwable) {
+            Log.w(TAG, "Could not remove VM foreground notification", error)
+        }
+        stopSelf()
+    }
 
     @Volatile
     private var currentGraphicsEngine: String = "RGE"
@@ -160,6 +220,23 @@ class QemuService : Service() {
             override fun handleMessage(message: Message) {
                 when (message.what) {
 
+                    QemuIpc.MSG_QUERY_STATUS -> {
+                        if (qemuProcessActive.get()) {
+                            val response = Message.obtain(null, QemuIpc.MSG_VM_RUNNING).apply {
+                                data = Bundle().apply {
+                                    putString(QemuIpc.KEY_STATUS, "Đang chạy")
+                                    putInt(QemuIpc.KEY_VM_INDEX, sessionPreferences.getInt("vm_index", -1))
+                                    putString(QemuIpc.KEY_VM_NAME, sessionPreferences.getString("vm_name", "Máy ảo"))
+                                }
+                            }
+                            try { message.replyTo?.send(response) } catch (error: Throwable) {
+                                Log.w(TAG, "Could not return active VM status", error)
+                            }
+                        } else {
+                            sendStatus(message.replyTo, QemuIpc.MSG_VM_STOPPED, "Không có máy ảo đang chạy")
+                        }
+                    }
+
                     QemuIpc.MSG_START_VM -> {
                         Log.d(
                             TAG,
@@ -175,10 +252,21 @@ class QemuService : Service() {
                             return
                         }
 
+                        val data = Bundle(message.data)
+                        val vmName = data.getString(QemuIpc.KEY_VM_NAME, "Máy ảo") ?: "Máy ảo"
+                        sessionPreferences.edit()
+                            .putBoolean("active", true)
+                            .putInt("vm_index", data.getInt(QemuIpc.KEY_VM_INDEX, -1))
+                            .putString("vm_name", vmName)
+                            .apply()
+                        showRunningNotification(vmName)
+
                         val loadState = RedBoxNativeLoader.ensureServiceLibrariesLoaded()
                         nativeLoadState = loadState
                         if (!loadState.isCoreReady || !loadState.isQemuReady) {
                             qemuProcessActive.set(false)
+                            sessionPreferences.edit().clear().apply()
+                            endForegroundSession()
                             val failureMsg = "Native library initialization failed (${loadState.failedLibrary ?: "unknown"}): ${loadState.userFacingReason()}"
                             Log.e(TAG, loadState.diagnosticSummary())
                             sendStatus(
@@ -188,9 +276,6 @@ class QemuService : Service() {
                             )
                             return
                         }
-
-                        val data =
-                            Bundle(message.data)
 
                         currentGraphicsEngine =
                             data.getString("graphics_engine", "RGE") ?: "RGE"
@@ -649,6 +734,8 @@ class QemuService : Service() {
                                 )
                             } finally {
                                 qemuProcessActive.set(false)
+                                sessionPreferences.edit().clear().apply()
+                                Handler(Looper.getMainLooper()).post { endForegroundSession() }
 
                                 Log.d(
                                     TAG,
@@ -977,6 +1064,13 @@ class QemuService : Service() {
             TAG,
             "QemuService created. PID=${android.os.Process.myPid()}"
         )
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val vmName = intent?.getStringExtra(QemuIpc.KEY_VM_NAME) ?: "Máy ảo ORVEXA"
+        showRunningNotification(vmName)
+        Log.i(TAG, "QEMU foreground session enabled; UI may leave while the VM keeps running")
+        return START_NOT_STICKY
     }
 
     override fun onBind(intent: Intent?): IBinder {
