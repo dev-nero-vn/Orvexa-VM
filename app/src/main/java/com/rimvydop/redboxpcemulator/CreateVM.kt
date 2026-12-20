@@ -516,6 +516,9 @@ fun CreateVMScreen(
         }
         selectedPresetId = preset.id
         selectedOs = preset.osCategory
+        // Never carry an ISO from a different OS preset into the next VM.
+        isoImage = ""
+        isoImageName = ""
         if (preset.osCategory.equals("Linux", ignoreCase = true)) {
             val presetName = preset.title.lowercase(java.util.Locale.ROOT)
             selectedLinuxImageId = when {
@@ -523,8 +526,6 @@ fun CreateVMScreen(
                 "debian" in presetName -> GuestOsImageCatalog.debian13Netinst.id
                 else -> GuestOsImageCatalog.alpineVirtual.id
             }
-            isoImage = ""
-            isoImageName = ""
         }
         vmName = "ORVEXA " + preset.title.substringBefore(" (")
         architecture = preset.architecture
