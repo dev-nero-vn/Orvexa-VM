@@ -25,50 +25,35 @@ internal data class OrvexaUpdateInfo(
 )
 
 internal object OrvexaUpdateManager {
-    private const val RELEASE_API =
-        "https://api.github.com/repos/dev-nero-vn/Orvexa-VM/releases/latest"
+    private const val UPDATE_MANIFEST_URL =
+        "https://github.com/dev-nero-vn/Orvexa-VM/releases/latest/download/orvexa-update.json"
+    private const val APK_DOWNLOAD_BASE =
+        "https://github.com/dev-nero-vn/Orvexa-VM/releases/latest/download/"
+
     private const val USER_AGENT = "ORVEXA-VM-UpdateClient"
 
     /** Returns a mandatory update only when a published release requires this install to upgrade. */
     fun checkForRequiredUpdate(context: Context): OrvexaUpdateInfo? {
-        val release = getJson(RELEASE_API)
-        if (release.optBoolean("draft", false) || release.optBoolean("prerelease", false)) {
-            return null
-        }
-
-        val assets = release.optJSONArray("assets") ?: return null
-        var manifestUrl: String? = null
-        for (index in 0 until assets.length()) {
-            val asset = assets.optJSONObject(index) ?: continue
-            if (asset.optString("name") == "orvexa-update.json") {
-                manifestUrl = asset.optString("browser_download_url").takeIf { it.startsWith("https://") }
-                break
-            }
-        }
-        val updateUrl = manifestUrl ?: return null
-        val metadata = getJson(updateUrl)
-
+        // A fixed latest-release asset avoids GitHub API rate limits for app launches.
+        val metadata = getJson(UPDATE_MANIFEST_URL)
         val versionName = metadata.optString("versionName").trim()
         val versionCode = metadata.optInt("versionCode", 0)
         val minimumSupported = metadata.optInt("minimumSupportedVersionCode", versionCode)
         val apkFileName = metadata.optString("apkFileName").trim()
         val sha256 = metadata.optString("sha256").trim().lowercase()
-        val releaseNotes = release.optString("body").take(6000)
-        val releasePage = release.optString("html_url")
+        val releaseNotes = metadata.optString("releaseNotes").take(6000)
+        val releasePage = metadata.optString(
+            "releaseUrl",
+            "https://github.com/dev-nero-vn/Orvexa-VM/releases/latest"
+        )
 
         if (versionName.isBlank() || versionCode <= 0 || minimumSupported <= 0 ||
-            apkFileName.isBlank() || !apkFileName.endsWith(".apk", ignoreCase = true) ||
+            minimumSupported > versionCode ||
+            apkFileName.isBlank() || !apkFileName.matches(Regex("ORVEXA-[A-Za-z0-9._-]+\\.apk")) ||
             !sha256.matches(Regex("[a-f0-9]{64}"))
         ) {
             throw IOException("Thông tin bản phát hành ORVEXA không đầy đủ hoặc không hợp lệ.")
         }
-
-        val apkUrl = (0 until assets.length()).asSequence()
-            .mapNotNull { assets.optJSONObject(it) }
-            .firstOrNull { it.optString("name") == apkFileName }
-            ?.optString("browser_download_url")
-            ?.takeIf { it.startsWith("https://") }
-            ?: throw IOException("Bản phát hành mới không có APK đúng tên: $apkFileName")
 
         val currentVersionCode = currentVersionCode(context)
         if (currentVersionCode >= minimumSupported && currentVersionCode >= versionCode) {
@@ -80,7 +65,7 @@ internal object OrvexaUpdateManager {
             versionCode = versionCode,
             minimumSupportedVersionCode = minimumSupported,
             apkFileName = apkFileName,
-            apkUrl = apkUrl,
+            apkUrl = APK_DOWNLOAD_BASE + apkFileName,
             sha256 = sha256,
             releaseNotes = releaseNotes,
             releasePage = releasePage
