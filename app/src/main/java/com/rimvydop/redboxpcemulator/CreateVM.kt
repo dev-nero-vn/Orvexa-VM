@@ -1577,7 +1577,7 @@ fun CreateVMScreen(
                     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                if (isExperimentalAndroid) Icons.Filled.Warning else Icons.Filled.CheckCircle,
+                                if (isExperimentalAndroid) Icons.Filled.Info else Icons.Filled.CheckCircle,
                                 contentDescription = null,
                                 tint = if (isExperimentalAndroid) Color(0xFFDA9A36) else Color(0xFF3AA879),
                                 modifier = Modifier.size(17.dp)
@@ -1615,7 +1615,6 @@ fun CreateVMScreen(
                 ) {
                     Text("Chưa có bộ cài Android tương thích được ORVEXA xác minh. App sẽ không tạo máy rỗng.", modifier = Modifier.padding(14.dp), color = RedBoxTextPrimary, fontSize = 11.sp, lineHeight = 17.sp)
                 }
-            }
             } else if ((selectedOs.equals("Windows", ignoreCase = true) || selectedOs.equals("Linux", ignoreCase = true)) && isoImage.isBlank()) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
