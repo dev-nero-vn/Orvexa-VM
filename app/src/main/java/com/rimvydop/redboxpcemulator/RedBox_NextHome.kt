@@ -108,7 +108,7 @@ fun RedBoxNextHome(
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "REDBOX",
+                        text = "ORVEXA",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 2.5.sp,
@@ -116,7 +116,7 @@ fun RedBoxNextHome(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "PC",
+                        text = "MÁY TÍNH",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 2.5.sp,
@@ -139,7 +139,7 @@ fun RedBoxNextHome(
                     }
                 }
                 Text(
-                    text = "QEMU 11.1.1 • RGE v2.2 TURBO ENGINE",
+                    text = "QEMU 11.1.1 • BỘ MÁY RGE v2.2",
                     fontSize = 9.sp,
                     color = RedBoxTextSecondary,
                     letterSpacing = 1.2.sp,
@@ -192,7 +192,7 @@ fun RedBoxNextHome(
         ) {
             Column {
                 Text(
-                    text = "CONSOLE WORKSPACE",
+                    text = "KHÔNG GIAN ĐIỀU KHIỂN",
                     color = RedBoxCrimson,
                     fontSize = 11.sp,
                     letterSpacing = 2.8.sp,
@@ -200,14 +200,14 @@ fun RedBoxNextHome(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "High Performance PC Emulation.",
+                    text = "Mô phỏng máy tính hiệu năng cao.",
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Black,
                     letterSpacing = (-0.5).sp,
                     color = RedBoxTextPrimary
                 )
                 Text(
-                    text = "Native x86_64 virtualization powered by QEMU JIT.",
+                    text = "Ảo hóa x86_64 bằng bộ máy QEMU JIT.",
                     fontSize = 13.sp,
                     color = RedBoxTextSecondary
                 )
@@ -277,14 +277,14 @@ fun RedBoxNextHome(
 
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = "ACTIVE PROFILE",
+                                text = "HỒ SƠ ĐANG DÙNG",
                                 fontSize = 9.sp,
                                 letterSpacing = 2.sp,
                                 color = RedBoxTextSecondary,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = createdVM?.architecture ?: "x86_64 Emulated PC",
+                                text = createdVM?.architecture ?: "x86_64 Emulated MÁY TÍNH",
                                 fontSize = 11.sp,
                                 color = RedBoxCyan,
                                 fontWeight = FontWeight.SemiBold
@@ -395,7 +395,7 @@ fun RedBoxNextHome(
         // 4. HARDWARE TELEMETRY CARDS (3-COLUMN SPEC TILES)
         // ====================================================================
         Text(
-            text = "HARDWARE & PERFORMANCE",
+            text = "PHẦN CỨNG VÀ HIỆU NĂNG",
             fontSize = 12.sp,
             fontWeight = FontWeight.Black,
             letterSpacing = 1.8.sp,
@@ -473,7 +473,7 @@ fun RedBoxNextHome(
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "DEVICE READINESS",
+                                text = "MỨC SẴN SÀNG THIẾT BỊ",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Black,
                                 letterSpacing = 1.2.sp,
@@ -524,7 +524,7 @@ fun RedBoxNextHome(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "COMMAND CENTER",
+                text = "TRUNG TÂM ĐIỀU KHIỂN",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Black,
                 letterSpacing = 1.8.sp,
@@ -532,7 +532,7 @@ fun RedBoxNextHome(
                 modifier = Modifier.weight(1f)
             )
             Text(
-                text = "ALL MACHINES →",
+                text = "TẤT CẢ MÁY ẢO →",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = RedBoxCrimson,
@@ -548,7 +548,7 @@ fun RedBoxNextHome(
         ) {
             ActionTile(
                 title = "New Machine",
-                subtitle = "Configure virtual PC",
+                subtitle = "Configure virtual MÁY TÍNH",
                 icon = Icons.Filled.Add,
                 accent = RedBoxCrimson,
                 modifier = Modifier.weight(1f),
@@ -625,7 +625,7 @@ fun RedBoxNextHome(
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "CORE ENGINE TERMINAL",
+                            text = "BẢNG ĐIỀU KHIỂN BỘ MÁY",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 1.5.sp,
