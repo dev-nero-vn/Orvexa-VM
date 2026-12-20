@@ -125,7 +125,7 @@ internal object OrvexaUpdateManager {
                 connection.inputStream.buffered(256 * 1024).use { input ->
                     java.io.FileOutputStream(partial, append).buffered(256 * 1024).use { output ->
                         val buffer = ByteArray(256 * 1024)
-                        var downloaded = offset
+                        var downloaded = if (append) offset else 0L
                         while (true) {
                             val read = input.read(buffer)
                             if (read < 0) break
@@ -198,7 +198,7 @@ internal object OrvexaUpdateManager {
 
     private fun currentVersionCode(context: Context): Int {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             info.longVersionCode.toInt()
         } else {
             @Suppress("DEPRECATION")
