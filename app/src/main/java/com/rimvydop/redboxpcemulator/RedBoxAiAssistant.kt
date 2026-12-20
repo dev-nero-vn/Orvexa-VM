@@ -825,231 +825,188 @@ containsAny(lower, "reactos", "react os") -> RedBoxAiVmBlueprint(
         focusedVM: VMModel? = null,
         deviceSummary: String = ""
     ): String {
-        val q = prompt.trim()
-        val lower = q.lowercase(Locale.US)
-
-        // Check if user mentioned a specific saved VM by name
+        val lower = prompt.trim().lowercase(Locale.US)
         val namedVm = savedVMs.firstOrNull { vm ->
             vm.name.length >= 3 && lower.contains(vm.name.lowercase(Locale.US))
         }
         val targetVm = namedVm ?: focusedVM ?: savedVMs.firstOrNull()
 
         return when {
-            // 1. VM Audit / Inspect / Optimize my VM
-            containsAny(lower, "audit", "analy", "check my vm", "my vm", "my config", "diagnose", "review my", "inspect") -> {
-                if (targetVm != null) {
-                    auditVm(targetVm)
-                } else {
-                    "You haven't created any VMs yet!\n\nSay \"Build a Windows XP VM\" or \"Build a Linux VM\" right here for 1-tap creation, or tap 'New Machine' on Home -> pick an OS Quick-Setup Template!"
-                }
+            containsAny(lower, "kiểm tra", "phân tích", "tối ưu", "xem cấu hình", "audit", "inspect", "auto-optimize", "auto optim") -> {
+                if (targetVm != null) auditVm(targetVm)
+                else "Bạn chưa có máy ảo nào. Hãy nhập “Tạo máy ảo Android” hoặc mở mục “Tạo máy” để chọn hệ điều hành và bộ cài."
             }
 
-            // 2. VirtIO Drivers guide
-            containsAny(lower, "virtio", "driver", "viostor", "vioscsi", "netkvm") -> {
-                """
-                VirtIO Drivers Installation Guide (RedBox v1.5.0):
-                1. Open the Market tab -> Drivers -> download "VirtIO-Win Stable Drivers ISO" (Windows 10/11) or "VirtIO-Win Legacy ISO" (Windows XP/7).
-                   Tip: For an already-installed Windows VM, the lightweight ~28 MB "VirtIO Guest Tools (64-bit)" MSI can be copied straight to your Shared Folder!
-                2. In Marketplace 2.0, tap "Mount on VM..." right inside the item card to attach it as Driver ISO (CD-ROM 2) in 1 tap!
-                3. Inside Windows Setup ("Load Driver") or Device Manager, browse the VirtIO CD drive:
-                   • Storage (VirtIO SCSI): vioscsi\<winver>\amd64
-                   • Storage (VirtIO Block): viostor\<winver>\amd64
-                   • Network: NetKVM\<winver>\amd64
-                   • Display: viogpu\<winver>\amd64
-                   • Sound (new in v1.5.0!): viosnd\<winver>\amd64
-                4. Once installed, switch your VM to VirtIO SCSI + VirtIO Network + VirtIO Sound for maximum speed!
-                """.trimIndent()
-            }
+            containsAny(lower, "virtio", "driver", "trình điều khiển", "cài driver", "viostor", "vioscsi", "netkvm") -> """
+                HƯỚNG DẪN CÀI TRÌNH ĐIỀU KHIỂN VIRTIO
 
-            // 3. Windows 10 / 11 guide
+                1. Mở Chợ ứng dụng → Trình điều khiển và tải bộ ISO VirtIO phù hợp với phiên bản Windows.
+                2. Gắn ISO đó vào máy ảo bằng chức năng gắn ISO trình điều khiển.
+                3. Trong Windows Setup, chọn “Load Driver”; hoặc mở Device Manager sau khi cài Windows.
+                4. Chọn đúng thư mục trong ổ CD VirtIO:
+                   • Ổ đĩa SCSI: vioscsi / <winver> / amd64
+                   • Ổ đĩa Block: viostor / <winver> / amd64
+                   • Mạng: NetKVM / <winver> / amd64
+                   • Hiển thị: viogpu / <winver> / amd64
+                   • Âm thanh: viosnd / <winver> / amd64
+                5. Chỉ chuyển sang VirtIO sau khi đã cài đúng trình điều khiển. Không đổi bộ điều khiển ổ đĩa của Windows đang cài nếu chưa có driver tương ứng vì có thể gây lỗi 0x7B.
+            """.trimIndent()
+
             containsAny(lower, "windows 11", "win 11", "win11", "windows 10", "win 10", "win10") -> {
                 val auditNote = if (targetVm != null && ("10" in targetVm.name || "11" in targetVm.name)) {
                     "\n\n---\n" + auditVm(targetVm)
                 } else ""
                 """
-                Best Settings for Windows 10 / 11 (RedBox v1.5.0):
-                • Architecture: x86_64 • Machine Type: Q35
-                • RAM: 4096 MB (check Device Readiness Lab for your device's safe max!)
-                • CPU: 4 Cores • Model: Haswell • MTTCG: ON • TCG Cache: 256 MB (zero-OOM sweet spot)
-                • Disk Bus: AHCI • Disk Cache: "Turbo (No-Flush)" during setup for 2x–4x faster installs!
-                • USB Controller: XHCI (USB 3.0) • Pointer: Tablet (Direct Touch)
-                • Display: Standard VGA • Resolution: 1280x720 • VRAM: 32 MB • Graphics Engine: RGE v2.2 (3D Accel OFF)
-                • Network: Intel E1000E (built-in) or VirtIO Network
-                • Audio: Intel HDA (playback-only hda-output in v1.5.0) or "None (Max Speed)"
-                • Stability: Keep Disable HPET = OFF on multi-core Windows.$auditNote
-                """.trimIndent()
+                CẤU HÌNH GỢI Ý CHO WINDOWS 10 / 11
+
+                • Kiến trúc: x86_64 • Loại máy: Q35
+                • RAM: bắt đầu từ 2048–3072 MB; kiểm tra Device Readiness Lab trước khi tăng.
+                • CPU: 2–4 lõi • Haswell • MTTCG bật • TCG Cache khoảng 256 MB nếu thiết bị đủ RAM.
+                • Ổ đĩa: AHCI cho bản cài mới. Không đổi IDE/AHCI/VirtIO sau khi cài nếu chưa có driver.
+                • USB: XHCI • Điều khiển con trỏ: Chuột/Trackpad; có thể dùng chuột và bàn phím vật lý.
+                • Hiển thị: Standard VGA • 1280x720 • VRAM 32 MB • RGE; tắt tăng tốc 3D nếu gặp màn hình đen.
+                • Mạng: Intel E1000E hoặc VirtIO Network sau khi cài driver.
+                • Âm thanh: Intel HDA hoặc None nếu cần giảm tải.
+                • Kiểm tra khả năng của điện thoại trước khi cấp nhiều RAM/lõi CPU.
+                """.trimIndent() + auditNote
             }
 
-            // 4. Windows 7 guide
-            containsAny(lower, "windows 7", "win 7", "win7") -> {
+            containsAny(lower, "windows 7", "win 7", "win7") -> """
+                CẤU HÌNH GỢI Ý CHO WINDOWS 7 SP1
+
+                • Kiến trúc: x86_64 hoặc x86 tùy file ISO.
+                • RAM: khoảng 2048 MB • CPU: 2–4 lõi • SandyBridge • TCG Cache 256 MB.
+                • Loại máy: PC (i440FX) • Ổ đĩa: AHCI cho bản cài mới.
+                • USB: UHCI vì Windows 7 SP1 thường không có sẵn driver XHCI.
+                • Hiển thị: Standard VGA • 1280x720 • VRAM 32 MB.
+                • Mạng: Intel E1000 • Âm thanh: Intel HDA.
+                • Muốn dùng VirtIO, hãy cài driver tương ứng trước khi đổi thiết bị.
+            """.trimIndent()
+
+            containsAny(lower, "windows xp", "win xp", "winxp", "windows 98", "win98", "win 98", "freedos", "ms-dos", "dos", "retro", "reactos", "crt") -> """
+                CẤU HÌNH GỢI Ý CHO HỆ ĐIỀU HÀNH CỔ ĐIỂN
+
+                • Windows XP SP3: x86 • RAM 1024 MB • 2 lõi • core2duo • PC • IDE • Standard VGA • AC97 • RTL8139 • UHCI.
+                • Windows 98 SE: x86 • RAM 128–256 MB • 1 lõi • n270 • IDE • Cirrus VGA • Sound Blaster 16 • UHCI.
+                • FreeDOS / ReactOS: cần file ISO/LiveCD hợp lệ để khởi động.
+                • Có thể bật bộ lọc CRT, màu hổ phách hoặc xanh cổ điển trong menu Hiển thị.
+            """.trimIndent()
+
+            containsAny(lower, "linux", "ubuntu", "alpine", "tinycore", "slitaz", "debian", "arch", "mint") -> """
+                CẤU HÌNH GỢI Ý CHO LINUX
+
+                • Kiến trúc: x86_64 • Loại máy: Q35.
+                • CPU: 2–4 lõi • Skylake-Client • MTTCG bật.
+                • TCG Cache: khoảng 256 MB nếu thiết bị đủ RAM.
+                • Ổ đĩa: VirtIO SCSI; chỉ dùng sau khi hệ điều hành có driver tương ứng.
+                • Mạng: VirtIO Network • Âm thanh: VirtIO Sound • USB: XHCI.
+                • Hiển thị: Standard VGA hoặc VirtIO VGA • 1280x720.
+                • Muốn chạy LiveCD, hãy gắn ISO Linux hợp lệ và chọn khởi động từ CD/DVD.
+            """.trimIndent()
+
+            containsAny(lower, "bsod", "blue screen", "màn hình xanh", "black screen", "màn hình đen", "không khởi động", "no bootable", "kẹt", "đơ", "treo", "crash", "lỗi", "inaccessible") -> """
+                CÁCH KIỂM TRA LỖI KHỞI ĐỘNG
+
+                1. Báo “No bootable device”: kiểm tra đã gắn ổ đĩa hoặc ISO khởi động chưa; chọn CD/DVD First khi cài hệ điều hành.
+                2. Windows báo lỗi 0x7B: đưa bộ điều khiển ổ đĩa về loại đã dùng lúc cài (IDE/AHCI/VirtIO). Không đổi tùy tiện khi chưa cài driver.
+                3. Màn hình đen: thử Standard VGA, RGE và tắt tăng tốc 3D.
+                4. Chuột/bàn phím không hoạt động trên Windows 7/XP: thử USB UHCI.
+                5. Mở “Chẩn đoán lần chạy gần nhất” để AI đọc nhật ký. Gửi mã lỗi hoặc đoạn log để phân tích kỹ hơn.
+            """.trimIndent()
+
+            containsAny(lower, "fast", "speed", "fps", "lag", "chậm", "giật", "boost", "turbo", "optim", "hiệu năng", "nóng", "nhiệt", "pin") -> {
+                val vmHint = if (targetVm != null) "\n\nMáy đang chọn: " + targetVm.name + ". Bạn có thể yêu cầu “Tối ưu máy ảo” để kiểm tra cấu hình cụ thể." else ""
                 """
-                Best Settings for Windows 7 SP1 (RedBox v1.5.0):
-                • Architecture: x86_64 (or x86 for 32-bit ISO)
-                • RAM: 2048 MB • CPU: 4 cores • Model: SandyBridge • TCG Cache: 256 MB
-                • Machine Type: PC (i440FX) • Disk Bus: AHCI • Disk Cache: Turbo (No-Flush) during install
-                • Display: Standard VGA • 1280x720 • 32 MB VRAM • RGE v2.2
-                • IMPORTANT — USB Controller: Set to UHCI! Windows 7 SP1 lacks built-in USB 3.0 XHCI drivers.
-                • Pointer: Tablet (Direct Touch) • Network: Intel E1000 • Sound: Intel HDA
-                • For VirtIO drivers on Win 7, use "VirtIO-Win Legacy ISO (XP / 7)" from Market -> Drivers (1-tap Mount!).
-                """.trimIndent()
+                CÁCH CẢI THIỆN HIỆU NĂNG VÀ GIẢM NHIỆT
+
+                1. Dùng độ phân giải 1280x720 hoặc thấp hơn để giảm tải đồ họa.
+                2. Giữ TCG Cache ở mức vừa phải; cấp RAM và lõi CPU theo khả năng thiết bị.
+                3. Không bật Turbo (No-Flush) khi cần ưu tiên an toàn dữ liệu; hãy sao lưu trước.
+                4. Dùng XHCI cho hệ điều hành có driver USB 3.0; dùng UHCI cho Windows cũ.
+                5. Hạn chế chạy nhiều ứng dụng nặng cùng lúc và theo dõi nhiệt độ trong HUD.
+                6. Khi máy nóng hoặc thiếu RAM, giảm FPS, RAM hoặc số lõi CPU.
+                """.trimIndent() + vmHint
             }
 
-            // 5. Windows XP / 98 / DOS / ReactOS retro guide
-            containsAny(lower, "windows xp", "win xp", "winxp", "windows 98", "win98", "win 98", "freedos", "ms-dos", "dos", "retro", "reactos", "crt") -> {
+            containsAny(lower, "touch", "cảm ứng", "mouse", "chuột", "cursor", "trackpad", "right click", "bàn phím", "keyboard", "ctrl", "alt", "del", "macro", "phím") -> """
+                ĐIỀU KHIỂN MÁY ẢO
+
+                • Android: dùng chế độ Direct Touch để chạm trực tiếp vào màn hình hệ điều hành khách.
+                • Windows: dùng con trỏ chuột/Trackpad; chuột USB/Bluetooth và bàn phím vật lý có thể gửi thao tác vào máy ảo.
+                • Thanh “PC Keys” có các phím Ctrl, Alt, Delete, phím Windows và F1–F12.
+                • Chạm hai ngón để nhấn chuột phải; nút Mouse bật/tắt lớp điều khiển cảm ứng.
+                • Nút Touch chuyển giữa Direct Touch và Trackpad.
+            """.trimIndent()
+
+            containsAny(lower, "network", "internet", "wifi", "dns", "port", "forward", "ssh", "rdp", "slirp", "mạng", "cổng") -> """
+                HƯỚNG DẪN MẠNG VÀ CHUYỂN TIẾP CỔNG
+
+                • Bật Network và chọn chế độ User (NAT) để máy ảo dùng kết nối mạng của Android.
+                • Windows 10/11: Intel E1000E hoặc VirtIO Network sau khi cài driver.
+                • Windows 7: Intel E1000 • Windows XP: Realtek RTL8139 • Windows 98: AMD PCnet • Linux: VirtIO Network.
+                • Trong Tạo/Sửa máy → Port Forwarding, nhập quy tắc cách nhau bằng dấu phẩy.
+                • Ví dụ: tcp:2222-22,tcp:8080-80 (cổng máy chủ Android không root thường phải từ 1024 trở lên).
+            """.trimIndent()
+
+            containsAny(lower, "shared", "folder", "transfer", "copy file", "export", "import", "json", "backup", "restore", "screenshot", "cdrom", "cd-rom", "iso", "usb drive", "flash drive", "sao lưu", "khôi phục", "thư mục chia sẻ", "chuyển file") -> """
+                QUẢN LÝ TỆP, USB ẢO VÀ SAO LƯU
+
+                • Thư mục chia sẻ: bật Shared Folder trong cấu hình máy, sau đó mở mục Files để quản lý tệp.
+                • USB ảo: gắn ảnh đĩa .img/.raw/.qcow2 trong Tạo/Sửa máy để máy khách nhận ổ rời.
+                • Sao lưu toàn bộ: vào Cài đặt → Ứng dụng & công cụ → Xuất bản sao lưu ORVEXA.
+                • Khôi phục: chọn tệp sao lưu hợp lệ trong mục Khôi phục bản sao lưu.
+                • Xuất/nhập từng máy: dùng Chi tiết máy ảo → Xuất cấu hình hoặc Thư viện → Nhập.
+                • Khóa API AI không được đưa vào tệp sao lưu.
+            """.trimIndent()
+
+            containsAny(lower, "info", "about", "version", "redbox", "qemu", "donate", "support", "theme", "light mode", "dark mode", "cloud", "api key", "gemini", "readiness", "device", "thông tin", "giới thiệu", "phiên bản", "thiết bị") -> {
+                val deviceLine = if (deviceSummary.isNotBlank()) "\n• Thiết bị: " + deviceSummary else ""
+                val vmCount = "• Số máy ảo đã lưu: " + savedVMs.size + deviceLine
                 """
-                Best Retro PC Settings (RedBox v1.5.0):
-                • Windows XP SP3:
-                  x86 • 1024 MB RAM • 2 cores (core2duo) • PC • IDE • Standard VGA 1024x768 (32 MB) • AC97 • Realtek RTL8139 • UHCI • Tablet
-                • Windows 98 SE:
-                  x86 • 256 MB RAM (stay <= 512 MB!) • 1 core (n270) • MTTCG OFF • PC • IDE • Cirrus VGA • Sound Blaster 16 • AMD PCnet • UHCI • Mouse
-                • MS-DOS / FreeDOS & ReactOS 0.4.15:
-                  Download FreeDOS 1.3 or ReactOS 0.4.15 LiveCD in Market -> Free OS, tap "Extract ISO", and tap "Create Live VM" to boot instantly with zero disk setup!
-                • Retro Visuals: Enable the optional CRT Scanlines / Warm Amber / Retro Green filter from the in-VM Display menu!
-                """.trimIndent()
+                THÔNG TIN ORVEXA
+
+                • Ứng dụng dùng QEMU để chạy máy ảo x86/x86_64 trên Android.
+                • Có các công cụ quản lý máy ảo, cấu hình CPU/RAM/ổ đĩa, bộ điều khiển, hiển thị, Marketplace và chẩn đoán.
+                • AI ngoại tuyến có thể kiểm tra cấu hình, đưa đề xuất tối ưu và đọc nhật ký lỗi.
+                • Có thể kết nối Gemini hoặc API tương thích OpenAI trong Cài đặt AI.
+                """.trimIndent() + "\n" + vmCount
             }
 
-            // 6. Linux guide
-            containsAny(lower, "linux", "ubuntu", "alpine", "tinycore", "slitaz", "debian", "arch", "mint") -> {
-                """
-                Best Settings for Linux Desktop / LiveCD (RedBox v1.5.0):
-                • Architecture: x86_64 • Machine: Q35
-                • CPU: 2–4 cores • Skylake-Client • MTTCG ON • TCG Cache: 256 MB • Disable HPET: ON
-                • Disk Bus: VirtIO SCSI • Disk Cache: Turbo (No-Flush) • VirtIO Memory Balloon: ON
-                • Network: VirtIO Network • Sound: VirtIO Sound (new in v1.5.0!) • USB: XHCI • Pointer: Tablet
-                • Display: Standard VGA or VirtIO VGA • 1280x720 (32 MB VRAM) • RGE v2.2
-                • Instant LiveCD Boot: Open Market -> Free OS for TinyCore 15, TinyCorePure64, SliTaz Core64, or Alpine Virt and tap "Create Live VM" — boots straight from ISO with zero disk image needed!
-                """.trimIndent()
-            }
-
-            // 7. Troubleshooting: BSOD / Black Screen / Boot Failure / Crash
-            containsAny(lower, "bsod", "blue screen", "black screen", "won't boot", "not booting", "no bootable", "stuck", "freeze", "crash", "error", "inaccessible") -> {
-                """
-                RedBox v1.5.0 Troubleshooting Checklist:
-                1. "No bootable device":
-                   • Attach a Disk Image or Primary ISO in Edit VM (v1.5.0 supports ISO-only LiveCD boot!).
-                   • Set Boot Priority to "CD-ROM First" or enable "BIOS Boot Menu" (press Esc at boot to choose drive).
-                2. BSOD 0x7B (INACCESSIBLE_BOOT_DEVICE) on Windows:
-                   • Windows expects the same disk controller it was installed with (IDE vs AHCI vs VirtIO). Switch Disk Interface back to IDE/AHCI before booting.
-                3. Black Screen on Boot:
-                   • Use Display Adapter = "Standard VGA", Graphics Engine = "RGE", and 3D Acceleration = OFF (VirGL is Linux-only).
-                4. Mouse/Keyboard Not Responding in Windows 7/XP:
-                   • Switch USB Controller from XHCI to UHCI in Edit VM.
-                5. Automatic Crash Diagnosis:
-                   • Tap the "Diagnose last run" chip below and RedBox AI v2 will scan your live Diagnostic Log automatically!
-                """.trimIndent()
-            }
-
-            // 8. Speed / FPS / Lag / Optimization / Thermal
-            containsAny(lower, "fast", "speed", "fps", "lag", "slow", "boost", "turbo", "optim", "performance", "heat", "hot", "thermal", "battery") -> {
-                val vmHint = if (targetVm != null) "\n\nWant me to auto-tune '${targetVm.name}' in 1 tap? Ask: \"Auto-optimize my VM\"" else ""
-                """
-                Top Ways to Maximize Speed & Stay Cool in RedBox v1.5.0:
-                1. RGE v2.2 Adaptive Idle-Throttle: Automatically drops polling to 8 Hz when the desktop is still (saving heat & battery) and wakes instantly on touch or motion, plus auto-paces FPS if your phone gets warm!
-                2. Disk Cache = "Turbo (No-Flush)": 2x–4x faster Windows/Linux installation and boot over Android storage.
-                3. TCG Cache = 256 MB + Safe RAM: Check Settings -> Device Readiness Lab so Android's LMK never kills your VM.
-                4. Custom EDID Resolution = 1280x720 (or 1024x768) + 32 MB VRAM: Sharp picture with much less pixel work than 1080p.
-                5. USB Controller = XHCI (Win 10/11 & Linux) or UHCI (Win 7/XP/98).
-                6. Audio: Intel HDA now runs playback-only (hda-output), VirtIO Sound cuts overhead on Linux, or choose "None (Max Speed)" for maximum CPU headroom.$vmHint
-                """.trimIndent()
-            }
-
-            // 9. Controls / Touch / Mouse / Keyboard / Scaling / Macros
-            containsAny(lower, "touch", "mouse", "cursor", "trackpad", "right click", "keyboard", "key", "ctrl", "alt", "del", "aspect", "scale", "scaling", "4:3", "16:9", "fullscreen", "macro") -> {
-                """
-                Controls, Touch, Macros & Display Guide (RedBox v1.5.0):
-                • Direct Touch vs Trackpad: Tap "Touch" on the VM toolbar to switch live between Direct Touch (usb-tablet) and Trackpad mode.
-                • Right-Click: Tap anywhere with 2 fingers (or Volume Up = Right Click, Volume Down = Left Click).
-                • PC Keys Bar + Quick & Custom Macros (v1.5.0!): Open "PC Keys" for Ctrl+Alt+Del, Win+R, Win+E, TaskMgr (Ctrl+Shift+Esc), Copy/Paste, F1–F12, AND tap "+ Macro" to save custom text commands that type into the guest in 1 tap!
-                • Retro Display Filter & Aspect Scaling: Tap Display / Aspect to cycle Fill, Fit, 4:3, 16:9 and toggle CRT Scanlines / Warm Amber / Retro Green.
-                • Upgraded HUD: Shows live FPS Sparkline graph, Device Temperature (°C), Thermal status, and VM Uptime.
-                """.trimIndent()
-            }
-
-            // 10. Networking / Internet / Port Forwarding
-            containsAny(lower, "network", "internet", "wifi", "dns", "port", "forward", "ssh", "rdp", "slirp", "hostfwd") -> {
-                """
-                Networking & Port Forwarding Guide:
-                • Internet Access: Enable Network -> Mode: User (NAT). RedBox hooks SLIRP DNS automatically so Android's internet works out of the box!
-                • Best Network Adapter by OS:
-                  - Windows 10 / 11: Intel E1000E (or VirtIO Network with drivers)
-                  - Windows 7: Intel E1000
-                  - Windows XP: Realtek RTL8139
-                  - Windows 98: AMD PCnet
-                  - Linux: VirtIO Network
-                • Port Forwarding (SLIRP hostfwd):
-                  In Create/Edit VM -> Port Forwarding, enter comma-separated rules:
-                  Example: tcp:2222-22,tcp:8080-80
-                  (Format: proto:hostPort-guestPort. Android non-root host ports must be 1024–65535.)
-                """.trimIndent()
-            }
-
-            // 11. Shared Folder / Files / Export / Import / Backup / USB
-            containsAny(lower, "shared", "folder", "transfer", "copy file", "export", "import", "json", "backup", "restore", "screenshot", "cdrom", "cd-rom", "iso", "usb drive", "flash drive") -> {
-                """
-                Files, Virtual USB, Shared Folder & Full Backup Guide (v1.5.0):
-                • Two-Way Shared Folder:
-                  Enable "Shared Folder" in your VM -> manage files in Files tab -> RedBox Shared Folder (appears as a virtual FAT drive inside your VM).
-                • Virtual USB Flash Drive (new in v1.5.0!):
-                  Attach any .img/.raw/.qcow2 image in Create/Edit VM -> Virtual USB Flash Drive to mount it as a real removable USB stick inside Windows/Linux.
-                • Full RedBox Backup & Restore (.redbox-backup.json):
-                  Open Settings -> App & tools -> "Export Full RedBox Backup" or "Restore Full Backup" to back up all VMs, profile, theme, and toolbar layout in one file (API keys stay private and are never exported).
-                • Single VM Export/Import: Use VM Details -> "Export VM Config (.json)" or Library -> "Import".
-                """.trimIndent()
-            }
-
-            // 12. RedBox Info / Version / Donate / Themes / About / Readiness
-            containsAny(lower, "info", "about", "version", "redbox", "qemu", "donate", "support", "theme", "light mode", "dark mode", "cloud", "api key", "gemini", "readiness", "device") -> {
-                val deviceLine = if (deviceSummary.isNotBlank()) "\n• Your Device: $deviceSummary" else ""
-                """
-                RedBox PC Emulator — Info & Features:
-                • Version: v1.5.0 (Final Major 1.x Milestone — AI v2, Marketplace 2.0 & RGE v2.2!)
-                • Engine: Native QEMU 11.1.1 (x86 / x86_64) + RGE v2.2 Adaptive Idle-Throttle NEON + Thermal Auto-Pacing
-                • New Hardware: Custom EDID Resolution & VRAM, VMware SVGA-II, QXL VGA, VirtIO Sound, Playback-Only HDA, Turbo (No-Flush) Disk Cache, ISO-Only LiveCD Boot, BIOS Boot Menu, VirtIO Balloon, Virtual USB Drive
-                • New Tools: RedBox AI v2 (1-Tap Auto-Optimize, AI VM Builder, Crash Doctor), Marketplace 2.0 (1-Tap Mount, ZIP ISO Extractor, TinyCorePure64, SliTaz, ReactOS), CRT Filter, Custom Macros, FPS Sparkline + Temp HUD, Device Readiness Lab, Full Backup & Restore
-                • Saved VMs on this device: ${savedVMs.size}$deviceLine
-                • Cloud AI Mode: Tap the sliders icon at the top right to optionally connect your own Google Gemini or OpenAI-compatible API key!
-                • Support Development: Settings -> Community -> PayPal (paypal.me/RimvydopLTU) or Discord & YouTube.
-                """.trimIndent()
-            }
-
-            // 13. Greetings / general help
-            containsAny(lower, "hi", "hello", "hey", "help", "what can you do", "menu", "start") -> {
+            containsAny(lower, "hi", "hello", "hey", "help", "what can you do", "menu", "start", "xin chào", "chào", "giúp", "bạn làm được gì") -> {
                 val vmStatus = if (targetVm != null) {
-                    "I can see your VM '${targetVm.name}' (${targetVm.ram}, ${targetVm.cpuCores}, ${targetVm.diskInterface}). Tap \"Auto-optimize my VM\" for a 1-tap safe upgrade card!"
+                    "Mình thấy máy ảo " + targetVm.name + " (" + targetVm.ram + ", " + targetVm.cpuCores + ", " + targetVm.diskInterface + ")."
                 } else {
-                    "You have no VMs yet — try saying \"Build a Linux VM\" or \"Build a Windows XP VM\" and I'll generate one in 1 tap!"
+                    "Bạn chưa có máy ảo nào. Hãy nhập “Tạo máy ảo Android” để bắt đầu."
                 }
                 """
-                Hi! I'm RedBox AI Assistant v2. $vmStatus
+                XIN CHÀO! MÌNH LÀ TRỢ LÝ AI ORVEXA v2.
 
-                What I can do offline right now:
-                • 1-Tap Auto-Optimize your VM ("Auto-optimize my VM")
-                • AI VM Builder ("Build a Windows XP VM" / "Tạo máy ảo Linux" / "Build a Windows 10 VM")
-                • Crash & Log Doctor ("Diagnose last run")
-                • VirtIO Drivers, Best OS Settings, BSOD/lag fixes & RedBox v1.5.0 guides
+                Mình có thể kiểm tra và đề xuất tối ưu máy ảo, chuẩn bị cấu hình máy mới, hoặc phân tích nhật ký lỗi.
 
-                Want general open-ended AI chat? Tap the sliders icon in the top bar to connect your own Gemini or OpenAI-compatible API key.
-                """.trimIndent()
+                Mình hỗ trợ:
+                • Tạo cấu hình Android, Windows, Linux và hệ điều hành cổ điển.
+                • Chẩn đoán lỗi khởi động và giải thích mã lỗi.
+                • Hướng dẫn cài VirtIO, thiết lập mạng, điều khiển chuột và bàn phím.
+
+                """.trimIndent() + "\n" + vmStatus + "\n\nLưu ý: hệ điều hành cần ISO riêng thì phải chọn file ISO hợp lệ trước khi tạo máy."
             }
 
-            // 14. Default smart fallback
             else -> {
-                val vmTip = if (targetVm != null) {
-                    "\n\nQuick tip for '${targetVm.name}': ask \"Auto-optimize my VM\" for a personalized 1-tap upgrade card."
-                } else ""
+                val vmTip = if (targetVm != null) "\n\nMáy đang chọn: " + targetVm.name + ". Bạn có thể hỏi “Tối ưu máy ảo” hoặc “Chẩn đoán lần chạy gần nhất”." else ""
                 """
-                I'm running in Built-in Offline RedBox AI v2 mode, specialized in RedBox PC Emulator & QEMU VMs.
+                MÌNH ĐANG CHẠY Ở CHẾ ĐỘ TRỢ LÝ ORVEXA NGOẠI TUYẾN.
 
-                Try asking:
-                • "Auto-optimize my VM" — audit & apply safe 1-tap fixes
-                • "Build a Windows XP VM" or "Tạo máy ảo Linux" — create a tuned VM in 1 tap
-                • "Diagnose last run" — scan your Diagnostic Log for errors
-                • "How to install VirtIO drivers"
-                • "Best Windows 10 / 7 / XP / Linux settings"
-                • "RedBox info" — see everything new in v1.5.0
+                Bạn có thể hỏi bằng tiếng Việt, ví dụ:
+                • “Tạo máy ảo Android”
+                • “Tạo máy ảo Windows 10”
+                • “Kiểm tra máy ảo của tôi”
+                • “Chẩn đoán lần chạy gần nhất”
+                • “Cách cài VirtIO”
+                • “Sửa lỗi không khởi động”
+                • “Cách dùng chuột và bàn phím trong máy ảo”
 
-                For general open-ended questions beyond RedBox & VMs, tap the sliders icon above to connect a Google Gemini or OpenAI-compatible API key!$vmTip
-                """.trimIndent()
+                Với câu hỏi ngoài phạm vi ORVEXA, hãy kết nối Gemini hoặc API tương thích OpenAI trong Cài đặt AI.
+                """.trimIndent() + vmTip
             }
         }
     }
