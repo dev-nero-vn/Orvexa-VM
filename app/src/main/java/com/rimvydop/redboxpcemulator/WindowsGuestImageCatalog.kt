@@ -21,20 +21,20 @@ internal data class WindowsGuestImageSpec(
 )
 
 /**
- * Windows 11 26H2 x64, English International.
+ * Windows 10 22H2 x64, English International.
  *
  * Microsoft generates short-lived CDN URLs on its official software-download
  * page, so ORVEXA opens that page in an embedded WebView and only accepts the
  * HTTPS download URL emitted by the page's download action.
  */
 internal object WindowsGuestImageCatalog {
-    val windows11_26h2 = WindowsGuestImageSpec(
-        id = "windows_11_26h2_x64_en_intl",
-        title = "Windows 11 2026 Update (26H2) • x64 • English International",
-        fileName = "Windows11-26H2-EnglishInternational-x64.iso",
-        microsoftDownloadPage = "https://www.microsoft.com/en-us/software-download/windows11",
-        // SHA-256 published in Microsoft's Windows 11 26H2 ISO verification table.
-        expectedSha256 = "7e3f373bd3c2321b5d5125dfcf718dfbf1a0abc50a267118669951890df98a5d",
+    val windows10_22h2 = WindowsGuestImageSpec(
+        id = "windows_10_22h2_x64_en_intl",
+        title = "Windows 10 22H2 • x64 • English International",
+        fileName = "Windows10-22H2-EnglishInternational-x64.iso",
+        microsoftDownloadPage = "https://www.microsoft.com/en-us/software-download/windows10ISO",
+        // SHA-256 published on Microsoft's Windows 10 22H2 ISO verification page.
+        expectedSha256 = "edc53c5c5fe6926dea23fc3e884fbcf78cc2b9e76364be968f806fc6d42b59d2",
         description = "Bộ cài nhiều phiên bản do Microsoft phát hành. Cần giấy phép Windows hợp lệ để kích hoạt; ORVEXA không kèm khóa bản quyền."
     )
 }
@@ -56,7 +56,7 @@ internal fun ensureWindowsGuestIso(
     rawUrl: String,
     onProgress: (Int) -> Unit = {}
 ): File {
-    val spec = WindowsGuestImageCatalog.windows11_26h2
+    val spec = WindowsGuestImageCatalog.windows10_22h2
     if (!isMicrosoftWindowsIsoUrl(rawUrl)) {
         throw SecurityException("Liên kết ISO không đến từ máy chủ HTTPS của Microsoft.")
     }
@@ -113,7 +113,7 @@ internal fun ensureWindowsGuestIso(
     val initialFree = StatFs(context.filesDir.absolutePath).availableBytes
     if (initialFree < estimatedRemaining + 128L * 1024L * 1024L) {
         throw IOException(
-            "Không đủ dung lượng trống để tải Windows 11. Cần khoảng " +
+            "Không đủ dung lượng trống để tải Windows 10 22H2. Cần khoảng " +
                 ((estimatedRemaining + 128L * 1024L * 1024L) / (1024L * 1024L)) + " MB."
         )
     }
@@ -188,7 +188,7 @@ internal fun ensureWindowsGuestIso(
                 val required = (totalBytes - offset).coerceAtLeast(0L) + 128L * 1024L * 1024L
                 if (freeNow < required) {
                     throw IOException(
-                        "Không đủ dung lượng để tải Windows 11. Cần thêm khoảng " +
+                        "Không đủ dung lượng để tải Windows 10 22H2. Cần thêm khoảng " +
                             (required / (1024L * 1024L)) + " MB."
                     )
                 }
@@ -228,7 +228,7 @@ internal fun ensureWindowsGuestIso(
                 )
             }
             if (actualLength < 1_000_000_000L) {
-                throw IOException("File tải về quá nhỏ để là bộ cài Windows 11.")
+                throw IOException("File tải về quá nhỏ để là bộ cài Windows 10.")
             }
 
             val actualHash = sha256(partial)
@@ -236,7 +236,7 @@ internal fun ensureWindowsGuestIso(
                 partial.delete()
                 metadataFile.delete()
                 throw SecurityException(
-                    "SHA-256 không khớp với Windows 11 26H2 English International do Microsoft công bố. File đã bị xóa."
+                    "SHA-256 không khớp với Windows 10 22H2 English International do Microsoft công bố. File đã bị xóa."
                 )
             }
 
