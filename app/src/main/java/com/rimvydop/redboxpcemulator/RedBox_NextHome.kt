@@ -116,7 +116,7 @@ fun RedBoxNextHome(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "PC",
+                        text = "VM",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 2.5.sp,
@@ -368,9 +368,9 @@ fun RedBoxNextHome(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = when {
-                                !hasVM -> "CREATE VIRTUAL MACHINE"
-                                isRunning -> "RESUME RUNNING VM"
-                                else -> "START VIRTUAL MACHINE"
+                                !hasVM -> "TẠO MÁY ẢO"
+                                isRunning -> "MỞ LẠI MÁY ĐANG CHẠY"
+                                else -> "KHỞI ĐỘNG MÁY ẢO"
                             },
                             fontWeight = FontWeight.Black,
                             fontSize = 12.sp,
@@ -395,7 +395,7 @@ fun RedBoxNextHome(
         // 4. HARDWARE TELEMETRY CARDS (3-COLUMN SPEC TILES)
         // ====================================================================
         Text(
-            text = "HARDWARE & PERFORMANCE",
+            text = "PHẦN CỨNG VÀ HIỆU NĂNG",
             fontSize = 12.sp,
             fontWeight = FontWeight.Black,
             letterSpacing = 1.8.sp,
@@ -409,15 +409,15 @@ fun RedBoxNextHome(
             modifier = Modifier.fillMaxWidth()
         ) {
             TelemetryTile(
-                title = "EMULATED CPU",
+                title = "CPU GIẢ LẬP",
                 value = createdVM?.cpuModel?.ifBlank { "qemu64" } ?: "qemu64",
-                subtitle = "TCG JIT Acceleration",
+                subtitle = "Tăng tốc TCG JIT",
                 accent = RedBoxCyan,
                 icon = Icons.Filled.Memory,
                 modifier = Modifier.weight(1f)
             )
             TelemetryTile(
-                title = "SYSTEM RAM",
+                title = "RAM HỆ THỐNG",
                 value = createdVM?.ram ?: "1024 MB",
                 subtitle = "TCG Cache: ${createdVM?.tcgCache ?: "256 MB"}",
                 accent = RedBoxPurple,
@@ -425,7 +425,7 @@ fun RedBoxNextHome(
                 modifier = Modifier.weight(1f)
             )
             TelemetryTile(
-                title = "STORAGE BUS",
+                title = "GIAO TIẾP LƯU TRỮ",
                 value = createdVM?.diskInterface ?: "AHCI SATA",
                 subtitle = createdVM?.diskImageName?.ifBlank { "VHD / QCOW2" } ?: "VHD / QCOW2",
                 accent = RedBoxAmber,
@@ -438,9 +438,9 @@ fun RedBoxNextHome(
         if (readinessReport != null) {
             Spacer(Modifier.height(14.dp))
             val readinessColor = when (readinessReport.rating) {
-                "Flagship Ready" -> Color(0xFF00C875)
-                "Great" -> RedBoxCyan
-                "Balanced" -> RedBoxAmber
+                "Sẵn sàng cao cấp" -> Color(0xFF00C875)
+                "Tốt" -> RedBoxCyan
+                "Cân bằng" -> RedBoxAmber
                 else -> RedBoxCrimson
             }
             Surface(
@@ -473,7 +473,7 @@ fun RedBoxNextHome(
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "DEVICE READINESS",
+                                text = "MỨC ĐỘ SẴN SÀNG",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Black,
                                 letterSpacing = 1.2.sp,
@@ -498,7 +498,7 @@ fun RedBoxNextHome(
                             String.format(java.util.Locale.US, " • %.1f°C", readinessReport.batteryTempC)
                         } else ""
                         Text(
-                            text = "Safe max: ${readinessReport.recommendedMaxRamMb} MB RAM • ${readinessReport.recommendedMaxCores}C$tempBit",
+                            text = "Khuyến nghị tối đa: ${readinessReport.recommendedMaxRamMb} MB RAM • ${readinessReport.recommendedMaxCores} lõi$tempBit",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = RedBoxTextPrimary
@@ -506,7 +506,7 @@ fun RedBoxNextHome(
                     }
                     Icon(
                         imageVector = Icons.Filled.ArrowForward,
-                        contentDescription = "Open Readiness Lab",
+                        contentDescription = "Mở kiểm tra thiết bị",
                         tint = readinessColor,
                         modifier = Modifier.size(16.dp)
                     )
@@ -524,7 +524,7 @@ fun RedBoxNextHome(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "COMMAND CENTER",
+                text = "TRUNG TÂM ĐIỀU KHIỂN",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Black,
                 letterSpacing = 1.8.sp,
@@ -532,7 +532,7 @@ fun RedBoxNextHome(
                 modifier = Modifier.weight(1f)
             )
             Text(
-                text = "ALL MACHINES →",
+                text = "TẤT CẢ MÁY ẢO →",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = RedBoxCrimson,
@@ -547,16 +547,16 @@ fun RedBoxNextHome(
             modifier = Modifier.fillMaxWidth()
         ) {
             ActionTile(
-                title = "New Machine",
-                subtitle = "Configure virtual PC",
+                title = "Máy mới",
+                subtitle = "Cấu hình máy tính ảo",
                 icon = Icons.Filled.Add,
                 accent = RedBoxCrimson,
                 modifier = Modifier.weight(1f),
                 onClick = onCreateVM
             )
             ActionTile(
-                title = "VM Library",
-                subtitle = "Saved profiles & disks",
+                title = "Thư viện máy ảo",
+                subtitle = "Cấu hình và ổ đĩa đã lưu",
                 icon = Icons.Filled.List,
                 accent = RedBoxCyan,
                 modifier = Modifier.weight(1f),
@@ -571,16 +571,16 @@ fun RedBoxNextHome(
             modifier = Modifier.fillMaxWidth()
         ) {
             ActionTile(
-                title = "Disk & ISO Media",
-                subtitle = "Browse SAF storage",
+                title = "Ổ ĐĨA VÀ BỘ CÀI",
+                subtitle = "Duyệt bộ nhớ thiết bị",
                 icon = Icons.Filled.Folder,
                 accent = RedBoxAmber,
                 modifier = Modifier.weight(1f),
                 onClick = { onQuickAccess("Windows") }
             )
             ActionTile(
-                title = "Hardware Tuning",
-                subtitle = "VirGL 3D & Audio",
+                title = "TÙY CHỈNH PHẦN CỨNG",
+                subtitle = "Đồ họa 3D và âm thanh",
                 icon = Icons.Filled.Tune,
                 accent = RedBoxPurple,
                 modifier = Modifier.weight(1f),
@@ -625,7 +625,7 @@ fun RedBoxNextHome(
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "CORE ENGINE TERMINAL",
+                            text = "NHẬT KÝ BỘ MÁY QEMU",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 1.5.sp,
@@ -641,7 +641,7 @@ fun RedBoxNextHome(
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = qemuStatus.ifBlank { "QEMU 11.1.1 JIT engine initialized and ready." },
+                        text = qemuStatus.ifBlank { "Bộ máy QEMU 11.1.1 JIT đã sẵn sàng." },
                         fontSize = 11.sp,
                         fontFamily = FontFamily.Monospace,
                         color = RedBoxTerminalText,

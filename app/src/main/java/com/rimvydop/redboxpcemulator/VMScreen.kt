@@ -375,7 +375,7 @@ fun VMScreen(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         Text(
-                            text = "Mouse sensitivity",
+                            text = "Độ nhạy chuột",
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -408,7 +408,7 @@ fun VMScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "Touch input mode",
+                            text = "Chế độ cảm ứng",
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -437,7 +437,7 @@ fun VMScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "Display scaling",
+                            text = "Tỷ lệ hiển thị",
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -466,7 +466,7 @@ fun VMScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "Retro display filter",
+                            text = "Bộ lọc màn hình cổ điển",
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -511,7 +511,7 @@ fun VMScreen(
 
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "Hardware settings are locked while the VM is running. Stop the VM, then use Edit VM to change them.",
+                            text = "Cài đặt phần cứng bị khóa khi máy ảo đang chạy. Hãy tắt máy rồi chọn Sửa máy ảo để thay đổi.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp
                         )
@@ -534,7 +534,7 @@ fun VMScreen(
                     Column {
                         Text("Tùy chỉnh thanh công cụ máy ảo", fontWeight = FontWeight.Bold, color = RedBoxTextPrimary)
                         Text(
-                            text = "$enabledCount of ${toolbarEntries.size} actions visible • Toggle or reorder freely",
+                            text = "Đang hiện $enabledCount/${toolbarEntries.size} thao tác • Bật/tắt hoặc sắp xếp tùy ý",
                             fontSize = 11.sp,
                             color = RedBoxTextSecondary
                         )
@@ -713,7 +713,7 @@ fun VMScreen(
                         }
 
                         Text(
-                            text = "Changes are saved to your VM profile immediately. Restart the VM to boot or access the newly attached disc inside the guest.",
+                            text = "Thay đổi được lưu ngay vào cấu hình máy ảo. Khởi động lại máy để sử dụng đĩa vừa gắn.",
                             fontSize = 11.sp,
                             color = RedBoxTextSecondary
                         )
@@ -823,7 +823,7 @@ fun VMScreen(
                             )
 
                             Text(
-                                text = "VM Screen",
+                                text = "Màn hình máy ảo",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -844,7 +844,7 @@ fun VMScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.CameraAlt,
-                                contentDescription = "Screenshot",
+                                contentDescription = "Chụp màn hình",
                                 tint = RedBoxTextPrimary
                             )
                         }
@@ -1216,7 +1216,7 @@ fun VMScreen(
                                             ) {
                                                 listOf("Fill", "Fit", "4:3", "16:9").forEach { mode ->
                                                     DropdownMenuItem(
-                                                        text = { Text("Aspect: $mode") },
+                                                        text = { Text("Tỷ lệ: $mode") },
                                                         leadingIcon = {
                                                             if (displayScaling == mode) {
                                                                 Icon(Icons.Filled.Check, contentDescription = null)
@@ -1231,7 +1231,7 @@ fun VMScreen(
                                                 HorizontalDivider()
                                                 listOf("Off", "CRT Scanlines", "Warm Amber", "Retro Green").forEach { filter ->
                                                     DropdownMenuItem(
-                                                        text = { Text("Filter: $filter") },
+                                                        text = { Text("Bộ lọc: $filter") },
                                                         leadingIcon = {
                                                             if (crtFilterMode == filter) {
                                                                 Icon(Icons.Filled.Check, contentDescription = null)
@@ -1259,7 +1259,7 @@ fun VMScreen(
                                             ) {
                                                 listOf("Off", "CRT Scanlines", "Warm Amber", "Retro Green").forEach { filter ->
                                                     DropdownMenuItem(
-                                                        text = { Text("Filter: $filter") },
+                                                        text = { Text("Bộ lọc: $filter") },
                                                         leadingIcon = {
                                                             if (crtFilterMode == filter) {
                                                                 Icon(Icons.Filled.Check, contentDescription = null)
@@ -1276,7 +1276,7 @@ fun VMScreen(
 
                                         VmToolbarAction.CDROM -> RedBoxToolbarButton(
                                             icon = "💿",
-                                            label = "CD-ROM",
+                                            label = "Ổ CD-ROM",
                                             active = vm.isoImage.isNotBlank() || vm.driverIsoImage.isNotBlank(),
                                             onClick = { showCdRomDialog = true }
                                         )
@@ -1335,7 +1335,7 @@ fun VMScreen(
 
                                         VmToolbarAction.SETTINGS -> RedBoxToolbarButton(
                                             icon = "⚙",
-                                            label = "Settings",
+                                            label = "Cài đặt",
                                             onClick = { showRuntimeSettings = true }
                                         )
 
@@ -1399,7 +1399,7 @@ fun VMScreen(
                                 )
 
                                 Text(
-                                    text = "${vm.name} • RUNNING",
+                                    text = "${vm.name} • ĐANG CHẠY",
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 11.sp,
@@ -1470,7 +1470,7 @@ fun VMScreen(
                                 )
                                 Spacer(Modifier.width(10.dp))
                                 Text(
-                                    text = "Shutdown Machine?",
+                                    text = "Tắt máy ảo?",
                                     fontWeight = FontWeight.Black,
                                     fontSize = 18.sp,
                                     color = RedBoxTextPrimary
@@ -1479,7 +1479,7 @@ fun VMScreen(
                         },
                         text = {
                             Text(
-                                text = "Request ACPI shutdown for '${vm.name}'? Make sure guest work has been saved.",
+                                text = "Gửi lệnh tắt ACPI cho '${vm.name}'? Hãy lưu công việc trong máy ảo trước.",
                                 color = RedBoxTextSecondary,
                                 fontSize = 13.sp
                             )
@@ -1517,7 +1517,7 @@ fun VMScreen(
                         .padding(14.dp)
                 ) {
                     Text(
-                        text = "VM Controls",
+                        text = "Điều khiển máy ảo",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = RedBoxTextPrimary
@@ -1535,7 +1535,7 @@ fun VMScreen(
                         VMControlCard(
                             modifier = Modifier.weight(1f),
                             icon = "⌨",
-                            title = "Keyboard",
+                            title = "Bàn phím",
                             onClick = {
                                 SDLActivity.showRedBoxKeyboard()
                             }
@@ -1553,7 +1553,7 @@ fun VMScreen(
                         VMControlCard(
                             modifier = Modifier.weight(1f),
                             icon = "⛶",
-                            title = "Fullscreen",
+                            title = "Toàn màn hình",
                             onClick = {
                                 isFullscreen = true
                             }
@@ -1562,7 +1562,7 @@ fun VMScreen(
                         VMControlCard(
                             modifier = Modifier.weight(1f),
                             icon = "⚙",
-                            title = "Settings",
+                            title = "Cài đặt",
                             onClick = {
                                 showRuntimeSettings = true
                             }
@@ -1598,7 +1598,7 @@ fun VMScreen(
                         VMControlCard(
                             modifier = Modifier.weight(1f),
                             icon = "💿",
-                            title = "CD-ROM",
+                            title = "Ổ CD-ROM",
                             onClick = {
                                 showCdRomDialog = true
                             }
@@ -1616,7 +1616,7 @@ fun VMScreen(
                         VMControlCard(
                             modifier = Modifier.weight(1f),
                             icon = "📷",
-                            title = "Screenshot",
+                            title = "Chụp màn hình",
                             onClick = {
                                 takeScreenshot()
                             }
@@ -1625,7 +1625,7 @@ fun VMScreen(
                         VMControlCard(
                             modifier = Modifier.weight(1f),
                             icon = "📜",
-                            title = "Live Logs",
+                            title = "Nhật ký trực tiếp",
                             onClick = {
                                 refreshLiveLogs()
                                 showLogsDialog = true
@@ -1635,7 +1635,7 @@ fun VMScreen(
                         VMControlCard(
                             modifier = Modifier.weight(1f),
                             icon = "✎",
-                            title = "Edit Toolbar",
+                            title = "Sửa thanh công cụ",
                             onClick = {
                                 showCustomizeToolbarDialog = true
                             }
@@ -1664,7 +1664,7 @@ fun VMScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "SHUTDOWN VIRTUAL MACHINE",
+                            text = "TẮT MÁY ẢO",
                             fontWeight = FontWeight.Black,
                             fontSize = 12.sp,
                             letterSpacing = 1.sp,
@@ -1711,11 +1711,11 @@ private fun RedBoxToolbarButton(
         "HUD" -> Icons.Filled.Speed
         "Fill", "Fit", "4:3", "16:9" -> Icons.Filled.AspectRatio
         "CRT", "CRT On" -> Icons.Filled.Tv
-        "CD-ROM" -> Icons.Filled.Album
+        "Ổ CD-ROM" -> Icons.Filled.Album
         "Shot" -> Icons.Filled.CameraAlt
         "Logs" -> Icons.Filled.Terminal
         "Edit Bar" -> Icons.Filled.Edit
-        "Settings" -> Icons.Filled.Settings
+        "Cài đặt" -> Icons.Filled.Settings
         "Làm mới" -> Icons.Filled.Refresh
         "FPS Auto", "30 FPS", "60 FPS", "90 FPS", "120 FPS" -> Icons.Filled.Tune
         "RedBox" -> Icons.Filled.ArrowBack

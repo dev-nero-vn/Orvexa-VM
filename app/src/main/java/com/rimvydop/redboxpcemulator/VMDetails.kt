@@ -123,7 +123,7 @@ fun VMDetailsScreen(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "VM DETAILS",
+                            text = "CHI TIẾT MÁY ẢO",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 2.sp,
@@ -311,7 +311,7 @@ fun VMDetailsScreen(
                             "${vm.totalRuntimeSeconds}s"
                         }
                         Text(
-                            text = "Last played: $lastPlayedText  •  Total runtime: $runtimeLabel",
+                            text = "Chạy gần nhất: $lastPlayedText  •  Tổng thời gian: $runtimeLabel",
                             color = RedBoxCyan,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold
@@ -407,7 +407,7 @@ fun VMDetailsScreen(
             // 2. HARDWARE SPECIFICATIONS
             // ================================================================
             Text(
-                text = "HARDWARE",
+                text = "PHẦN CỨNG",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.8.sp,
@@ -423,19 +423,19 @@ fun VMDetailsScreen(
                 Column(modifier = Modifier.padding(16.dp)) {
                     VMDetailRow(
                         icon = Icons.Default.Memory,
-                        title = "Memory",
+                        title = "Bộ nhớ",
                         value = vm.ram
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.Speed,
-                        title = "Processor",
+                        title = "Bộ xử lý",
                         value = "$formattedCores \u2022 ${vm.cpuModel}"
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.DeveloperBoard,
-                        title = "Machine Type",
+                        title = "Loại máy",
                         value = when (vm.machineType) {
                             "isapc" -> "ISA PC (Legacy)"
                             "q35" -> "Q35 (Modern PCIe)"
@@ -445,19 +445,19 @@ fun VMDetailsScreen(
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.Tv,
-                        title = "Display Adapter",
+                        title = "Bộ hiển thị",
                         value = "${vm.displayAdapter} \u2022 ${vm.displayResolution} (${vm.vramMb} MB)"
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.Speed,
-                        title = "Graphics Engine",
+                        title = "Bộ máy đồ họa",
                         value = if (vm.graphicsEngine == "RGE") "RGE v2.2 (Adaptive Idle-Throttle NEON)" else "SDL (Legacy)"
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.Tune,
-                        title = "3D Acceleration",
+                        title = "Tăng tốc 3D",
                         value = if (vm.displayAdapter == "VirtIO VGA" && vm.threeDAcceleration) "Enabled (VirGL)" else "Disabled"
                     )
                 }
@@ -467,7 +467,7 @@ fun VMDetailsScreen(
             // 3. STORAGE & MEDIA
             // ================================================================
             Text(
-                text = "STORAGE & DRIVES",
+                text = "LƯU TRỮ VÀ Ổ ĐĨA",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.8.sp,
@@ -483,37 +483,37 @@ fun VMDetailsScreen(
                 Column(modifier = Modifier.padding(16.dp)) {
                     VMDetailRow(
                         icon = Icons.Default.Storage,
-                        title = "Disk Image",
+                        title = "Ảnh ổ đĩa",
                         value = vm.diskImageName.ifBlank { "Not selected" }
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.Album,
-                        title = "Primary ISO",
+                        title = "ISO chính",
                         value = vm.isoImageName.ifBlank { "Not selected" }
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.Album,
-                        title = "Driver ISO",
+                        title = "ISO trình điều khiển",
                         value = vm.driverIsoImageName.ifBlank { "Not selected" }
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.FolderShared,
-                        title = "Shared Drive",
+                        title = "Ổ đĩa chia sẻ",
                         value = vm.sharedDiskImageName.ifBlank { "Not selected" }
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.Usb,
-                        title = "Virtual USB Drive",
+                        title = "Ổ USB ảo",
                         value = vm.usbDriveImageName.ifBlank { "Not attached" }
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.SettingsInputComponent,
-                        title = "Disk Bus & Cache",
+                        title = "Giao tiếp và bộ đệm đĩa",
                         value = "${vm.diskInterface} \u2022 ${vm.diskCacheMode}"
                     )
                 }
@@ -523,7 +523,7 @@ fun VMDetailsScreen(
             // 4. REMOVABLE MEDIA MANAGEMENT
             // ================================================================
             Text(
-                text = "REMOVABLE MEDIA",
+                text = "THIẾT BỊ LƯU TRỮ RỜI",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.8.sp,
@@ -538,7 +538,7 @@ fun VMDetailsScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = "Primary Installation ISO",
+                        text = "ISO cài đặt chính",
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 14.sp,
                         color = RedBoxTextPrimary
@@ -577,7 +577,7 @@ fun VMDetailsScreen(
                     HorizontalDivider(Modifier.padding(vertical = 14.dp), color = RedBoxCardBorder)
 
                     Text(
-                        text = "Driver & Tools ISO",
+                        text = "ISO trình điều khiển và công cụ",
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 14.sp,
                         color = RedBoxTextPrimary
@@ -616,7 +616,7 @@ fun VMDetailsScreen(
                     if (isRunning) {
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "Stop the virtual machine before changing mounted ISOs.",
+                            text = "Hãy tắt máy ảo trước khi thay đổi các ISO đang gắn.",
                             color = RedBoxStatusStandby,
                             fontSize = 11.sp
                         )
@@ -628,7 +628,7 @@ fun VMDetailsScreen(
             // 5. ENGINE & SUBSYSTEMS
             // ================================================================
             Text(
-                text = "ENGINE & DEVICES",
+                text = "BỘ MÁY VÀ THIẾT BỊ",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.8.sp,
@@ -644,37 +644,37 @@ fun VMDetailsScreen(
                 Column(modifier = Modifier.padding(16.dp)) {
                     VMDetailRow(
                         icon = Icons.Default.Speed,
-                        title = "Performance Preset",
+                        title = "Cấu hình hiệu năng",
                         value = "${vm.performancePreset} \u2022 TCG ${vm.tcgCache}"
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.AltRoute,
-                        title = "Multi-threaded TCG",
+                        title = "TCG đa luồng",
                         value = if (vm.multiThreadedTcg) "Enabled" else "Disabled"
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.Wifi,
-                        title = "Network Subsystem",
+                        title = "Hệ thống mạng",
                         value = if (vm.networkEnabled) "${vm.networkAdapter} \u2022 ${vm.networkMode}" else "Disabled"
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.VolumeUp,
-                        title = "Sound Card",
+                        title = "Card âm thanh",
                         value = vm.soundCard
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.TouchApp,
-                        title = "USB & Pointer",
+                        title = "USB và con trỏ",
                         value = "${vm.usbController} \u2022 ${if (vm.pointerMode == "Tablet") "Direct Touch + Trackpad" else "Trackpad Only"}"
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.Bolt,
-                        title = "Turbo & v1.5 Features",
+                        title = "Tính năng Turbo và phiên bản 1.5",
                         value = buildList {
                             if (vm.diskCacheMode.contains("Turbo", ignoreCase = true)) add("Turbo Cache")
                             if (vm.bootMenu) add("Boot Menu")
@@ -687,14 +687,14 @@ fun VMDetailsScreen(
                         HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                         VMDetailRow(
                             icon = Icons.Default.Lan,
-                            title = "Port Forwarding",
+                            title = "Chuyển tiếp cổng",
                             value = vm.portForwards
                         )
                     }
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = RedBoxCardBorder)
                     VMDetailRow(
                         icon = Icons.Default.Terminal,
-                        title = "Custom QEMU Parameters",
+                        title = "Tham số QEMU tùy chỉnh",
                         value = if (vm.qemuParams.isBlank()) "None" else "Active"
                     )
                 }
@@ -719,7 +719,7 @@ fun VMDetailsScreen(
                             Icon(Icons.Default.EditNote, null, tint = RedBoxCyan, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "VM NOTES",
+                                text = "GHI CHÚ MÁY ẢO",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.5.sp,

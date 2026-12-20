@@ -2825,7 +2825,7 @@ fun RedBoxApp(
                     showDuplicateVMDialog = false
                 },
                 title = {
-                    Text("Duplicate virtual machine")
+                    Text("Nhân bản máy ảo")
                 },
                 text = {
                     Column {
@@ -2842,7 +2842,7 @@ fun RedBoxApp(
                                 duplicateVMName = it.take(64)
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("New VM name") },
+                            label = { Text("Tên máy ảo mới") },
                             singleLine = true
                         )
                     }
@@ -2874,7 +2874,7 @@ fun RedBoxApp(
                         },
                         enabled = duplicateVMName.trim().isNotEmpty()
                     ) {
-                        Text("Duplicate")
+                        Text("Nhân bản")
                     }
                 },
                 dismissButton = {
@@ -2967,7 +2967,7 @@ fun RedBoxApp(
                             showDeleteVMConfirmation = false
                         }
                     ) {
-                        Text("Cancel")
+                        Text("Hủy")
                     }
                 }
             )
@@ -3367,7 +3367,7 @@ private fun RedBoxFirstTimeSetup(
                     OutlinedTextField(
                         value = displayName,
                         onValueChange = { displayName = it.take(32) },
-                        label = { Text("Display name") },
+                        label = { Text("Tên hiển thị") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp)
@@ -3407,7 +3407,7 @@ private fun RedBoxFirstTimeSetup(
                     .height(54.dp),
                 shape = RoundedCornerShape(18.dp)
             ) {
-                Text("Start using RedBox", fontWeight = FontWeight.Bold)
+                Text("Bắt đầu sử dụng ORVEXA", fontWeight = FontWeight.Bold)
             }
             Text(
                 text = "Your virtual machines and local files remain on your device.",
@@ -3451,7 +3451,7 @@ private fun RedBoxWelcomeScreen(
                     )
                     Spacer(Modifier.height(24.dp))
                     Text(
-                        text = "REDBOX",
+                        text = "ORVEXA",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -3621,9 +3621,9 @@ private fun RedBoxHomeMaterial(
             }
             Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
-                Text("REDBOX", fontWeight = FontWeight.Black, fontSize = 22.sp,
+                Text("ORVEXA", fontWeight = FontWeight.Black, fontSize = 22.sp,
                     letterSpacing = 2.sp)
-                Text("YOUR VIRTUAL WORKSPACE", fontSize = 9.sp,
+                Text("KHÔNG GIAN MÁY ẢO", fontSize = 9.sp,
                     letterSpacing = 1.4.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
@@ -3634,9 +3634,9 @@ private fun RedBoxHomeMaterial(
         Spacer(Modifier.height(30.dp))
         AnimatedVisibility(visible = revealed, enter = fadeIn(tween(500)) + slideInVertically(tween(500)) { it / 5 }) {
             Column {
-                Text("YOUR COMMAND", fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                Text("KHÔNG GIAN ĐIỀU KHIỂN", fontSize = 12.sp, fontWeight = FontWeight.Bold,
                     letterSpacing = 3.sp, color = red)
-                Text("Your PC.\nYour rules.", fontSize = 38.sp, lineHeight = 42.sp, fontWeight = FontWeight.Black,
+                Text("Máy của bạn.\nQuyền tùy chỉnh của bạn.", fontSize = 38.sp, lineHeight = 42.sp, fontWeight = FontWeight.Black,
                     letterSpacing = (-1).sp)
                 Spacer(Modifier.height(18.dp))
                 Surface(shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceVariant,
@@ -3652,12 +3652,12 @@ private fun RedBoxHomeMaterial(
                             Text("Ã¢â€ â€”", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 23.sp)
                         }
                         Spacer(Modifier.height(30.dp))
-                        Text("FEATURED MACHINE", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp,
+                        Text("MÁY ẢO NỔI BẬT", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp,
                             letterSpacing = 2.sp)
                         Spacer(Modifier.height(7.dp))
-                        Text(createdVM?.name ?: "Your first PC awaits", color = MaterialTheme.colorScheme.onSurface,
+                        Text(createdVM?.name ?: "Máy ảo đầu tiên đang chờ", color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 28.sp, fontWeight = FontWeight.Black)
-                        Text(if (createdVM == null) "Build a virtual machine to get started."
+                        Text(if (createdVM == null) "Tạo máy ảo để bắt đầu."
                             else if (isRunning) "Your virtual machine is running"
                             else "Configured and ready for your next session",
                             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
@@ -3666,7 +3666,7 @@ private fun RedBoxHomeMaterial(
                             modifier = Modifier.fillMaxWidth().height(54.dp),
                             shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = red)) {
-                            Text(if (createdVM == null) "+  CREATE FIRST MACHINE" else "OPEN MACHINE  Ã¢â€ â€™",
+                            Text(if (createdVM == null) "+  TẠO MÁY ĐẦU TIÊN" else "OPEN MACHINE  Ã¢â€ â€™",
                                 color = Color.White, fontWeight = FontWeight.Bold)
                         }
                     }
@@ -3675,7 +3675,7 @@ private fun RedBoxHomeMaterial(
         }
         Spacer(Modifier.height(24.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("QUICK ACTIONS", fontSize = 13.sp, letterSpacing = 1.7.sp,
+            Text("THAO TÁC NHANH", fontSize = 13.sp, letterSpacing = 1.7.sp,
                 fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
             Text("EXPLORE  Ã¢â€ â€™", modifier = Modifier.clickable(onClick = onVmsClick),
                 fontSize = 11.sp, color = red, fontWeight = FontWeight.Bold)
@@ -3686,7 +3686,7 @@ private fun RedBoxHomeMaterial(
             NextActionTile("Ã¢â€“Â£", "My VMs", "Manage library", Modifier.weight(1f), onVmsClick)
         }
         Spacer(Modifier.height(28.dp))
-        Text("EXPLORE SYSTEMS", fontSize = 13.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Black)
+        Text("CHỌN HỆ ĐIỀU HÀNH", fontSize = 13.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Black)
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf("Windows", "Linux", "Android").forEach { name ->
@@ -3704,7 +3704,7 @@ private fun RedBoxHomeMaterial(
             }
         }
         Spacer(Modifier.height(26.dp))
-        Text("ENGINE STATUS", fontSize = 13.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Black)
+        Text("TRẠNG THÁI QEMU", fontSize = 13.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Black)
         Spacer(Modifier.height(12.dp))
         Surface(color = MaterialTheme.colorScheme.surfaceVariant,
             shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
@@ -3712,8 +3712,8 @@ private fun RedBoxHomeMaterial(
                 Text("Ã¢â€”â€°", fontSize = 25.sp, color = red)
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("RedBox Engine", fontWeight = FontWeight.Bold)
-                    Text(qemuStatus.ifBlank { "Emulation core standing by" }, fontSize = 11.sp,
+                    Text("Bộ máy ORVEXA", fontWeight = FontWeight.Bold)
+                    Text(qemuStatus.ifBlank { "Bộ máy giả lập đang sẵn sàng" }, fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                 }
             }
@@ -3761,7 +3761,7 @@ private fun RedBoxHeroCard(
                 color = MaterialTheme.colorScheme.primary
             ) {
                 Text(
-                    text = "REDBOX",
+                    text = "ORVEXA",
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontSize = 10.sp,
@@ -3911,7 +3911,7 @@ private fun EmptyVMCard(onCreateVM: () -> Unit) {
                 onClick = onCreateVM,
                 shape = RoundedCornerShape(14.dp)
             ) {
-                Text("Create your first VM")
+                Text("Tạo máy ảo đầu tiên")
             }
         }
     }
@@ -4278,7 +4278,7 @@ private fun RedBoxVMsMaterial(
                 shape = RoundedCornerShape(14.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
             ) {
-                Text("+  New VM", fontWeight = FontWeight.Bold)
+                Text("+  Máy ảo mới", fontWeight = FontWeight.Bold)
             }
         }
 
@@ -5395,7 +5395,7 @@ private fun RedBoxSettingsMaterial(
                 profileNameDraft = profileName
                 showProfileDialog = false
             },
-            title = { Text("RedBox Profile") },
+            title = { Text("Hồ sơ ORVEXA") },
             text = {
                 Column {
                     Text(
@@ -5438,7 +5438,7 @@ private fun RedBoxSettingsMaterial(
                                         onProfileAvatarChanged("")
                                     }
                                 ) {
-                                    Text("Remove picture")
+                                    Text("Xóa ảnh đại diện")
                                 }
                             }
                         }
@@ -5453,7 +5453,7 @@ private fun RedBoxSettingsMaterial(
                                 profileNameDraft = it
                             }
                         },
-                        label = { Text("Profile name") },
+                        label = { Text("Tên hồ sơ") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -5466,7 +5466,7 @@ private fun RedBoxSettingsMaterial(
                         showProfileDialog = false
                     }
                 ) {
-                    Text("Save")
+                    Text("Lưu")
                 }
             },
             dismissButton = {
@@ -5476,7 +5476,7 @@ private fun RedBoxSettingsMaterial(
                         showProfileDialog = false
                     }
                 ) {
-                    Text("Cancel")
+                    Text("Hủy")
                 }
             }
         )
@@ -5485,17 +5485,17 @@ private fun RedBoxSettingsMaterial(
     if (showAboutDialog) {
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
-            title = { Text("About RedBox") },
+            title = { Text("Về ORVEXA") },
             text = {
                 Text(
                     "RedBox PC Emulator\nVersion 1.5.1\n\n" +
                             "A QEMU-based PC emulator for Android with RGE v2.2 Adaptive Turbo Engine, RedBox AI v2, and Marketplace 2.0.\n\n" +
-                            "Run. Explore. Create."
+                            "Khởi chạy. Khám phá. Sáng tạo."
                 )
             },
             confirmButton = {
                 TextButton(onClick = { showAboutDialog = false }) {
-                    Text("OK")
+                    Text("Đồng ý")
                 }
             }
         )
@@ -5504,7 +5504,7 @@ private fun RedBoxSettingsMaterial(
     if (showWhatsNewDialog) {
         AlertDialog(
             onDismissRequest = { showWhatsNewDialog = false },
-            title = { Text("What's New in v1.5.1") },
+            title = { Text("Có gì mới trong phiên bản 1.5.1") },
             text = {
                 Column(
                     modifier = Modifier
@@ -5533,7 +5533,7 @@ private fun RedBoxSettingsMaterial(
             },
             confirmButton = {
                 TextButton(onClick = { showWhatsNewDialog = false }) {
-                    Text("Done")
+                    Text("Xong")
                 }
             }
         )
@@ -5542,26 +5542,26 @@ private fun RedBoxSettingsMaterial(
     if (showUpdateDialog) {
         AlertDialog(
             onDismissRequest = { showUpdateDialog = false },
-            title = { Text("Check for Update") },
+            title = { Text("Kiểm tra cập nhật") },
             text = {
                 Column {
                     Text(updateMessage)
                     Spacer(modifier = Modifier.height(12.dp))
                     if (updateChecking) CircularProgressIndicator()
                     TextButton(onClick = { checkGitHubRelease() }, enabled = !updateChecking) {
-                        Text("Check Now")
+                        Text("Kiểm tra ngay")
                     }
                     TextButton(onClick = { openUpdateLink(githubReleasesUrl) }) {
-                        Text("Open GitHub Releases")
+                        Text("Mở bản phát hành GitHub")
                     }
                     TextButton(onClick = { openUpdateLink(playStoreUrl) }) {
-                        Text("Open Google Play")
+                        Text("Mở Google Play")
                     }
                     Text("Google Play opens your app listing so users can check for updates there. Availability depends on publication in the Play Store.", fontSize = 12.sp)
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showUpdateDialog = false }) { Text("Close") }
+                TextButton(onClick = { showUpdateDialog = false }) { Text("Đóng") }
             }
         )
     }
@@ -5569,7 +5569,7 @@ private fun RedBoxSettingsMaterial(
     if (showStorageDialog) {
         AlertDialog(
             onDismissRequest = { showStorageDialog = false },
-            title = { Text("Storage Location") },
+            title = { Text("Vị trí lưu trữ") },
             text = {
                 Text(
                     "RedBox internal storage:\n${context.filesDir.absolutePath}\n\n" +
@@ -5578,7 +5578,7 @@ private fun RedBoxSettingsMaterial(
             },
             confirmButton = {
                 TextButton(onClick = { showStorageDialog = false }) {
-                    Text("OK")
+                    Text("Đồng ý")
                 }
             }
         )
@@ -5589,7 +5589,7 @@ private fun RedBoxSettingsMaterial(
 
         AlertDialog(
             onDismissRequest = { showSupportLogDialog = false },
-            title = { Text("Support Diagnostic Log") },
+            title = { Text("Nhật ký chẩn đoán hỗ trợ") },
             text = {
                 Column(
                     modifier = Modifier
@@ -5618,7 +5618,7 @@ private fun RedBoxSettingsMaterial(
                         )
                     }
                 ) {
-                    Text("Share")
+                    Text("Chia sẻ")
                 }
             },
             dismissButton = {
@@ -5638,7 +5638,7 @@ private fun RedBoxSettingsMaterial(
                             ).show()
                         }
                     ) {
-                        Text("Copy")
+                        Text("Sao chép")
                     }
 
                     TextButton(
@@ -5652,7 +5652,7 @@ private fun RedBoxSettingsMaterial(
                             showSupportLogDialog = false
                         }
                     ) {
-                        Text("Clear")
+                        Text("Xóa")
                     }
                 }
             }
@@ -5663,8 +5663,8 @@ private fun RedBoxSettingsMaterial(
     if (showClearCacheDialog) {
         AlertDialog(
             onDismissRequest = { showClearCacheDialog = false },
-            title = { Text("Clear Cache") },
-            text = { Text("Delete RedBox temporary cache files?") },
+            title = { Text("Xóa bộ nhớ đệm") },
+            text = { Text("Xóa các tệp tạm của ORVEXA?") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -5689,12 +5689,12 @@ private fun RedBoxSettingsMaterial(
                         }
                     }
                 ) {
-                    Text("Clear")
+                    Text("Xóa")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearCacheDialog = false }) {
-                    Text("Cancel")
+                    Text("Hủy")
                 }
             }
         )
@@ -5713,11 +5713,11 @@ private fun RedBoxSettingsMaterial(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("REDBOX / CONTROL CENTER", color = MaterialTheme.colorScheme.primary,
+                Text("ORVEXA / TRUNG TÂM ĐIỀU KHIỂN", color = MaterialTheme.colorScheme.primary,
                     fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(5.dp))
-                Text("Your settings.", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                Text("Your PC. Your rules.", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Text("Cài đặt của bạn.", fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Text("Máy của bạn. Quyền tùy chỉnh của bạn.", color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp)
             }
             Image(painter = painterResource(id = R.drawable.redbox_logo),
@@ -5734,23 +5734,23 @@ private fun RedBoxSettingsMaterial(
                         fallbackLetter = profileName.firstOrNull()?.uppercaseChar()?.toString() ?: "R")
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("WELCOME BACK", fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                        Text("CHÀO MỪNG TRỞ LẠI", fontSize = 10.sp, fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .7f))
                         Text(profileName, fontSize = 21.sp, fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Text("RedBox member", fontSize = 12.sp,
+                        Text("Thành viên ORVEXA", fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .75f))
                     }
                 }
                 Spacer(Modifier.height(15.dp))
                 Button(onClick = { profileNameDraft = profileName; showProfileDialog = true },
                     modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-                    Text("Edit profile & avatar")
+                    Text("Sửa hồ sơ và ảnh đại diện")
                 }
             }
         }
         Spacer(Modifier.height(20.dp))
-        Text("PREFERENCES", fontSize = 11.sp, fontWeight = FontWeight.Bold,
+        Text("TÙY CHỈNH", fontSize = 11.sp, fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
@@ -5998,7 +5998,7 @@ private fun RedBoxSettingsMaterial(
                             SettingsDivider()
                             SettingsRow(
                                 icon = Icons.Default.Info,
-                                title = "About RedBox",
+                                title = "Về ORVEXA",
                                 subtitle = "App information and credits",
                                 onClick = { showAboutDialog = true }
                             )
@@ -6126,10 +6126,10 @@ private fun RedBoxSettingsMaterial(
                     contentDescription = null, modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)))
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("RedBox PC Emulator", fontWeight = FontWeight.Bold)
+                    Text("Trình giả lập ORVEXA", fontWeight = FontWeight.Bold)
                     Text("Version $installedVersion  \u2022  Powered by QEMU",
                         fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Run. Explore. Create.", fontSize = 11.sp,
+                    Text("Khởi chạy. Khám phá. Sáng tạo.", fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -6243,7 +6243,7 @@ private fun RedBoxLogo(
         painter = painterResource(
             id = R.drawable.redbox_logo
         ),
-        contentDescription = "RedBox PC Emulator",
+        contentDescription = "Trình giả lập ORVEXA",
         modifier = modifier
     )
 }
@@ -6333,7 +6333,7 @@ private fun RedBoxNativeLibraryErrorScreen(
                         contentColor = Color.White
                     )
                 ) {
-                    Text("Retry Initialization", fontWeight = FontWeight.Bold)
+                    Text("Thử khởi tạo lại", fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(
@@ -6347,7 +6347,7 @@ private fun RedBoxNativeLibraryErrorScreen(
                             .height(46.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Copy Details", color = Color.White)
+                        Text("Sao chép thông tin", color = Color.White)
                     }
                     OutlinedButton(
                         onClick = onExit,
@@ -6356,7 +6356,7 @@ private fun RedBoxNativeLibraryErrorScreen(
                             .height(46.dp),
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Exit", color = Color(0xFFFF8A80))
+                        Text("Thoát", color = Color(0xFFFF8A80))
                     }
                 }
             }
