@@ -234,6 +234,7 @@ class RedBoxV140UnitTest {
 
         val virtioReply = RedBoxAiEngine.generateOfflineReply("How to install virtio drivers?", listOf(slowWin10))
         assertTrue(virtioReply.contains("VirtIO-Win Stable Drivers ISO"))
+        assertTrue(virtioReply.contains("VirtIO-Win Legacy ISO"))
 
         val portReply = RedBoxAiEngine.generateOfflineReply("How does port forwarding work?", emptyList())
         assertTrue(portReply.contains("tcp:2222-22"))
