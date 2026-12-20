@@ -52,8 +52,18 @@ fun VMDetailsScreen(
     onChangeDriverIso: () -> Unit,
     onEjectDriverIso: () -> Unit,
     onDeleteVM: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    autoStartOnOpen: Boolean = false
 ) {
+    var autoStartConsumed by remember(vm.name, autoStartOnOpen) { mutableStateOf(false) }
+    LaunchedEffect(autoStartOnOpen, isRunning, vm.name) {
+        if (autoStartOnOpen && !isRunning && !autoStartConsumed) {
+            autoStartConsumed = true
+            kotlinx.coroutines.delay(450L)
+            onStartVM()
+        }
+    }
+
     var showNotesDialog by remember { mutableStateOf(false) }
     var draftNotes by remember(vm.notes) { mutableStateOf(vm.notes) }
 
