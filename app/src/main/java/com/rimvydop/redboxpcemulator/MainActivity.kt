@@ -2151,7 +2151,7 @@ fun RedBoxApp(
             (rgeLiveFps > 0 || (rgeGuestWidth > 0 && rgeGuestHeight > 0)) &&
             qemuRuntimeStatus.contains("khởi động", ignoreCase = true)
         ) {
-            qemuRuntimeStatus = "Máy ảo đã hiển thị khung hình đầu tiên • Đang chạy."
+            qemuRuntimeStatus = "QEMU đã xuất khung hình đầu tiên • Hệ điều hành khách chưa xác nhận."
         }
     }
 
@@ -2165,7 +2165,7 @@ fun RedBoxApp(
                 showVMDetails = false
                 showVMScreen = true
                 selectedTab = 1
-                qemuRuntimeStatus = "Máy ảo vẫn đang chạy — đã kết nối lại phiên hiện tại."
+                qemuRuntimeStatus = "QEMU đã kết nối lại • Trạng thái hệ điều hành khách chưa xác nhận."
             }
         }
     }
